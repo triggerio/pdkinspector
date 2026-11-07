@@ -76,7 +76,12 @@ def test_every_specified_bench_has_an_implementation() -> None:
 def test_benches_for_a_class_keep_declaration_order() -> None:
     ids = [b.id for b in benches_for("mos")]
     assert ids[:3] == ["mos.op", "mos.id_vgs", "mos.id_vds"]
-    assert [b.id for b in benches_for("diode")] == ["diode.iv", "diode.cv", "diode.noise"]
+    assert [b.id for b in benches_for("diode")] == [
+        "diode.iv",
+        "diode.cv",
+        "diode.noise",
+        "diode.hd",
+    ]
     assert benches_for("other") == []
 
 
@@ -397,3 +402,32 @@ def test_passive_noise_is_thermal(session) -> None:  # type: ignore[no-untyped-d
 def test_diode_noise_is_full_shot_noise(session) -> None:  # type: ignore[no-untyped-def]
     r = run(session, "dio_a", "diode.noise")
     assert r.scalars["shot_factor_high_f"].value == pytest.approx(1.0, rel=1e-3)
+
+
+# --- linearity benches -------------------------------------------------------------------------
+def test_taylor_iip3_equals_hb_iip3_on_a_real_model(session) -> None:  # type: ignore[no-untyped-def]
+    """VER-SELF-12: Taylor VIP3 equals the HB-extrapolated IIP3 at 100 kHz, voltage drive."""
+    geom = {"l": 0.5, "w": 10.0}
+    vgs = 0.9
+    tay = run(session, NFET, "mos.taylor", geom, {"vgs": [vgs], "amplitude": 0.01})
+    vip3_db = 20 * np.log10(tay.curve("VIP3").y[0])
+    hb = run(
+        session, NFET, "mos.im3", geom,
+        {"vgs": vgs, "rs": 0.0, "freq": 1e5, "spacing": 1e4, "order": 4,
+         "drive_db": {"start": -50.0, "stop": -34.0, "points": 5}, "window_db": 12.0},
+    )  # fmt: skip
+    assert hb.scalars["IIP3"].valid
+    assert abs(hb.scalars["IIP3"].value - vip3_db) < 0.2
+    assert not hb.failed_checks
+
+
+def test_single_tone_bench_checks_and_two_terminal_distortion(session) -> None:  # type: ignore[no-untyped-def]
+    r = run(session, NFET, "mos.hb", {"l": 0.5, "w": 10.0})
+    assert {c.id for c in r.checks} >= {"VER-SELF-10", "VER-SELF-13", "VER-SELF-14"}
+    assert not r.failed_checks, [str(c) for c in r.failed_checks]
+    d = run(session, "dio_a", "diode.hd")
+    hd2, hd3 = d.curve("HD2").y, d.curve("HD3").y
+    assert np.all(np.diff(hd2) > 0) and np.all(np.diff(hd3) > np.diff(hd2) * 0.9)
+    assert not d.failed_checks
+    for dev, bench in (("res_rc", "res.hd"), ("cap_rs", "cap.hd")):
+        assert not run(session, dev, bench).failed_checks

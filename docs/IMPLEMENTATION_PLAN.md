@@ -586,3 +586,23 @@ Recorded as they come up; each entry says what changed and why.
     NF, NFmin, Rn, Sopt (two ports required, hence `p`/`n` for passives); a current probe
     (F source into 1 kΩ, `noisy=0`) gives the flicker-complete drain/collector noise from `.noise`.
     Conventions and quirks of ngspice are in DISC-010…013.
+
+### Phase 7 (2026-11-07)
+
+34. **Harmonic balance** (`core/analysis/hb.py`): quasi-periodic, any number of tones, box or
+    diamond truncation, peak-phasor representation, time-domain evaluation of f and q through
+    `System.eval(x, "ac")` on a regular tone-phase grid (oversampling ≥ 2), explicit DFT
+    projection. The Jacobian is assembled from Fourier coefficients of G(t), C(t) at the index
+    differences/sums (exact derivative of the discrete residual, FD-checked). Thermal nodes
+    (kind K) are frozen by default. Newton with line search and amplitude continuation
+    (bisection on failure). Convergence uses per-row term magnitudes plus a *rounding floor*
+    (64 ulp of the unknowns times conductances, and times ω for capacitances), because 1000 S
+    internal shorts and 1 µF coupling capacitors give 1e-12 A of unavoidable noise.
+35. **Taylor analysis** (`core/analysis/taylor.py`): exact admittance as first derivative,
+    Richardson finite differences of Y for a2, a3. HD2/HD3/IM3/VIP3/VIP2.
+36. **Linearity benches** (`testbench/linearity.py`): `*.taylor`, `*.hb` (single tone: spectrum,
+    P1dB, AM-PM, HD), `*.im3` (two tone: IM3/IM2, IIP3/OIP3/IIP2 by extrapolation with slope
+    check), `res/cap/diode.hd`. Set-up: source resistance behind an ideal bias tee, output AC
+    short or load (also behind a tee); levels in dBm (rs > 0) or dBV. Checks VER-SELF-10, -11,
+    -13 (top harmonics of the truncation are excluded), -14 (residual power on a 2x finer grid),
+    -12 in `tests/unit/test_testbench.py`.

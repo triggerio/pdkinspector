@@ -41,6 +41,18 @@ benches:
       freq: {start: 1.0, stop: 1.0e10, points: 81, log: true}
       v: 0.0
       vb: 0.0
+  - id: res.hd
+    title: Harmonic distortion
+    category: linearity
+    description: >
+      HD2/HD3 of the current for a sinusoidal voltage drive of increasing amplitude (harmonic
+      balance, ideal voltage source, bias v at the driven terminal).
+    settings:
+      freq: 1.0e6
+      nharm: 5
+      drive_db: {start: -30.0, stop: 0.0, points: 7}
+      v: 0.0
+      vb: 0.0
 ---
 class: capacitor
 benches:
@@ -83,6 +95,18 @@ benches:
       freq: {start: 1.0, stop: 1.0e10, points: 81, log: true}
       v: 0.0
       vb: 0.0
+  - id: cap.hd
+    title: Harmonic distortion
+    category: linearity
+    description: >
+      HD2/HD3 of the current for a sinusoidal voltage drive of increasing amplitude (harmonic
+      balance, ideal voltage source, bias v at the driven terminal).
+    settings:
+      freq: 1.0e6
+      nharm: 5
+      drive_db: {start: -30.0, stop: 0.0, points: 7}
+      v: 0.0
+      vb: 0.0
 ---
 class: diode
 benches:
@@ -110,3 +134,13 @@ benches:
     settings:
       freq: {start: 1.0, stop: 1.0e10, points: 81, log: true}
       v: 0.7
+
+  - id: diode.hd
+    title: Harmonic distortion
+    category: linearity
+    description: HD2/HD3 of the current for a sinusoidal voltage drive about a forward bias voltage.
+    settings:
+      freq: 1.0e6
+      nharm: 7
+      drive_db: {start: -40.0, stop: -22.0, points: 7}
+      v: 0.6

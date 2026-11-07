@@ -121,3 +121,50 @@ benches:
       vbs: 0.0
       freq: 1.0e9
       z0: 50.0
+
+  - id: bjt.taylor
+    title: Taylor coefficients and VIP3
+    category: linearity
+    description: >
+      a1 (gm), a2, a3 of the collector current versus the base-emitter voltage (constant Vbe drive,
+      collector AC-shorted, isothermal), with HD2/HD3/IM3, VIP3, VIP2 and the a3 zero crossing.
+    settings:
+      vbe: {start: 0.6, stop: 0.95, points: 25}
+      vce: "vdd"
+      vbs: 0.0
+      freq: 1.0e5
+      h: 0.002
+      amplitude: 0.005
+
+  - id: bjt.hb
+    title: Harmonic balance, single tone
+    category: linearity
+    description: >
+      Output spectrum, gain compression, P1dB, AM-PM and HD2/HD3 versus drive level; base driven
+      through rs behind a bias tee (constant-Vbe bias), collector AC-shorted or loaded with rl.
+    settings:
+      vbe: 0.8
+      vce: "vdd"
+      vbs: 0.0
+      freq: 1.0e9
+      rs: 50.0
+      rl: 0.0
+      nharm: 10
+      drive_db: {start: -50.0, stop: -25.0, points: 11}
+      convergence_check: true
+
+  - id: bjt.im3
+    title: Harmonic balance, two tone (IM3, IIP3)
+    category: linearity
+    description: Two equal tones; IM3/IM2 versus level, IIP3/OIP3/IIP2 by extrapolation with slope check.
+    settings:
+      vbe: 0.8
+      vce: "vdd"
+      vbs: 0.0
+      freq: 1.0e9
+      spacing: 1.0e6
+      rs: 50.0
+      rl: 0.0
+      order: 5
+      drive_db: {start: -60.0, stop: -30.0, points: 7}
+      window_db: 10.0

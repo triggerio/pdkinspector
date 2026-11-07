@@ -125,3 +125,23 @@ def test_quality_factor() -> None:
     assert q[0] == pytest.approx(10.0) and q[2] == pytest.approx(0.1)
     assert q[1] == 0.0
     assert np.isinf(quality_factor(np.array([0.0 + 1j]))[0])
+
+
+# --- linearity metrics ----------------------------------------------------------------------
+def test_intercept_of_ideal_cubic() -> None:
+    """VER-UNIT-NL-06: IIP3 = sqrt(4 a1 / (3 a3)) from lines with the right slopes."""
+    from pdkinspector.core.metrics.lin import compression_point, db20, extrapolated_intercept
+
+    a1, a3 = 2e-3, -5e-3
+    amp = np.logspace(-3, -1, 21)
+    fund = a1 * amp  # the 3/4 a3 A^3 correction is below 0.01 dB here
+    im3 = 0.75 * abs(a3) * amp**3
+    ic = extrapolated_intercept(db20(amp), db20(fund), db20(im3), window_db=10.0)
+    assert ic.valid and abs(ic.slope_fund - 1) < 1e-9 and abs(ic.slope_product - 3) < 1e-9
+    assert 10 ** (ic.input_db / 20) == pytest.approx(np.sqrt(4 * a1 / (3 * abs(a3))), rel=1e-9)
+    a = np.logspace(-2, 0, 41)
+    out = a1 * a + 0.75 * a3 * a**3
+    x1, _, found = compression_point(db20(a), db20(out))
+    assert found
+    ref = np.sqrt(abs((10 ** (-1 / 20) - 1) * a1 / (0.75 * a3)))
+    assert 10 ** (x1 / 20) == pytest.approx(ref, rel=0.02)
