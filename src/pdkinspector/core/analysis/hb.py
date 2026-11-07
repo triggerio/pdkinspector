@@ -28,6 +28,7 @@ import numpy as np
 import numpy.typing as npt
 
 from ..circuit.system import System
+from ..linalg import Factorization
 from ..linalg import solve as lin_solve
 
 FloatArray = npt.NDArray[np.float64]
@@ -199,6 +200,7 @@ class HarmonicBalance:
         self.diff_proj = np.exp(-1j * (self.theta @ dm.T)).T  # [D, S]
         self._pos = {k: i for i, k in enumerate(self.indices)}
         self._source_B: dict[Drive, ComplexArray] = {}
+        self._last_mag = np.zeros((self.m, self.n))
 
     # --- packing ------------------------------------------------------------------------------
     def pack(self, x0: FloatArray, A: ComplexArray) -> FloatArray:
@@ -258,7 +260,15 @@ class HarmonicBalance:
         Pq = (self.proj @ q) / self.S
         Phi[0] = Pf[0].real
         Phi[1:] = 2.0 * (Pf[1:] + 1j * self.omega[1:, None] * Pq[1:])
-        Phi += self._source_term(drives, scale)
+        B = self._source_term(drives, scale)
+        Phi += B
+        # magnitude of the terms of every equation (convergence scale), from the same evaluation
+        mag = np.zeros((self.m, self.n))
+        Af, Aq = np.abs(self.proj @ f) / self.S, np.abs(self.proj @ q) / self.S
+        mag[0] = Af[0]
+        mag[1:] = 2.0 * (Af[1:] + np.abs(self.omega[1:, None]) * Aq[1:]) + np.abs(B[1:])
+        mag[0] += np.abs(B[0])
+        self._last_mag = mag
         return Phi, (mats if jacobian else None)
 
     # --- Jacobian -----------------------------------------------------------------------------
@@ -352,28 +362,38 @@ class HarmonicBalance:
     def newton(
         self, u: FloatArray, drives: Sequence[Drive], scale: float
     ) -> tuple[FloatArray, int]:
+        """Newton with backtracking line search. After a step that cut the error by more than a
+        factor 5 the factorised Jacobian is reused for the next step (chord method: no Jacobian
+        assembly, no LU, one residual evaluation); a poorer step triggers a fresh Jacobian."""
+        fac: Factorization | None = None
+        floor: FloatArray | None = None
+        ratio = float("inf")
         for it in range(self.max_iter):
-            Phi, mats = self.residual(u, drives, scale, jacobian=True)
+            fresh = fac is None or ratio > 0.2
+            Phi, mats = self.residual(u, drives, scale, jacobian=fresh)
             r = self._pack_residual(Phi)
-            assert mats is not None
-            tol = (
-                self.abstol
-                + self.reltol * self._scale(u, drives, scale)
-                + self._rounding_floor(u, mats[0], mats[1])
-            )
+            if fresh:
+                assert mats is not None
+                floor = self._rounding_floor(u, mats[0], mats[1])
+            assert floor is not None
+            tol = self.abstol + self.reltol * self._expand(self._last_mag) + floor
             err = float(np.max(np.abs(r) / tol))
             if _DEBUG:
-                print(f"hb scale {scale:g} it {it} err {err:.3g}")
+                print(f"hb scale {scale:g} it {it} err {err:.3g}{'' if fresh else ' (chord)'}")
             if err <= 1.0:
                 return u, it
-            J = self.jacobian(mats)
-            try:
-                du = -lin_solve(J, r)
-            except Exception as exc:  # singular
-                raise HbError(f"singular Jacobian: {exc}") from exc
+            if fresh:
+                assert mats is not None
+                try:
+                    fac = Factorization(self.jacobian(mats))
+                except Exception as exc:  # singular
+                    raise HbError(f"singular Jacobian: {exc}") from exc
+            assert fac is not None
+            du = -fac.solve(r)
             # backtracking line search on the scaled residual
             lam = 1.0
             err0 = err
+            e_new = err0
             for _ in range(12):
                 u_new = u + lam * du
                 Phi_n, _ = self.residual(u_new, drives, scale)
@@ -382,6 +402,7 @@ class HarmonicBalance:
                 if e_new < err0 or lam < 1e-3:
                     break
                 lam *= 0.5
+            ratio = e_new / err0 if lam == 1.0 else float("inf")
             u = u_new
         raise HbError(f"no convergence after {self.max_iter} iterations (scale {scale:g})")
 

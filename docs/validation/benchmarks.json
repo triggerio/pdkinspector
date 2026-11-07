@@ -1,0 +1,20 @@
+{
+ "machine": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel / Windows 11",
+ "python": "3.12.15",
+ "seconds": {
+  "startup": 0.837,
+  "scan_ihp_sg13g2": 0.003,
+  "scan_all_pdks": 0.077,
+  "dc_sweep_200_points": 0.134,
+  "ft_vs_id_30x50": 0.151,
+  "two_tone_hb_25_points": 5.422
+ },
+ "budgets": {
+  "startup": 3.0,
+  "scan_ihp_sg13g2": 5.0,
+  "scan_all_pdks": 5.0,
+  "dc_sweep_200_points": 0.5,
+  "ft_vs_id_30x50": 2.0,
+  "two_tone_hb_25_points": 10.0
+ }
+}
