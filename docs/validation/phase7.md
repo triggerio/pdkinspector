@@ -18,3 +18,16 @@ against closed forms and against Taylor/AC only. The BJT single-tone bench takes
 (Python evaluation loop), no OSDI batching yet. HB sweeps that stop converging at high drive are
 truncated with a note instead of failing the bench. No GUI-specific linearity views yet (benches
 appear as ordinary tabs; slope-check flags are in the scalar table).
+
+## Addendum 2026-11-08: real PDK devices and speed
+
+A run of the linearity benches on PDK devices (sky130 npn, IHP npn13g2) after the gate showed
+what the fixture devices had hidden: the single-tone BJT bench took 163 s and truncated at
+-37.5 dBm, the two-tone bench ran for 372 s and then failed (`no convergence … scale 0.0039`),
+and the first run at -30 dBm needed 545 s. Cause: Newton started from zero phasors, so every
+drive level needed a long chain of bisections. Fix (`HarmonicBalance.linear_guess`, predictor in
+`solve`): start from the small-signal response `-(G + jwC)^-1 B` at the driven tones, and scale
+the previous solution with the amplitude ratio for follow-up levels. Now sky130 npn: `bjt.hb`
+1.1 s, `bjt.im3` 2.6 s; IHP npn13g2: 0.9 s and 2.9 s; all self-checks pass
+(`test_linear_start_and_amplitude_predictor_need_few_iterations`). The "~40 s" statement above
+is obsolete. NFR-03 (25-point two-tone sweep < 10 s) still has to be measured (VER-PKG-02).

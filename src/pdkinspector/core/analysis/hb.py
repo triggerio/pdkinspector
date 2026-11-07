@@ -394,18 +394,41 @@ class HarmonicBalance:
         """Solutions for ``scales`` times the drive amplitudes (continuation along the list)."""
         drives = tuple(drives)
         if guess is None:
-            x0, A = self.x_dc.copy(), np.zeros((self.m, self.n), dtype=complex)
+            x0, A = self.x_dc.copy(), self.linear_guess(drives)
+            prev = 0.0
         else:
             x0, A = guess.x0.copy(), guess.A.copy()
+            # predictor: the response scales with the drive amplitude (exactly so if linear)
+            old_amp = max((abs(d.amplitude) for d in guess.drives), default=0.0) * guess.scale
+            new_amp = max((abs(d.amplitude) for d in drives), default=0.0)
+            if old_amp > 0 and new_amp > 0:
+                A = A * (new_amp / old_amp)
+            prev = 0.0
         u = self.pack(x0, A)
         out: list[HbSolution] = []
-        prev = 0.0
         for target in scales:
             u, its = self._step(u, drives, prev, float(target))
             x0, A = self.unpack(u)
             out.append(HbSolution(self.system, self.spec, self.indices, x0, A, drives, target, its))
             prev = float(target)
         return out
+
+    def linear_guess(self, drives: Sequence[Drive]) -> ComplexArray:
+        """Small-signal response at the tone frequencies as the starting point of Newton:
+        ``A_k = -(G + j w_k C)^-1 B_k`` for the driven fundamentals (zero elsewhere)."""
+        ev = self.system.eval(self.x_dc, "ac")
+        B = self._source_term(drives, 1.0)
+        A = np.zeros((self.m, self.n), dtype=complex)
+        fi = self.free_idx
+        for pos in range(1, self.m):
+            if not np.any(B[pos]):
+                continue
+            Y = (ev.G + 1j * self.omega[pos] * ev.C)[np.ix_(fi, fi)]
+            try:
+                A[pos, fi] = -lin_solve(Y, B[pos, fi])
+            except Exception:
+                A[pos, fi] = 0.0
+        return A
 
     def _step(
         self, u: FloatArray, drives: tuple[Drive, ...], start: float, target: float, depth: int = 0

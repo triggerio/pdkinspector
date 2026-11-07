@@ -151,3 +151,20 @@ def test_taylor_iip3_matches_harmonic_balance() -> None:
     ic = extrapolated_intercept(db20(amps), db20(fund), db20(im3), window_db=10.0, tolerance=0.1)
     assert ic.valid
     assert abs(ic.input_db - db20(t.vip3()[0])) < 0.2  # dB, VER-SELF-12 gate
+
+
+def test_linear_start_and_amplitude_predictor_need_few_iterations() -> None:
+    """Newton starts from the small-signal response (not from zero phasors) and a follow-up
+    amplitude from the scaled previous solution: a strongly driven exponential converges in a
+    handful of iterations (it took ~100 from DC for a BJT before, see docs/validation/phase7.md)."""
+    system, x0 = one_port("test_exp_diode", {}, dc=0.55)
+    hb = HarmonicBalance(system, HbSpec((1e6,), (7,)), x0)
+    (a,) = hb.solve([Drive("vs", 0, 0.05)])
+    (b,) = hb.solve([Drive("vs", 0, 0.08)], guess=a)
+    assert a.iterations <= 8 and b.iterations <= 6
+    guess = hb.linear_guess([Drive("vs", 0, 0.05)])
+    assert abs(guess[1, system.index("p")]) == pytest.approx(0.05, rel=1e-6)  # source node
+    assert not np.any(guess[2:])  # only the driven fundamental
+    # the predicted and the cold-started solution agree
+    (c,) = HarmonicBalance(system, HbSpec((1e6,), (7,)), x0).solve([Drive("vs", 0, 0.08)])
+    assert current(b, (1,)) == pytest.approx(current(c, (1,)), rel=1e-6)
