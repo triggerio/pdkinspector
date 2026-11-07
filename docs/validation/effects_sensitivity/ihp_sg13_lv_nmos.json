@@ -1,0 +1,263 @@
+{
+ "influential": 85,
+ "model": "psp103",
+ "parameters_tested": 274,
+ "seconds": 3,
+ "target": "ihp_sg13_lv_nmos",
+ "unreferenced_influential": {
+  "ad": {
+   "cbb": 0.0301
+  },
+  "alp1lexp": {
+   "gds_sat": 0.0112
+  },
+  "alp2lexp": {
+   "id_off": 0.0602,
+   "id_sub": 0.0726
+  },
+  "alplexp": {
+   "gds_sat": 0.1002,
+   "gm_sat": 0.0102,
+   "gmb_sat": 0.0101,
+   "ib_impact": 0.0317,
+   "id_body": 0.019,
+   "id_hot": 0.0169,
+   "id_off": 0.0224,
+   "id_sat": 0.0177,
+   "id_sub": 0.0226,
+   "sid_flicker": 0.0345,
+   "sid_thermal": 0.0146
+  },
+  "as": {
+   "cbb": 0.0417
+  },
+  "cflexp": {
+   "gds_sat": 0.083,
+   "gmb_sat": 0.024,
+   "ib_impact": 0.0333,
+   "id_body": 0.0191,
+   "id_hot": 0.0108,
+   "id_off": 0.1304,
+   "id_sat": 0.012,
+   "id_sub": 0.1419
+  },
+  "cslexp": {
+   "gds_sat": 0.0496,
+   "gm_sat": 0.017,
+   "gmb_sat": 0.0233,
+   "ib_impact": 0.158,
+   "id_body": 0.0901,
+   "id_hot": 0.0477,
+   "id_lin": 0.0757,
+   "id_off": 0.176,
+   "id_sat": 0.0753,
+   "id_sub": 0.1913,
+   "sid_flicker": 0.1329,
+   "sid_thermal": 0.0708
+  },
+  "dphiblexp": {
+   "ib_impact": 0.0294,
+   "id_body": 0.0142,
+   "id_hot": 0.0115,
+   "id_off": 0.1375,
+   "id_sat": 0.0128,
+   "id_sub": 0.1478,
+   "sid_flicker": 0.0101
+  },
+  "epsroxo": {
+   "cgd_sat": 0.0625,
+   "cgg": 0.0718,
+   "gds_sat": 0.1248,
+   "gm_sat": 0.0879,
+   "gmb_sat": 0.0306,
+   "ib_impact": 0.1679,
+   "id_body": 0.1459,
+   "id_hot": 0.1157,
+   "id_lin": 0.097,
+   "id_off": 0.2379,
+   "id_sat": 0.1286,
+   "id_sub": 0.3238,
+   "ig_on": 0.0283,
+   "sid_flicker": 0.0594,
+   "sid_thermal": 0.1066
+  },
+  "l": {
+   "cbb": 0.0345,
+   "cgg": 0.0721,
+   "gds_sat": 0.0971,
+   "gm_sat": 0.0556,
+   "gmb_sat": 0.0365,
+   "ib_impact": 0.1931,
+   "id_body": 0.0498,
+   "id_hot": 0.0354,
+   "id_lin": 0.0521,
+   "id_off": 0.1673,
+   "id_sat": 0.036,
+   "id_sub": 0.296,
+   "ig_on": 0.3543,
+   "sid_flicker": 0.0892,
+   "sid_thermal": 0.0571
+  },
+  "lap": {
+   "cbb": 0.015,
+   "cgg": 0.0328,
+   "gds_sat": 0.0348,
+   "gm_sat": 0.0229,
+   "ib_impact": 0.0745,
+   "id_body": 0.0136,
+   "id_hot": 0.0118,
+   "id_lin": 0.0192,
+   "id_off": 0.0716,
+   "id_sub": 0.1429,
+   "ig_on": 0.1694,
+   "sid_flicker": 0.0359,
+   "sid_thermal": 0.0183
+  },
+  "lov": {
+   "cgd_sat": 0.0651,
+   "cgg": 0.0471
+  },
+  "mult": {
+   "cbb": 0.1,
+   "cgd_sat": 0.1,
+   "cgg": 0.1,
+   "gds_sat": 0.1,
+   "gm_sat": 0.1,
+   "gmb_sat": 0.1,
+   "ib_impact": 0.1,
+   "id_body": 0.1,
+   "id_hot": 0.1,
+   "id_lin": 0.1,
+   "id_off": 0.0956,
+   "id_sat": 0.1,
+   "id_sub": 0.1,
+   "ig_on": 0.1,
+   "sid_flicker": 0.1,
+   "sid_thermal": 0.1
+  },
+  "qmc": {
+   "gds_sat": 0.0133,
+   "gmb_sat": 0.0107,
+   "ib_impact": 0.0396,
+   "id_body": 0.0275,
+   "id_hot": 0.0169,
+   "id_lin": 0.017,
+   "id_off": 0.1267,
+   "id_sat": 0.0218,
+   "id_sub": 0.1535,
+   "sid_flicker": 0.0229,
+   "sid_thermal": 0.0132
+  },
+  "thesatlexp": {
+   "gds_sat": 0.1869,
+   "gm_sat": 0.1357,
+   "gmb_sat": 0.1474,
+   "ib_impact": 0.0167,
+   "id_body": 0.0795,
+   "id_hot": 0.0885,
+   "id_sat": 0.0895,
+   "sid_flicker": 0.2129,
+   "sid_thermal": 0.1037
+  },
+  "toxo": {
+   "cgg": 0.0278,
+   "gds_sat": 0.1234,
+   "gm_sat": 0.0808,
+   "gmb_sat": 0.0275,
+   "ib_impact": 0.1591,
+   "id_body": 0.1356,
+   "id_hot": 0.1093,
+   "id_lin": 0.0877,
+   "id_off": 0.2332,
+   "id_sat": 0.1204,
+   "id_sub": 0.3013,
+   "ig_on": 0.9694,
+   "sid_flicker": 0.0536,
+   "sid_thermal": 0.1003
+  },
+  "toxovo": {
+   "cgd_sat": 0.0596,
+   "cgg": 0.0469,
+   "ib_gidl": 0.0139,
+   "id_off": 0.5178,
+   "ig_on": 0.6631
+  },
+  "vfbl": {
+   "gds_sat": 0.0326,
+   "ib_impact": 0.0976,
+   "id_body": 0.0484,
+   "id_hot": 0.0382,
+   "id_lin": 0.0266,
+   "id_off": 0.3928,
+   "id_sat": 0.0425,
+   "id_sub": 0.4179,
+   "ig_on": 0.0975,
+   "sid_flicker": 0.0328,
+   "sid_thermal": 0.021
+  },
+  "vfblw": {
+   "gds_sat": 0.0103,
+   "ib_impact": 0.031,
+   "id_body": 0.0153,
+   "id_hot": 0.012,
+   "id_off": 0.1435,
+   "id_sat": 0.0134,
+   "id_sub": 0.1562,
+   "ig_on": 0.0317,
+   "sid_flicker": 0.0103
+  },
+  "vfbo": {
+   "cgg": 0.0101,
+   "gds_sat": 0.1525,
+   "gm_sat": 0.0383,
+   "gmb_sat": 0.0481,
+   "ib_impact": 0.4331,
+   "id_body": 0.2272,
+   "id_hot": 0.1811,
+   "id_lin": 0.1326,
+   "id_off": 0.9177,
+   "id_sat": 0.2011,
+   "id_sub": 0.9265,
+   "ig_on": 0.391,
+   "sid_flicker": 0.1629,
+   "sid_thermal": 0.105
+  },
+  "vfbw": {
+   "ib_impact": 0.0134,
+   "id_off": 0.0643,
+   "id_sub": 0.0705,
+   "ig_on": 0.0138
+  },
+  "w": {
+   "cbb": 0.0125,
+   "cgd_sat": 0.0983,
+   "cgg": 0.0997,
+   "gds_sat": 0.0892,
+   "gm_sat": 0.1056,
+   "gmb_sat": 0.0997,
+   "ib_impact": 0.1151,
+   "id_body": 0.1089,
+   "id_hot": 0.107,
+   "id_lin": 0.1086,
+   "id_off": 0.1209,
+   "id_sat": 0.1076,
+   "id_sub": 0.1344,
+   "ig_on": 0.118,
+   "sid_flicker": 0.1159,
+   "sid_thermal": 0.1084
+  },
+  "wseg": {
+   "gds_sat": 0.0155,
+   "gmb_sat": 0.0117,
+   "ib_impact": 0.046,
+   "id_body": 0.0322,
+   "id_hot": 0.0218,
+   "id_lin": 0.0199,
+   "id_off": 0.1434,
+   "id_sat": 0.0255,
+   "id_sub": 0.1758,
+   "sid_flicker": 0.0267,
+   "sid_thermal": 0.0155
+  }
+ }
+}

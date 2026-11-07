@@ -1,0 +1,325 @@
+{
+ "device": "sky130_fd_pr__npn_05v5_w1p00l1p00",
+ "effects": [
+  {
+   "category": "dc",
+   "evidence": [
+    [
+     "vaf",
+     100.0
+    ]
+   ],
+   "id": "early_forward",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "dc",
+   "evidence": [
+    [
+     "var",
+     0.0
+    ]
+   ],
+   "id": "early_reverse",
+   "proof": "ok",
+   "status": "switched off"
+  },
+  {
+   "category": "dc",
+   "evidence": [
+    [
+     "ikf",
+     0.00083757
+    ],
+    [
+     "nkf",
+     0.5
+    ]
+   ],
+   "id": "high_injection_forward",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "dc",
+   "evidence": [
+    [
+     "ise",
+     3.2947e-16
+    ],
+    [
+     "ne",
+     1.792
+    ]
+   ],
+   "id": "base_recombination",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "dc",
+   "evidence": [
+    [
+     "br",
+     1.0
+    ],
+    [
+     "isc",
+     0.0
+    ],
+    [
+     "nc",
+     2.0
+    ]
+   ],
+   "id": "reverse_operation",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "dc",
+   "evidence": [
+    [
+     "quasimod",
+     0.0
+    ],
+    [
+     "rco",
+     0.0
+    ],
+    [
+     "vo",
+     10.0
+    ],
+    [
+     "gamma",
+     1e-11
+    ],
+    [
+     "qco",
+     0.0
+    ]
+   ],
+   "id": "quasi_saturation",
+   "proof": "ok",
+   "status": "switched off"
+  },
+  {
+   "category": "breakdown",
+   "evidence": [],
+   "id": "avalanche",
+   "proof": "none",
+   "status": "not in this model"
+  },
+  {
+   "category": "capacitance",
+   "evidence": [
+    [
+     "cje",
+     5.464811157e-15
+    ],
+    [
+     "cjc",
+     1.7018256399999998e-14
+    ],
+    [
+     "xcjc",
+     1.0
+    ],
+    [
+     "cjs",
+     3.069973332e-14
+    ],
+    [
+     "mjs",
+     0.49
+    ],
+    [
+     "vjs",
+     0.5348
+    ]
+   ],
+   "id": "depletion_capacitance",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "capacitance",
+   "evidence": [
+    [
+     "tf",
+     9.24041e-11
+    ],
+    [
+     "xtf",
+     1.1
+    ],
+    [
+     "vtf",
+     0.7
+    ],
+    [
+     "itf",
+     0.0066
+    ],
+    [
+     "ptf",
+     20.0
+    ]
+   ],
+   "id": "transit_time",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "dynamic",
+   "evidence": [
+    [
+     "ptf",
+     20.0
+    ],
+    [
+     "tf",
+     9.24041e-11
+    ]
+   ],
+   "id": "excess_phase",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "noise",
+   "evidence": [
+    [
+     "is",
+     4.007426192e-18
+    ]
+   ],
+   "id": "shot_noise",
+   "proof": "none",
+   "status": "modelled"
+  },
+  {
+   "category": "noise",
+   "evidence": [
+    [
+     "kf",
+     6.1811298e-11
+    ],
+    [
+     "af",
+     1.523963
+    ]
+   ],
+   "id": "flicker_noise",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "thermal",
+   "evidence": [],
+   "id": "self_heating",
+   "proof": "none",
+   "status": "not in this model"
+  },
+  {
+   "category": "parasitics",
+   "evidence": [
+    [
+     "rb",
+     602.54
+    ],
+    [
+     "irb",
+     7.4e+20
+    ],
+    [
+     "rbm",
+     0.0
+    ]
+   ],
+   "id": "base_resistance",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "parasitics",
+   "evidence": [
+    [
+     "re",
+     30.0
+    ]
+   ],
+   "id": "emitter_resistance",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "parasitics",
+   "evidence": [
+    [
+     "rc",
+     320.4
+    ]
+   ],
+   "id": "collector_resistance",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "parasitics",
+   "evidence": [
+    [
+     "iss",
+     0.0
+    ],
+    [
+     "cjs",
+     3.069973332e-14
+    ],
+    [
+     "ns",
+     1.0
+    ]
+   ],
+   "id": "substrate_junction",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "temperature",
+   "evidence": [
+    [
+     "eg",
+     1.188
+    ],
+    [
+     "xti",
+     1.0713
+    ],
+    [
+     "xtb",
+     0.0
+    ],
+    [
+     "tlev",
+     0.0
+    ],
+    [
+     "tikf1",
+     -0.0074
+    ],
+    [
+     "tikf2",
+     4e-05
+    ]
+   ],
+   "id": "temperature_scaling",
+   "proof": "ok",
+   "status": "modelled"
+  }
+ ],
+ "model": "bjt",
+ "proofs_failed": []
+}

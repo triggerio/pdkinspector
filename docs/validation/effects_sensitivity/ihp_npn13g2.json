@@ -1,0 +1,34 @@
+{
+ "influential": 40,
+ "model": "vbic_1p3",
+ "parameters_tested": 83,
+ "seconds": 6,
+ "target": "ihp_npn13g2",
+ "unreferenced_influential": {
+  "nf": {
+   "cbb": 0.343,
+   "cbc": 0.0784,
+   "css": 0.0152,
+   "ib_aval": 0.9153,
+   "ib_hi": 0.8233,
+   "ib_low": 0.0565,
+   "ib_on": 0.4457,
+   "ic_hi": 0.7362,
+   "ic_hot": 0.8987,
+   "ic_low": 0.9204,
+   "ic_on": 0.9277,
+   "ic_sat": 0.9482,
+   "ic_vce": 0.9379,
+   "is_sub": 0.0515,
+   "sib_flicker": 0.654,
+   "sic_shot": 0.9533,
+   "y21_ph_hf": 0.7588
+  },
+  "nr": {
+   "ic_sat": 0.8707
+  },
+  "wbe": {
+   "sib_flicker": 0.1567
+  }
+ }
+}

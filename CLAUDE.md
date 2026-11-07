@@ -17,6 +17,10 @@ changes made during implementation), `docs/VERIFICATION.md`. Phase gates are har
   surveys all PDKs; `uv run pdkinspector elaborate LIB -s SECTION -d SUBCKT -p w=1u --emit f.cir`
 - Bench reference data: `uv run python -m tools.refsim.ngspice_bench` (container; golden in
   `tests/golden/bench`). GUI: `uv sync --extra gui`, then `uv run pdkinspector-gui [FOLDER]`.
+- Effects: `uv run pdkinspector effects LIB -s SECTION -d DEVICE [--prove]`; rules in
+  `core/effects/rules/*.yaml`. After changing a rule: `uv run python -m tools.effects_matrix`
+  (refreezes `tests/golden/effects`, review the diff), `-m tools.effects_sensitivity` (VER-EFF-02;
+  update `tests/golden/effects/ignored_parameters.yaml` only with a reason), `-m tools.effects_review`.
 - Scanner/catalogue: `uv run pdkinspector scan FOLDER`, `... list FOLDER --class mos --json`;
   `uv run python -m tools.catalog_golden` refreezes the device lists (review the diff first)
 
@@ -33,5 +37,8 @@ changes made during implementation), `docs/VERIFICATION.md`. Phase gates are har
 - On Windows, write text files with `encoding="utf-8"` (the default code page corrupts ω, §, …).
 - ngspice semantics of the front-end are *measured*, not assumed (DISC-004, DISC-007): precedence,
   `m` rule, scopes, bin edges. Before changing `core/netlist/` re-run the golden comparisons.
+- Effect rules: PyYAML reads `1e6` (no sign in the exponent) as a *string* (the loader converts
+  perturbation values, write `1.0e+6` elsewhere); `is` is a Python keyword (the evaluator maps it);
+  PSP103 cards use geometry families (`themuo`, `themul`, …): use `fam(x)` / `"~x"`.
 - Backslash escapes (newline, word boundary) inside Python source passed through shell heredocs
   get eaten; make such edits with the Edit/Write tools.

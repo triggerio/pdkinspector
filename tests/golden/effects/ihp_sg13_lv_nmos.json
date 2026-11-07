@@ -1,0 +1,908 @@
+{
+ "device": "sg13_lv_nmos",
+ "effects": [
+  {
+   "category": "dc",
+   "evidence": [
+    [
+     "cf",
+     0.0
+    ],
+    [
+     "cfl",
+     8.9001e-08
+    ],
+    [
+     "cfw",
+     -0.17956
+    ],
+    [
+     "cfb",
+     0.0
+    ],
+    [
+     "cfbo",
+     0.6952
+    ],
+    [
+     "cfrw",
+     2e-16
+    ],
+    [
+     "dphib",
+     0.0
+    ],
+    [
+     "dphibo",
+     -0.255182355
+    ],
+    [
+     "dphibl",
+     0.23289371100000003
+    ],
+    [
+     "dphibw",
+     0.01637832
+    ],
+    [
+     "dphiblw",
+     -0.00360498086
+    ],
+    [
+     "vp",
+     0.05
+    ],
+    [
+     "vpo",
+     0.32224
+    ]
+   ],
+   "id": "dibl",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "dc",
+   "evidence": [
+    [
+     "alp",
+     0.01
+    ],
+    [
+     "alpl",
+     0.0088345
+    ],
+    [
+     "alpw",
+     1.0825
+    ],
+    [
+     "alp1",
+     0.0
+    ],
+    [
+     "alp1w",
+     -0.077622
+    ],
+    [
+     "alp2",
+     0.0
+    ],
+    [
+     "alp2w",
+     -0.13012
+    ],
+    [
+     "alp1l1",
+     0.021138
+    ],
+    [
+     "alp1l2",
+     0.04044
+    ],
+    [
+     "alp1w",
+     -0.077622
+    ],
+    [
+     "alp2l1",
+     2.6817
+    ],
+    [
+     "alp2l2",
+     0.0
+    ],
+    [
+     "alp2w",
+     -0.13012
+    ]
+   ],
+   "id": "clm",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "dc",
+   "evidence": [
+    [
+     "nsubo",
+     1.0483e+23
+    ],
+    [
+     "nsubw",
+     7.5708
+    ],
+    [
+     "np",
+     1e+26
+    ],
+    [
+     "npo",
+     4.6457e+26
+    ],
+    [
+     "npl",
+     0.0
+    ],
+    [
+     "npck",
+     1.743e+21
+    ],
+    [
+     "npckw",
+     -1.484
+    ]
+   ],
+   "id": "body_effect",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "dc",
+   "evidence": [
+    [
+     "ct",
+     0.0
+    ],
+    [
+     "cto",
+     0.054556
+    ],
+    [
+     "ctl",
+     0.018190064
+    ],
+    [
+     "ctw",
+     -0.096878
+    ],
+    [
+     "ctlw",
+     0.008767
+    ],
+    [
+     "ctg",
+     0.0
+    ],
+    [
+     "ctgo",
+     0.0
+    ],
+    [
+     "ctl",
+     0.018190064
+    ],
+    [
+     "ctw",
+     -0.096878
+    ],
+    [
+     "ctlw",
+     0.008767
+    ],
+    [
+     "ctlexp",
+     0.85719
+    ]
+   ],
+   "id": "interface_traps",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "dc",
+   "evidence": [
+    [
+     "np",
+     1e+26
+    ],
+    [
+     "npo",
+     4.6457e+26
+    ],
+    [
+     "npl",
+     0.0
+    ],
+    [
+     "npck",
+     1.743e+21
+    ],
+    [
+     "npckw",
+     -1.484
+    ],
+    [
+     "lp1",
+     5.1674e-09
+    ],
+    [
+     "lp1w",
+     -0.1544
+    ],
+    [
+     "lp2",
+     1.9441e-08
+    ],
+    [
+     "fol1",
+     -0.0091066
+    ],
+    [
+     "fol2",
+     0.0021139
+    ]
+   ],
+   "id": "pocket_implant",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "dc",
+   "evidence": [
+    [
+     "thesat",
+     1.0
+    ],
+    [
+     "thesato",
+     0.39843
+    ],
+    [
+     "thesatl",
+     0.3405958
+    ],
+    [
+     "thesatw",
+     0.19237500000000002
+    ],
+    [
+     "thesatlw",
+     -0.0026958800000000003
+    ]
+   ],
+   "id": "velocity_saturation",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "dc",
+   "evidence": [
+    [
+     "themu",
+     1.5
+    ],
+    [
+     "themuo",
+     1.7992132200000002
+    ],
+    [
+     "mue",
+     0.5
+    ],
+    [
+     "mueo",
+     0.77874
+    ],
+    [
+     "muew",
+     0.026301549999999996
+    ],
+    [
+     "cs",
+     0.0
+    ],
+    [
+     "cso",
+     0.3164
+    ],
+    [
+     "csl",
+     0.12341
+    ],
+    [
+     "csw",
+     0.19805
+    ],
+    [
+     "cslw",
+     -0.00044184
+    ],
+    [
+     "xcor",
+     0.0
+    ],
+    [
+     "xcoro",
+     0.053934
+    ],
+    [
+     "xcorl",
+     -0.11292
+    ],
+    [
+     "xcorw",
+     -0.10913
+    ],
+    [
+     "xcorlw",
+     -0.014959
+    ],
+    [
+     "fetao",
+     1.0
+    ],
+    [
+     "fbet1",
+     12.168
+    ],
+    [
+     "fbet1w",
+     0.38931
+    ],
+    [
+     "fbet2",
+     -2.302
+    ],
+    [
+     "factuo",
+     1.0
+    ],
+    [
+     "uo",
+     0.045582
+    ]
+   ],
+   "id": "mobility_degradation",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "dc",
+   "evidence": [
+    [
+     "swjuncap",
+     3.0
+    ],
+    [
+     "idsatrbot",
+     6.3087e-08
+    ],
+    [
+     "idsatrsti",
+     1.9278e-15
+    ],
+    [
+     "idsatrgat",
+     0.0
+    ],
+    [
+     "cjorbot",
+     0.00097636
+    ],
+    [
+     "cjorsti",
+     2.5279e-11
+    ],
+    [
+     "cjorgat",
+     3e-11
+    ]
+   ],
+   "id": "junction_model",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "geometry",
+   "evidence": [
+    [
+     "sa",
+     0.0
+    ],
+    [
+     "sb",
+     0.0
+    ],
+    [
+     "sd",
+     0.0
+    ],
+    [
+     "kuo",
+     0.0
+    ],
+    [
+     "kvtho",
+     0.0
+    ],
+    [
+     "kvsat",
+     0.0
+    ],
+    [
+     "saref",
+     1e-06
+    ],
+    [
+     "sbref",
+     1e-06
+    ]
+   ],
+   "id": "stress",
+   "proof": "none",
+   "status": "switched off"
+  },
+  {
+   "category": "geometry",
+   "evidence": [
+    [
+     "sca",
+     0.0
+    ],
+    [
+     "scb",
+     0.0
+    ],
+    [
+     "scc",
+     0.0
+    ],
+    [
+     "web",
+     0.0
+    ],
+    [
+     "wec",
+     0.0
+    ],
+    [
+     "kuoweo",
+     0.0
+    ],
+    [
+     "kuowel",
+     0.0
+    ],
+    [
+     "kuowew",
+     0.0
+    ],
+    [
+     "kuowelw",
+     0.0
+    ],
+    [
+     "kvthoweo",
+     0.0
+    ],
+    [
+     "kvthowel",
+     0.0
+    ],
+    [
+     "kvthowew",
+     0.0
+    ],
+    [
+     "kvthowelw",
+     0.0
+    ]
+   ],
+   "id": "well_proximity",
+   "proof": "none",
+   "status": "switched off"
+  },
+  {
+   "category": "tunneling",
+   "evidence": [
+    [
+     "swigate",
+     1.0
+    ],
+    [
+     "iginvlw",
+     344852.7814782899
+    ],
+    [
+     "igovw",
+     3026.8
+    ],
+    [
+     "igovdw",
+     0.0
+    ],
+    [
+     "gco",
+     0.0
+    ],
+    [
+     "gc2o",
+     0.8413
+    ],
+    [
+     "gc3o",
+     -0.4698
+    ],
+    [
+     "gcoo",
+     10.0
+    ],
+    [
+     "chib",
+     3.1
+    ],
+    [
+     "chibo",
+     3.1
+    ]
+   ],
+   "id": "gate_tunnelling",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "tunneling",
+   "evidence": [
+    [
+     "swgidl",
+     1.0
+    ],
+    [
+     "agidlw",
+     0.001262
+    ],
+    [
+     "agidldw",
+     0.0
+    ],
+    [
+     "bgidlo",
+     19.92
+    ],
+    [
+     "bgidldo",
+     41.0
+    ],
+    [
+     "cgidlo",
+     0.06641
+    ],
+    [
+     "cgidldo",
+     0.0
+    ]
+   ],
+   "id": "gidl",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "breakdown",
+   "evidence": [
+    [
+     "swimpact",
+     1.0
+    ],
+    [
+     "a1",
+     1.0
+    ],
+    [
+     "a1o",
+     6.239
+    ],
+    [
+     "a1l",
+     0.052176
+    ],
+    [
+     "a1w",
+     -0.052179
+    ],
+    [
+     "a2",
+     10.0
+    ],
+    [
+     "a2o",
+     17.75
+    ],
+    [
+     "a3",
+     1.0
+    ],
+    [
+     "a3o",
+     0.708
+    ],
+    [
+     "a3l",
+     -0.045201
+    ],
+    [
+     "a3w",
+     -0.041992
+    ],
+    [
+     "a4",
+     0.0
+    ],
+    [
+     "a4o",
+     0.04649
+    ],
+    [
+     "a4l",
+     0.0
+    ],
+    [
+     "a4w",
+     1.581e-16
+    ]
+   ],
+   "id": "impact_ionisation",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "dynamic",
+   "evidence": [],
+   "id": "nqs",
+   "proof": "none",
+   "status": "switched off"
+  },
+  {
+   "category": "noise",
+   "evidence": [
+    [
+     "fnt",
+     1.0
+    ],
+    [
+     "fnto",
+     1.0
+    ],
+    [
+     "fntexcl",
+     0.0
+    ]
+   ],
+   "id": "thermal_noise",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "noise",
+   "evidence": [
+    [
+     "nfa",
+     8e+22
+    ],
+    [
+     "nfalw",
+     7.616e+25
+    ],
+    [
+     "nfb",
+     30000000.0
+    ],
+    [
+     "nfblw",
+     1026000000.0
+    ],
+    [
+     "nfc",
+     0.0
+    ],
+    [
+     "nfclw",
+     -5e-08
+    ],
+    [
+     "swign",
+     1.0
+    ],
+    [
+     "ef",
+     1.0
+    ],
+    [
+     "efo",
+     1.0
+    ],
+    [
+     "alpnoi",
+     1.869
+    ],
+    [
+     "lintnoi",
+     -3.7e-08
+    ]
+   ],
+   "id": "flicker_noise",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "noise",
+   "evidence": [
+    [
+     "swign",
+     1.0
+    ]
+   ],
+   "id": "induced_gate_noise",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "thermal",
+   "evidence": [],
+   "id": "self_heating",
+   "proof": "none",
+   "status": "not in this model"
+  },
+  {
+   "category": "parasitics",
+   "evidence": [
+    [
+     "rsw1",
+     93.6
+    ],
+    [
+     "rsw2",
+     0.0
+    ],
+    [
+     "rsh",
+     0.0
+    ],
+    [
+     "rshd",
+     0.0
+    ],
+    [
+     "rsbo",
+     -0.099725
+    ],
+    [
+     "rsgo",
+     0.074518
+    ],
+    [
+     "thecs",
+     2.0
+    ],
+    [
+     "thecso",
+     1.1822
+    ]
+   ],
+   "id": "series_resistance",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "parasitics",
+   "evidence": [],
+   "id": "gate_resistance",
+   "proof": "none",
+   "status": "not in this model"
+  },
+  {
+   "category": "temperature",
+   "evidence": [
+    [
+     "stvfb",
+     0.0005
+    ],
+    [
+     "stvfbo",
+     0.00068785
+    ],
+    [
+     "stvfbl",
+     2.8624e-05
+    ],
+    [
+     "stvfbw",
+     -1.8689e-05
+    ],
+    [
+     "stvfblw",
+     5.1435e-07
+    ],
+    [
+     "stbet",
+     1.0
+    ],
+    [
+     "stbeto",
+     2.4165
+    ],
+    [
+     "stbetl",
+     -0.036997
+    ],
+    [
+     "stbetw",
+     0.0046613
+    ],
+    [
+     "stbetlw",
+     0.0062828
+    ],
+    [
+     "stthemu",
+     1.5
+    ],
+    [
+     "stthemuo",
+     4.441e-15
+    ],
+    [
+     "stthesat",
+     1.0
+    ],
+    [
+     "stthesato",
+     2.7784
+    ],
+    [
+     "stthesatl",
+     -0.091893
+    ],
+    [
+     "stthesatw",
+     -0.065908
+    ],
+    [
+     "stthesatlw",
+     0.01292
+    ],
+    [
+     "stcs",
+     0.0
+    ],
+    [
+     "stcso",
+     2.9406
+    ],
+    [
+     "tr",
+     27.0
+    ],
+    [
+     "dta",
+     0.0
+    ]
+   ],
+   "id": "temperature_dependence",
+   "proof": "ok",
+   "status": "modelled"
+  }
+ ],
+ "model": "psp103",
+ "proofs_failed": []
+}

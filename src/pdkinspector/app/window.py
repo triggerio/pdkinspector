@@ -50,6 +50,7 @@ from ..core.scan.layouts import EntryPoint, detect_entries
 from ..core.scan.scanner import CancelToken, ScanCache, ScanLimits, default_cache_path, scan_folder
 from ..core.session import Session, SessionError
 from ..core.testbench import benches_for, get_bench
+from .effects_panel import EffectsPanel
 from .plots import BenchTab
 from .workers import Task, TaskRunner
 
@@ -98,6 +99,7 @@ class MainWindow(QMainWindow):
         self.active: list[TaskRunner] = []
         self.run_token: CancelToken | None = None
         self.results: dict[tuple[str, str], BenchResult] = {}
+        self.duts: dict[tuple[str, str], Any] = {}  # device under test of each result (effects)
         self.debounce = QTimer(self)
         self.debounce.setSingleShot(True)
         self.debounce.setInterval(DEBOUNCE_MS)
@@ -193,6 +195,10 @@ class MainWindow(QMainWindow):
         bottom = QTabWidget()
         bottom.addTab(self.op_table, "Operating point")
         bottom.addTab(self.checks_view, "Checks and diagnostics")
+        self.effects_panel = EffectsPanel(
+            lambda task, done, busy: self.start(task, done, busy=busy)
+        )
+        bottom.addTab(self.effects_panel, "Effects")
         bottom.addTab(self.log, "Log")
         dock = QDockWidget("Details", self)
         dock.setWidget(bottom)
@@ -564,6 +570,11 @@ class MainWindow(QMainWindow):
         ref = self.reference.find(result) if self.overlay_btn.isChecked() else []
         tab.show_result(result, ref)
         self._show_details(result, op, dut)
+        if dut is not None:
+            self.duts[key] = dut
+        dut = dut or self.duts.get(key)
+        if dut is not None and dut is not self.effects_panel.dut:
+            self.effects_panel.show_device(dut)
 
     def _redraw_current(self) -> None:
         tab = self.current_tab()

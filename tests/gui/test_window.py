@@ -105,3 +105,20 @@ def test_bad_settings_are_reported(window: MainWindow) -> None:
     window.settings_edit.setPlainText("[unclosed")
     window.run_current()
     assert window.settings_error.text()
+
+
+def test_effects_panel_lists_effects_and_proves_one(window: MainWindow) -> None:
+    select(window, "dio_a")
+    window.run_current()
+    window.wait()
+    panel = window.effects_panel
+    assert panel.table.rowCount() >= 8
+    assert "diode" in panel.header.text()
+    ids = [s.id for s in panel.table_data]
+    assert "series_resistance" in ids and "depletion_capacitance" in ids
+    row = ids.index("depletion_capacitance")
+    assert panel.table_data[row].status == "modelled"
+    panel.prove_row(row)
+    window.wait()
+    assert "proven" in panel.table.item(row, 4).text()
+    assert not panel.table.item(row, 4).text().startswith("NOT")

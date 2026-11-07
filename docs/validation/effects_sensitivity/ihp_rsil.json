@@ -1,0 +1,16 @@
+{
+ "influential": 14,
+ "model": "r3_cmc",
+ "parameters_tested": 28,
+ "seconds": 1,
+ "target": "ihp_rsil",
+ "unreferenced_influential": {
+  "l": {
+   "c_p": 0.0102,
+   "i_hot": 0.0276,
+   "i_hv": 0.0276,
+   "i_nom": 0.0276,
+   "si_thermal": 0.0276
+  }
+ }
+}

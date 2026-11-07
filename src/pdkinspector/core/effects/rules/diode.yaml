@@ -1,0 +1,71 @@
+model: diode
+class: diode
+title: Diode (SPICE level 1/3 junction diode, VACASK/OpenVAF)
+effects:
+  - id: series_resistance
+    category: parasitics
+    label: Series resistance
+    modelled_if: "rs > 0"
+    evidence: [rs]
+    perturb: {disable: {rs: 0}, expect_change: [i_fwd_hi], expect_same: [i_rev]}
+  - id: recombination
+    category: dc
+    label: Recombination current (second diode, ISR/NR)
+    modelled_if: "given_isr > 0 and isr > 0"
+    evidence: [isr, nr]
+    perturb: {disable: {isr: 0}, enable: {isr: 1.0e-6}, expect_change: [i_fwd_low]}
+  - id: high_injection
+    category: dc
+    label: High-level injection (knee current IKF)
+    modelled_if: "ikf > 0"
+    available_if: "level == 1"
+    evidence: [level, ikf]
+    note: Perturbation shows that IKF has no effect on the DC current of level-3 diodes (sky130) in this build.
+    perturb: {disable: {ikf: 0}, enable: {ikf: 1.0e-6}, expect_change: [i_fwd_hi]}
+  - id: depletion_capacitance
+    category: capacitance
+    label: Junction depletion capacitance
+    modelled_if: "cjo > 0 or cjp > 0"
+    evidence: [cjo, vj, m, cjp]
+    perturb: {disable: {cjo: 0, cjp: 0}, expect_change: [c_rev], expect_same: [i_fwd, i_rev]}
+  - id: diffusion_capacitance
+    category: capacitance
+    label: Diffusion (transit-time) capacitance
+    modelled_if: "tt > 0"
+    evidence: [tt]
+    perturb: {disable: {tt: 0}, enable: {tt: 1.0e-9}, expect_change: [c_fwd], expect_same: [i_fwd, c_rev]}
+  - id: breakdown
+    category: breakdown
+    label: Reverse breakdown
+    modelled_if: "bv > 0"
+    evidence: [bv, ibv, nbv]
+    note: Breakdown lies far outside the probe range; the proof stresses it with BV = 1.5 V.
+    perturb: {with: {bv: 1.5, ibv: 1.0e-3}, disable: {bv: 1000}, enable: {bv: 1.5, ibv: 1.0e-3}, expect_change: [i_rev], expect_same: [i_fwd]}
+  - id: tunnelling
+    category: tunneling
+    label: Trap-assisted / band-to-band tunnelling current
+    modelled_if: "jtun > 0 or jtunsw > 0"
+    evidence: [jtun, jtunsw, ntun]
+    perturb: {disable: {jtun: 0, jtunsw: 0}, enable: {jtun: 1.0e-9}, expect_change: [i_rev]}
+  - id: flicker_noise
+    category: noise
+    label: Flicker (1/f) noise
+    modelled_if: "kf > 0"
+    evidence: [kf, af]
+    perturb: {disable: {kf: 0}, enable: {kf: 1.0e-10}, expect_change: [si_flicker], expect_same: [i_fwd]}
+  - id: temperature_saturation_current
+    category: temperature
+    label: Temperature dependence of the saturation current (EG, XTI)
+    modelled_if: "xti >= 0"
+    evidence: [eg, xti, tnom]
+    perturb: {disable: {xti: 0}, expect_change: [i_hot]}
+  - id: self_heating
+    category: thermal
+    label: Self-heating
+    not_in_model: true
+    note: The diode model has no thermal node.
+  - id: excess_phase
+    category: dynamic
+    label: Non-quasi-static / excess phase
+    not_in_model: true
+    note: Only the quasi-static transit-time charge TT is modelled.

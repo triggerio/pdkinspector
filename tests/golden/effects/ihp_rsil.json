@@ -1,0 +1,310 @@
+{
+ "device": "rsil",
+ "effects": [
+  {
+   "category": "dc",
+   "evidence": [
+    [
+     "ecrit",
+     1000.0
+    ],
+    [
+     "ecorn",
+     0.4
+    ],
+    [
+     "sw_vsatt",
+     0.0
+    ]
+   ],
+   "id": "velocity_saturation",
+   "proof": "ok",
+   "status": "switched off"
+  },
+  {
+   "category": "dc",
+   "evidence": [
+    [
+     "dp",
+     1000.0
+    ],
+    [
+     "dpw",
+     0.0
+    ],
+    [
+     "dpl",
+     0.0
+    ],
+    [
+     "dfinf",
+     0.0001
+    ],
+    [
+     "dfw",
+     0.0
+    ],
+    [
+     "dfl",
+     0.0
+    ],
+    [
+     "du",
+     0.02
+    ]
+   ],
+   "id": "voltage_dependence",
+   "proof": "ok",
+   "status": "switched off"
+  },
+  {
+   "category": "dc",
+   "evidence": [
+    [
+     "isa",
+     0.0
+    ],
+    [
+     "isp",
+     0.0
+    ],
+    [
+     "na",
+     1.0
+    ],
+    [
+     "np",
+     1.0
+    ]
+   ],
+   "id": "substrate_junction_leakage",
+   "proof": "none",
+   "status": "switched off"
+  },
+  {
+   "category": "dc",
+   "evidence": [],
+   "id": "distributed_rc",
+   "proof": "none",
+   "status": "not in this model"
+  },
+  {
+   "category": "geometry",
+   "evidence": [
+    [
+     "xw",
+     0.01
+    ],
+    [
+     "xl",
+     0.0
+    ],
+    [
+     "xlw",
+     0.0
+    ]
+   ],
+   "id": "geometry_edge",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "breakdown",
+   "evidence": [
+    [
+     "vbv",
+     0.0
+    ],
+    [
+     "ibv",
+     1e-06
+    ],
+    [
+     "nbv",
+     1.0
+    ]
+   ],
+   "id": "breakdown",
+   "proof": "none",
+   "status": "switched off"
+  },
+  {
+   "category": "capacitance",
+   "evidence": [
+    [
+     "cja",
+     0.0
+    ],
+    [
+     "cjp",
+     0.0
+    ],
+    [
+     "pa",
+     0.75
+    ],
+    [
+     "pp",
+     0.75
+    ],
+    [
+     "a1",
+     3.4e-13
+    ],
+    [
+     "a2",
+     3.4e-13
+    ],
+    [
+     "p1",
+     1.86e-06
+    ],
+    [
+     "p2",
+     1.86e-06
+    ]
+   ],
+   "id": "substrate_capacitance",
+   "proof": "none",
+   "status": "switched off"
+  },
+  {
+   "category": "capacitance",
+   "evidence": [
+    [
+     "ca",
+     9e-17
+    ],
+    [
+     "cp",
+     2.5e-17
+    ]
+   ],
+   "id": "fringe_capacitance",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "noise",
+   "evidence": [
+    [
+     "rsh",
+     7.0
+    ]
+   ],
+   "id": "thermal_noise",
+   "proof": "none",
+   "status": "modelled"
+  },
+  {
+   "category": "noise",
+   "evidence": [
+    [
+     "kfn",
+     2.812e-12
+    ],
+    [
+     "afn",
+     1.607
+    ],
+    [
+     "bfn",
+     1.267
+    ],
+    [
+     "sw_fngeo",
+     0.0
+    ]
+   ],
+   "id": "flicker_noise",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "thermal",
+   "evidence": [
+    [
+     "sw_et",
+     0.0
+    ],
+    [
+     "gth0",
+     1e-12
+    ],
+    [
+     "gthp",
+     2e-06
+    ],
+    [
+     "gtha",
+     6e-06
+    ],
+    [
+     "gthc",
+     1e-12
+    ],
+    [
+     "tegth",
+     0.0
+    ],
+    [
+     "cth0",
+     0.0
+    ]
+   ],
+   "id": "self_heating",
+   "proof": "ok",
+   "status": "switched off"
+  },
+  {
+   "category": "parasitics",
+   "evidence": [
+    [
+     "rc",
+     9.0
+    ],
+    [
+     "rcw",
+     0.0
+    ]
+   ],
+   "id": "contact_resistance",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "temperature",
+   "evidence": [
+    [
+     "tc1",
+     0.0031
+    ],
+    [
+     "tc2",
+     3e-07
+    ],
+    [
+     "tc1l",
+     0.0
+    ],
+    [
+     "tc2l",
+     0.0
+    ],
+    [
+     "tc1w",
+     0.0
+    ],
+    [
+     "tc1rc",
+     0.0031
+    ]
+   ],
+   "id": "temperature_coefficients",
+   "proof": "ok",
+   "status": "modelled"
+  }
+ ],
+ "model": "r3_cmc",
+ "proofs_failed": []
+}

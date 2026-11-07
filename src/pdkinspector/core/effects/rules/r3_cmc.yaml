@@ -1,0 +1,82 @@
+model: r3_cmc
+class: resistor
+title: CMC R3 resistor model (R3_CMC 1.0)
+effects:
+  - id: velocity_saturation
+    category: dc
+    label: Velocity saturation (ECRIT, ECORN, DXLSAT)
+    modelled_if: "ecrit < 100"
+    evidence: [ecrit, ecorn, sw_vsatt]
+    note: ECRIT = 1000 V/um (the upper bound) switches the effect off in practice.
+    perturb: {disable: {ecrit: 1000, ecorn: 0.4}, enable: {ecrit: 5, ecorn: 2}, expect_change: [i_hv]}
+  - id: voltage_dependence
+    category: dc
+    label: Voltage-dependent resistance (depletion, accumulation DP, DU)
+    modelled_if: "dp < 100 and (dfinf > 0.001 or dfw != 0 or dfl != 0)"
+    evidence: [dp, dpw, dpl, dfinf, dfw, dfl, du]
+    note: DP is the depletion potential (very large = off) and DFINF the depleted fraction (tiny = off).
+    perturb: {disable: {dp: 1000, dfinf: 0.0001, dfw: 0, dfl: 0}, enable: {dp: 5, dfinf: 0.3}, expect_change: [i_pinch, i_pinch_b]}
+  - id: contact_resistance
+    category: parasitics
+    label: Contact resistance (RC)
+    modelled_if: "rc > 0 or rcw > 0"
+    evidence: [rc, rcw]
+    perturb: {disable: {rc: 0, rcw: 0}, expect_change: [i_nom]}
+  - id: geometry_edge
+    category: geometry
+    label: Width/length offsets (XW, XL, XLW)
+    modelled_if: "xw != 0 or xl != 0 or xlw != 0"
+    evidence: [xw, xl, xlw]
+    perturb: {with: {w: 2.0e-7}, disable: {xw: 0, xl: 0, xlw: 0}, expect_change: [i_nom]}
+  - id: substrate_capacitance
+    category: capacitance
+    label: Substrate (area/perimeter) junction capacitance (CJA, CJP)
+    modelled_if: "cja > 0 or cjp > 0"
+    evidence: [cja, cjp, pa, pp, a1, a2, p1, p2]
+    perturb: {disable: {cja: 0, cjp: 0}, expect_change: [c_sub], expect_same: [i_nom]}
+  - id: fringe_capacitance
+    category: capacitance
+    label: Fringe/overlap capacitance (CA, CP)
+    modelled_if: "ca > 0 or cp > 0"
+    evidence: [ca, cp]
+    perturb: {disable: {ca: 0, cp: 0}, expect_change: [c_p]}
+  - id: substrate_junction_leakage
+    category: dc
+    label: Substrate junction leakage (ISA, ISP)
+    modelled_if: "isa > 0 or isp > 0"
+    evidence: [isa, isp, na, np]
+    perturb: {disable: {isa: 0, isp: 0}, expect_change: [ib_sub], expect_same: [i_nom]}
+  - id: breakdown
+    category: breakdown
+    label: Junction breakdown (VBV, IBV)
+    modelled_if: "vbv > 0"
+    evidence: [vbv, ibv, nbv]
+  - id: self_heating
+    category: thermal
+    label: Self-heating (GTH0, CTH0, thermal node)
+    modelled_if: "sw_et > 0 and gth0 < 1000"
+    evidence: [sw_et, gth0, gthp, gtha, gthc, tegth, cth0]
+    note: Needs the instance switch SW_ET = 1 (many foundry subcircuits default to 0).
+    perturb: {disable: {sw_et: 0}, enable: {sw_et: 1}, expect_change: [i_pwr], expect_same: [si_thermal]}
+  - id: temperature_coefficients
+    category: temperature
+    label: Temperature coefficients of the resistance (TC1, TC2, ...)
+    modelled_if: "tc1 != 0 or tc2 != 0 or tc1l != 0 or tc1w != 0 or tc1rc != 0"
+    evidence: [tc1, tc2, tc1l, tc2l, tc1w, tc1rc]
+    perturb: {disable: {tc1: 0, tc2: 0, tc1l: 0, tc2l: 0, tc1w: 0, tc2w: 0, tc1wl: 0, tc2wl: 0, tc1rc: 0, tc2rc: 0}, expect_change: [i_hot], expect_same: [i_nom]}
+  - id: thermal_noise
+    category: noise
+    label: Thermal noise
+    modelled_if: "rsh > 0"
+    evidence: [rsh]
+  - id: flicker_noise
+    category: noise
+    label: Flicker (1/f) noise (KFN, AFN, BFN)
+    modelled_if: "kfn > 0"
+    evidence: [kfn, afn, bfn, sw_fngeo]
+    perturb: {disable: {kfn: 0}, enable: {kfn: 1.0e-12}, expect_change: [si_flicker], expect_same: [si_thermal, i_nom]}
+  - id: distributed_rc
+    category: dc
+    label: Distributed (RC line) behaviour
+    not_in_model: true
+    note: R3_CMC is a lumped model; there is no distributed RC line.

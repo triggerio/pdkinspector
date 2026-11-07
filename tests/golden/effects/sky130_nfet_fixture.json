@@ -1,0 +1,766 @@
+{
+ "device": "sky130_fd_pr__nfet_01v8",
+ "effects": [
+  {
+   "category": "dc",
+   "evidence": [
+    [
+     "eta0",
+     -0.0138306887
+    ],
+    [
+     "etab",
+     -0.043998
+    ],
+    [
+     "dsub",
+     0.4587284293
+    ],
+    [
+     "drout",
+     0.50332666
+    ],
+    [
+     "pdiblc1",
+     0.35697215
+    ],
+    [
+     "pdiblc2",
+     0.0084061121
+    ]
+   ],
+   "id": "dibl",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "dc",
+   "evidence": [
+    [
+     "dvt0",
+     0.0
+    ],
+    [
+     "dvt1",
+     0.53
+    ],
+    [
+     "dvt2",
+     -0.032
+    ],
+    [
+     "dvt0w",
+     -3.58
+    ],
+    [
+     "dvt1w",
+     1670600.0
+    ],
+    [
+     "dvt2w",
+     0.068
+    ],
+    [
+     "lpe0",
+     1.0325e-07
+    ],
+    [
+     "lpeb",
+     -7.082e-08
+    ]
+   ],
+   "id": "short_channel",
+   "proof": "none",
+   "status": "switched off"
+  },
+  {
+   "category": "dc",
+   "evidence": [
+    [
+     "nfactor",
+     -16.65995528
+    ],
+    [
+     "cdsc",
+     0.0
+    ],
+    [
+     "cdscb",
+     0.0
+    ],
+    [
+     "cdscd",
+     0.002052
+    ],
+    [
+     "cit",
+     0.0
+    ],
+    [
+     "voff",
+     -0.20753
+    ],
+    [
+     "voffl",
+     5.8197729e-09
+    ]
+   ],
+   "id": "subthreshold",
+   "proof": "none",
+   "status": "switched off"
+  },
+  {
+   "category": "dc",
+   "evidence": [
+    [
+     "a0",
+     1.5
+    ],
+    [
+     "ags",
+     1.25
+    ],
+    [
+     "keta",
+     -0.7679508232
+    ],
+    [
+     "b0",
+     0.0
+    ],
+    [
+     "b1",
+     0.0
+    ]
+   ],
+   "id": "bulk_charge",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "dc",
+   "evidence": [
+    [
+     "pclm",
+     0.09659855716
+    ],
+    [
+     "pvag",
+     0.0
+    ]
+   ],
+   "id": "clm",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "dc",
+   "evidence": [
+    [
+     "k1",
+     0.90707349
+    ],
+    [
+     "k2",
+     -0.0920870075
+    ],
+    [
+     "k3",
+     2.0
+    ],
+    [
+     "lpe0",
+     1.0325e-07
+    ],
+    [
+     "lpeb",
+     -7.082e-08
+    ]
+   ],
+   "id": "body_effect",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "dc",
+   "evidence": [
+    [
+     "vsat",
+     255342.3676
+    ],
+    [
+     "a1",
+     0.0
+    ],
+    [
+     "a2",
+     0.42385546
+    ]
+   ],
+   "id": "velocity_saturation",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "dc",
+   "evidence": [
+    [
+     "mobmod",
+     0.0
+    ],
+    [
+     "ua",
+     -1.268375502e-09
+    ],
+    [
+     "ub",
+     8.366006974e-18
+    ],
+    [
+     "uc",
+     1.487513236e-10
+    ]
+   ],
+   "id": "mobility_degradation",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "dc",
+   "evidence": [
+    [
+     "diomod",
+     1.0
+    ],
+    [
+     "jss",
+     0.00275
+    ],
+    [
+     "jsws",
+     6e-10
+    ],
+    [
+     "jswgs",
+     0.0
+    ],
+    [
+     "njs",
+     1.2928
+    ]
+   ],
+   "id": "junction_diodes",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "geometry",
+   "evidence": [
+    [
+     "sa",
+     0.0
+    ],
+    [
+     "sb",
+     0.0
+    ],
+    [
+     "sd",
+     0.0
+    ],
+    [
+     "ku0",
+     -2.7e-08
+    ],
+    [
+     "kvth0",
+     9.8e-09
+    ],
+    [
+     "kvsat",
+     0.2
+    ],
+    [
+     "steta0",
+     0.0
+    ],
+    [
+     "saref",
+     1.04e-06
+    ],
+    [
+     "sbref",
+     1.04e-06
+    ],
+    [
+     "wlod",
+     0.0
+    ]
+   ],
+   "id": "stress_lod",
+   "proof": "none",
+   "status": "switched off"
+  },
+  {
+   "category": "geometry",
+   "evidence": [
+    [
+     "wpemod",
+     0.0
+    ]
+   ],
+   "id": "well_proximity",
+   "proof": "none",
+   "status": "switched off"
+  },
+  {
+   "category": "tunneling",
+   "evidence": [
+    [
+     "igcmod",
+     0.0
+    ],
+    [
+     "aigc",
+     0.43
+    ],
+    [
+     "bigc",
+     0.054
+    ],
+    [
+     "cigc",
+     0.075
+    ],
+    [
+     "aigsd",
+     0.43
+    ],
+    [
+     "bigsd",
+     0.054
+    ],
+    [
+     "cigsd",
+     0.075
+    ],
+    [
+     "toxref",
+     4.148e-09
+    ]
+   ],
+   "id": "gate_tunnelling_igc",
+   "proof": "ok",
+   "status": "switched off"
+  },
+  {
+   "category": "tunneling",
+   "evidence": [
+    [
+     "igbmod",
+     0.0
+    ],
+    [
+     "aigbacc",
+     1.0
+    ],
+    [
+     "aigbinv",
+     0.35
+    ]
+   ],
+   "id": "gate_tunnelling_igb",
+   "proof": "ok",
+   "status": "switched off"
+  },
+  {
+   "category": "tunneling",
+   "evidence": [
+    [
+     "gidlmod",
+     0.0
+    ],
+    [
+     "agidl",
+     0.0
+    ],
+    [
+     "agisl",
+     0.0
+    ],
+    [
+     "bgidl",
+     2300000000.0
+    ],
+    [
+     "cgidl",
+     0.5
+    ],
+    [
+     "egidl",
+     0.8
+    ]
+   ],
+   "id": "gidl",
+   "proof": "ok",
+   "status": "switched off"
+  },
+  {
+   "category": "breakdown",
+   "evidence": [
+    [
+     "alpha0",
+     -1.371808e-08
+    ],
+    [
+     "alpha1",
+     0.85
+    ],
+    [
+     "beta0",
+     19.23203543
+    ]
+   ],
+   "id": "impact_ionisation",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "capacitance",
+   "evidence": [
+    [
+     "cjs",
+     0.001339749237
+    ],
+    [
+     "cjsws",
+     3.67354204e-11
+    ],
+    [
+     "cjswgs",
+     2.38232788e-10
+    ],
+    [
+     "mjs",
+     0.44
+    ],
+    [
+     "mjsws",
+     0.0009
+    ],
+    [
+     "mjswgs",
+     0.8
+    ],
+    [
+     "pbs",
+     0.729
+    ]
+   ],
+   "id": "junction_capacitance",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "capacitance",
+   "evidence": [
+    [
+     "capmod",
+     2.0
+    ],
+    [
+     "xpart",
+     0.0
+    ],
+    [
+     "cgso",
+     2.449068e-10
+    ],
+    [
+     "cgdo",
+     2.449068e-10
+    ],
+    [
+     "cgbo",
+     1e-13
+    ],
+    [
+     "cf",
+     1.4067e-12
+    ],
+    [
+     "ckappas",
+     0.6
+    ],
+    [
+     "ckappad",
+     0.0
+    ],
+    [
+     "voffcv",
+     -0.17287
+    ],
+    [
+     "noff",
+     3.4037
+    ],
+    [
+     "moin",
+     6.9
+    ],
+    [
+     "acde",
+     0.4
+    ]
+   ],
+   "id": "intrinsic_capacitance",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "capacitance",
+   "evidence": [
+    [
+     "cgso",
+     2.449068e-10
+    ],
+    [
+     "cgdo",
+     2.449068e-10
+    ],
+    [
+     "cgbo",
+     1e-13
+    ],
+    [
+     "cf",
+     1.4067e-12
+    ],
+    [
+     "cgsl",
+     0.0
+    ],
+    [
+     "cgdl",
+     0.0
+    ]
+   ],
+   "id": "overlap_capacitance",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "dynamic",
+   "evidence": [
+    [
+     "trnqsmod",
+     0.0
+    ],
+    [
+     "acnqsmod",
+     0.0
+    ]
+   ],
+   "id": "nqs_transient",
+   "proof": "ok",
+   "status": "switched off"
+  },
+  {
+   "category": "noise",
+   "evidence": [
+    [
+     "tnoimod",
+     1.0
+    ],
+    [
+     "tnoia",
+     15000000.0
+    ],
+    [
+     "tnoib",
+     9900000.0
+    ],
+    [
+     "rnoia",
+     0.94
+    ],
+    [
+     "rnoib",
+     0.26
+    ],
+    [
+     "ntnoi",
+     1.0
+    ]
+   ],
+   "id": "thermal_noise",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "noise",
+   "evidence": [
+    [
+     "fnoimod",
+     1.0
+    ],
+    [
+     "noia",
+     2.5e+42
+    ],
+    [
+     "noib",
+     0.0
+    ],
+    [
+     "noic",
+     0.0
+    ],
+    [
+     "kf",
+     0.0
+    ],
+    [
+     "ef",
+     0.84
+    ],
+    [
+     "af",
+     1.0
+    ],
+    [
+     "em",
+     41000000.0
+    ],
+    [
+     "lintnoi",
+     -1e-07
+    ]
+   ],
+   "id": "flicker_noise",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "thermal",
+   "evidence": [],
+   "id": "self_heating",
+   "proof": "none",
+   "status": "not in this model"
+  },
+  {
+   "category": "parasitics",
+   "evidence": [
+    [
+     "rdsmod",
+     0.0
+    ],
+    [
+     "rdsw",
+     65.968
+    ],
+    [
+     "rdswmin",
+     0.0
+    ],
+    [
+     "rsh",
+     1.0
+    ]
+   ],
+   "id": "series_resistance",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "parasitics",
+   "evidence": [
+    [
+     "rgatemod",
+     0.0
+    ],
+    [
+     "rshg",
+     0.1
+    ],
+    [
+     "xgw",
+     0.0
+    ],
+    [
+     "xgl",
+     0.0
+    ],
+    [
+     "ngcon",
+     1.0
+    ]
+   ],
+   "id": "gate_resistance",
+   "proof": "ok",
+   "status": "switched off"
+  },
+  {
+   "category": "parasitics",
+   "evidence": [
+    [
+     "rbodymod",
+     1.0
+    ],
+    [
+     "rbpb",
+     50.0
+    ],
+    [
+     "rbdb",
+     50.0
+    ],
+    [
+     "rbsb",
+     50.0
+    ]
+   ],
+   "id": "substrate_network",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "temperature",
+   "evidence": [
+    [
+     "tempmod",
+     0.0
+    ],
+    [
+     "kt1",
+     -0.7435506831
+    ],
+    [
+     "kt1l",
+     0.0
+    ],
+    [
+     "kt2",
+     -0.028878939
+    ],
+    [
+     "ute",
+     -0.2727950088
+    ],
+    [
+     "at",
+     416835.6834
+    ],
+    [
+     "prt",
+     0.0
+    ]
+   ],
+   "id": "temperature_dependence",
+   "proof": "ok",
+   "status": "modelled"
+  }
+ ],
+ "model": "bsim4v8",
+ "proofs_failed": []
+}

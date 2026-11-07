@@ -606,3 +606,22 @@ Recorded as they come up; each entry says what changed and why.
     short or load (also behind a tee); levels in dBm (rs > 0) or dBV. Checks VER-SELF-10, -11,
     -13 (top harmonics of the truncation are excluded), -14 (residual power on a 2x finer grid),
     -12 in `tests/unit/test_testbench.py`.
+
+### Phase 8 (2026-11-07)
+
+37. **Effects engine** (`core/effects/`): rule files per model (`rules/*.yaml`), safe expression
+    language over the *effective* parameter values (card + instance + the model's own defaults read
+    after `setup_model`), `given_<name>` flags (a few models use a parameter only if it was
+    given), `osdi_<stem>` flags, `fam(x)` / `~x` for PSP103 geometry families. Status:
+    modelled / switched off / not in this model / unknown.
+38. **Probes and "prove it"** (`probes.py`, `prove.py`): declarative probes per device class
+    (`rules/probes.yaml`: DC current, conductance, capacitance, |Y|/arg Y, noise PSD, at a bias,
+    optionally another temperature or multiplier). A rule's `disable` (modelled) or `enable`
+    (switched off) parameters are applied to a copy of the device (`with_parameters`: model card
+    for model parameters, element for instance parameters); `expect_change` > 1 %, `expect_same`
+    < 0.1 %. `with` is a stress setting for modelled effects that are invisible at nominal bias.
+39. **Verification tooling** (`tools/effects_matrix.py`, `effects_sensitivity.py`,
+    `effects_review.py`): device matrix + frozen effect tables, the ±10 % sweep (VER-EFF-02) with
+    the reviewed ignore list, and the Verilog-A usage check (VER-EFF-03, automated part).
+40. **GUI/CLI:** "Effects" tab in the details dock (status colours, evidence, tooltips with notes,
+    Prove it / Prove all in a worker); `pdkinspector effects LIB -s SEC -d DEV [--prove] [--json]`.

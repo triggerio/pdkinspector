@@ -1,0 +1,177 @@
+{
+ "device": "sky130_fd_pr__diode_pw2nd_05v5",
+ "effects": [
+  {
+   "category": "dc",
+   "evidence": [
+    [
+     "isr",
+     1e-14
+    ],
+    [
+     "nr",
+     2.0
+    ]
+   ],
+   "id": "recombination",
+   "proof": "ok",
+   "status": "switched off"
+  },
+  {
+   "category": "dc",
+   "evidence": [
+    [
+     "level",
+     3.0
+    ],
+    [
+     "ikf",
+     1300.0
+    ]
+   ],
+   "id": "high_injection",
+   "proof": "none",
+   "status": "not in this model"
+  },
+  {
+   "category": "tunneling",
+   "evidence": [
+    [
+     "jtun",
+     0.0
+    ],
+    [
+     "jtunsw",
+     0.0
+    ],
+    [
+     "ntun",
+     30.0
+    ]
+   ],
+   "id": "tunnelling",
+   "proof": "ok",
+   "status": "switched off"
+  },
+  {
+   "category": "breakdown",
+   "evidence": [
+    [
+     "bv",
+     11.7
+    ],
+    [
+     "ibv",
+     0.00106
+    ],
+    [
+     "nbv",
+     0.0
+    ]
+   ],
+   "id": "breakdown",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "capacitance",
+   "evidence": [
+    [
+     "cjo",
+     1.339749237e-15
+    ],
+    [
+     "vj",
+     0.729
+    ],
+    [
+     "m",
+     0.44
+    ],
+    [
+     "cjp",
+     3.6735420399999994e-17
+    ]
+   ],
+   "id": "depletion_capacitance",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "capacitance",
+   "evidence": [
+    [
+     "tt",
+     0.0
+    ]
+   ],
+   "id": "diffusion_capacitance",
+   "proof": "ok",
+   "status": "switched off"
+  },
+  {
+   "category": "dynamic",
+   "evidence": [],
+   "id": "excess_phase",
+   "proof": "none",
+   "status": "not in this model"
+  },
+  {
+   "category": "noise",
+   "evidence": [
+    [
+     "kf",
+     0.0
+    ],
+    [
+     "af",
+     1.0
+    ]
+   ],
+   "id": "flicker_noise",
+   "proof": "ok",
+   "status": "switched off"
+  },
+  {
+   "category": "thermal",
+   "evidence": [],
+   "id": "self_heating",
+   "proof": "none",
+   "status": "not in this model"
+  },
+  {
+   "category": "parasitics",
+   "evidence": [
+    [
+     "rs",
+     981.0
+    ]
+   ],
+   "id": "series_resistance",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "temperature",
+   "evidence": [
+    [
+     "eg",
+     1.05
+    ],
+    [
+     "xti",
+     2.0
+    ],
+    [
+     "tnom",
+     30.0
+    ]
+   ],
+   "id": "temperature_saturation_current",
+   "proof": "ok",
+   "status": "modelled"
+  }
+ ],
+ "model": "diode",
+ "proofs_failed": []
+}

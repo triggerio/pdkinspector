@@ -1,0 +1,79 @@
+# Probes per device class (see probes.py). Voltages are magnitudes (expressions in vdd).
+mos:
+  id_sat:    {measure: current, role: d, bias: {d: vdd, g: vdd, s: 0, b: 0}, floor: 1.0e-15, description: "Id, Vgs = Vds = Vdd"}
+  id_lin:    {measure: current, role: d, bias: {d: 0.05, g: vdd, s: 0, b: 0}, floor: 1.0e-15, description: "Id, Vds = 50 mV"}
+  id_sub:    {measure: current, role: d, bias: {d: vdd, g: "0.25*vdd", s: 0, b: 0}, floor: 1.0e-15, description: "Id, Vgs = Vdd/4"}
+  id_body:   {measure: current, role: d, bias: {d: vdd, g: vdd, s: 0, b: "-0.5*vdd"}, floor: 1.0e-15, description: "Id, Vbs = -Vdd/2"}
+  id_hot:    {measure: current, role: d, bias: {d: vdd, g: vdd, s: 0, b: 0}, temperature: 125, floor: 1.0e-15, description: "Id at 125 C"}
+  id_off:    {measure: current, role: d, bias: {d: vdd, g: 0, s: 0, b: 0}, floor: 1.0e-18, description: "Id, Vgs = 0, Vds = Vdd"}
+  id_off_hot: {measure: current, role: d, bias: {d: vdd, g: 0, s: 0, b: 0}, temperature: 125, floor: 1.0e-18, description: "off-current at 125 C"}
+  gm_sat:    {measure: conductance, i: d, j: g, f: 1.0e3, bias: {d: vdd, g: vdd, s: 0, b: 0}, floor: 1.0e-12, description: "gm"}
+  gds_sat:   {measure: conductance, i: d, j: d, f: 1.0e3, bias: {d: vdd, g: vdd, s: 0, b: 0}, floor: 1.0e-12, description: "gds"}
+  gmb_sat:   {measure: conductance, i: d, j: b, f: 1.0e3, bias: {d: vdd, g: vdd, s: 0, b: 0}, floor: 1.0e-12, description: "gmb"}
+  ig_on:     {measure: current, role: g, bias: {d: 0, g: vdd, s: 0, b: 0}, floor: 1.0e-18, description: "gate current, Vgs = Vdd, Vds = 0"}
+  ig_on_hi:  {measure: current, role: g, bias: {d: 0, g: "1.3*vdd", s: 0, b: 0}, floor: 1.0e-18, description: "gate current, Vgs = 1.3 Vdd"}
+  ib_gidl:   {measure: current, role: b, bias: {d: vdd, g: 0, s: 0, b: 0}, floor: 1.0e-18, description: "bulk current, Vgs = 0, Vds = Vdd (GIDL)"}
+  ib_impact: {measure: current, role: b, bias: {d: "1.2*vdd", g: "0.6*vdd", s: 0, b: 0}, floor: 1.0e-18, description: "bulk current, Vds = 1.2 Vdd (impact ionisation)"}
+  ib_diode:  {measure: current, role: b, bias: {d: 0, g: 0, s: 0, b: 0.6}, floor: 1.0e-15, description: "bulk current at forward bulk bias"}
+  cgg:       {measure: capacitance, i: g, j: g, f: 1.0e6, bias: {d: vdd, g: vdd, s: 0, b: 0}, floor: 1.0e-21, description: "Cgg, saturation"}
+  cgg_off:   {measure: capacitance, i: g, j: g, f: 1.0e6, bias: {d: 0, g: 0, s: 0, b: 0}, floor: 1.0e-21, description: "Cgg at zero bias"}
+  cgd_sat:   {measure: capacitance, i: g, j: d, f: 1.0e6, bias: {d: vdd, g: vdd, s: 0, b: 0}, floor: 1.0e-21, description: "Cgd, saturation"}
+  cbb:       {measure: capacitance, i: b, j: b, f: 1.0e6, bias: {d: vdd, g: 0, s: 0, b: 0}, floor: 1.0e-21, description: "Cbb at Vds = Vdd (junctions)"}
+  cdd_lin:   {measure: capacitance, i: d, j: d, f: 1.0e6, bias: {d: 0.05, g: vdd, s: 0, b: 0}, floor: 1.0e-21, description: "Cdd, linear region"}
+  y11_re_hf: {measure: conductance, i: g, j: g, f: 2.0e10, bias: {d: vdd, g: vdd, s: 0, b: 0}, floor: 1.0e-9, description: "Re Y11 at 20 GHz (gate resistance, NQS)"}
+  y21_ph_hf: {measure: yphase, i: d, j: g, f: 2.0e10, bias: {d: vdd, g: vdd, s: 0, b: 0}, floor: 0.0, description: "arg Y21 at 20 GHz (excess phase)"}
+  y22_re_hf: {measure: conductance, i: d, j: d, f: 2.0e10, bias: {d: vdd, g: vdd, s: 0, b: 0}, floor: 1.0e-9, description: "Re Y22 at 20 GHz"}
+  y33_re_hf: {measure: conductance, i: b, j: b, f: 2.0e10, bias: {d: vdd, g: vdd, s: 0, b: 0}, floor: 1.0e-9, description: "Re Ybb at 20 GHz (substrate network)"}
+  sid_thermal: {measure: noise, role: d, f: 1.0e9, bias: {d: vdd, g: vdd, s: 0, b: 0}, floor: 1.0e-30, description: "drain current noise at 1 GHz"}
+  sid_flicker: {measure: noise, role: d, f: 10, bias: {d: vdd, g: vdd, s: 0, b: 0}, floor: 1.0e-30, description: "drain current noise at 10 Hz"}
+  sig_hf:    {measure: noise, role: g, f: 1.0e10, bias: {d: vdd, g: vdd, s: 0, b: 0}, floor: 1.0e-32, description: "gate current noise at 10 GHz"}
+bjt:
+  ic_on:     {measure: current, role: c, bias: {c: 1.0, b: 0.8, e: 0, s: 0}, floor: 1.0e-15, description: "Ic, Vbe = 0.8 V, Vce = 1 V"}
+  ic_low:    {measure: current, role: c, bias: {c: 1.0, b: 0.6, e: 0, s: 0}, floor: 1.0e-15, description: "Ic, Vbe = 0.6 V"}
+  ic_hi:     {measure: current, role: c, bias: {c: 1.0, b: 0.95, e: 0, s: 0}, floor: 1.0e-15, description: "Ic, Vbe = 0.95 V (high injection)"}
+  ic_vce:    {measure: current, role: c, bias: {c: 3.0, b: 0.8, e: 0, s: 0}, floor: 1.0e-15, description: "Ic, Vce = 3 V (Early effect)"}
+  ic_hot:    {measure: current, role: c, bias: {c: 1.0, b: 0.8, e: 0, s: 0}, temperature: 125, floor: 1.0e-15, description: "Ic at 125 C"}
+  ib_on:     {measure: current, role: b, bias: {c: 1.0, b: 0.8, e: 0, s: 0}, floor: 1.0e-15, description: "Ib, Vbe = 0.8 V"}
+  ib_low:    {measure: current, role: b, bias: {c: 1.0, b: 0.4, e: 0, s: 0}, floor: 1.0e-18, description: "Ib, Vbe = 0.4 V (recombination)"}
+  ib_hi:     {measure: current, role: b, bias: {c: 1.0, b: 0.95, e: 0, s: 0}, floor: 1.0e-15, description: "Ib, Vbe = 0.95 V"}
+  ib_aval:   {measure: current, role: b, bias: {c: 6.0, b: 0.7, e: 0, s: 0}, floor: 1.0e-15, description: "Ib at Vce = 6 V (avalanche)"}
+  ic_sat:    {measure: current, role: c, bias: {c: 0.1, b: 0.85, e: 0, s: 0}, floor: 1.0e-15, description: "Ic in quasi-saturation"}
+  ic_self:   {measure: current, role: c, bias: {c: 3.0, b: 0.9, e: 0, s: 0}, scale_m: 20, floor: 1.0e-15, description: "Ic of 20 devices in parallel (self-heating)"}
+  ie_inv:    {measure: current, role: e, bias: {c: 0, b: 0.8, e: 1.0, s: 0}, floor: 1.0e-15, description: "Ie in inverse operation (Vbc forward)"}
+  ib_bc:     {measure: current, role: b, bias: {c: 0, b: 0.7, e: 0.7, s: 0}, floor: 1.0e-18, description: "Ib with only the base-collector junction forward (Vbc = 0.7 V)"}
+  ib_ber:    {measure: current, role: b, bias: {c: 0, b: -1.0, e: 0, s: 0}, floor: 1.0e-18, description: "Ib at Vbe = -1 V (reverse base-emitter breakdown/tunnelling)"}
+  is_sat:    {measure: current, role: s, bias: {c: 0, b: 0.8, e: 0, s: 0}, floor: 1.0e-18, description: "substrate current in saturation (parasitic PNP)"}
+  ic_qsat:   {measure: current, role: c, bias: {c: 0.4, b: 0.95, e: 0, s: 0}, floor: 1.0e-15, description: "Ic deep in quasi-saturation"}
+  is_sub:    {measure: current, role: s, bias: {c: 1.0, b: 0.8, e: 0, s: 0}, floor: 1.0e-18, description: "substrate current"}
+  cbb:       {measure: capacitance, i: b, j: b, f: 1.0e6, bias: {c: 1.0, b: 0.8, e: 0, s: 0}, floor: 1.0e-21, description: "Cbb, active region"}
+  cbc:       {measure: capacitance, i: b, j: c, f: 1.0e6, bias: {c: 1.0, b: 0.8, e: 0, s: 0}, floor: 1.0e-21, description: "Cbc, active region"}
+  css:       {measure: capacitance, i: s, j: s, f: 1.0e6, bias: {c: 1.0, b: 0.8, e: 0, s: 0}, floor: 1.0e-21, description: "Css"}
+  y21_ph_hf: {measure: yphase, i: c, j: b, f: 2.0e10, bias: {c: 1.0, b: 0.75, e: 0, s: 0}, floor: 0.0, description: "arg Y21 at 20 GHz (excess phase)"}
+  y11_re_hf: {measure: conductance, i: b, j: b, f: 2.0e10, bias: {c: 1.0, b: 0.75, e: 0, s: 0}, floor: 1.0e-9, description: "Re Y11 at 20 GHz (base resistance)"}
+  sic_shot:  {measure: noise, role: c, f: 1.0e9, bias: {c: 1.0, b: 0.8, e: 0, s: 0}, floor: 1.0e-30, description: "collector current noise at 1 GHz"}
+  sib_shot:  {measure: noise, role: b, f: 1.0e9, bias: {c: 1.0, b: 0.8, e: 0, s: 0}, floor: 1.0e-30, description: "base current noise at 1 GHz"}
+  sib_flicker: {measure: noise, role: b, f: 10, bias: {c: 1.0, b: 0.8, e: 0, s: 0}, floor: 1.0e-30, description: "base current noise at 10 Hz"}
+resistor:
+  i_nom:     {measure: current, role: p, bias: {p: 1.0, n: 0, b: 0}, floor: 1.0e-15, description: "I at 1 V"}
+  i_hot:     {measure: current, role: p, bias: {p: 1.0, n: 0, b: 0}, temperature: 125, floor: 1.0e-15, description: "I at 1 V, 125 C"}
+  i_hv:      {measure: current, role: p, bias: {p: 5.0, n: 0, b: 0}, floor: 1.0e-15, description: "I at 5 V (nonlinearity)"}
+  i_pwr:     {measure: current, role: p, bias: {p: 0.1, n: 0, b: 0}, floor: 1.0e-15, description: "I at 0.1 V (self-heating: small devices have a high thermal resistance)"}
+  i_pinch:   {measure: current, role: p, bias: {p: 1.0, n: 0, b: -5.0}, floor: 1.0e-15, description: "I at 1 V with the substrate at -5 V"}
+  i_pinch_b: {measure: current, role: p, bias: {p: 1.0, n: 0, b: 5.0}, floor: 1.0e-15, description: "I at 1 V with the substrate at +5 V"}
+  ib_sub:    {measure: current, role: b, bias: {p: 0, n: 0, b: 1.0}, floor: 1.0e-18, description: "substrate current at 1 V substrate bias"}
+  c_p:       {measure: capacitance, i: p, j: p, f: 1.0e6, bias: {p: 0, n: 0, b: 0}, floor: 1.0e-21, description: "capacitance seen at p"}
+  c_sub:     {measure: capacitance, i: b, j: b, f: 1.0e6, bias: {p: 0, n: 0, b: 0}, floor: 1.0e-21, description: "capacitance seen at the substrate terminal"}
+  y12_hf:    {measure: ymag, i: p, j: n, f: 1.0e10, bias: {p: 0, n: 0, b: 0}, floor: 1.0e-9, description: "|Y12| at 10 GHz"}
+  si_flicker: {measure: noise, role: p, f: 10, bias: {p: 0.5, n: 0, b: 0}, floor: 1.0e-30, description: "current noise at 10 Hz, 0.5 V across"}
+  si_thermal: {measure: noise, role: p, f: 1.0e6, bias: {p: 0, n: 0, b: 0}, floor: 1.0e-30, description: "thermal current noise at 1 MHz"}
+diode:
+  i_fwd:     {measure: current, role: a, bias: {a: 0.7, k: 0}, floor: 1.0e-18, description: "I at 0.7 V forward"}
+  i_fwd_low: {measure: current, role: a, bias: {a: 0.1, k: 0}, floor: 1.0e-18, description: "I at 0.1 V forward (recombination)"}
+  i_fwd_hi:  {measure: current, role: a, bias: {a: 1.2, k: 0}, floor: 1.0e-18, description: "I at 1.2 V forward (series resistance, high injection)"}
+  i_rev:     {measure: current, role: a, bias: {a: -2.0, k: 0}, floor: 1.0e-18, description: "I at -2 V"}
+  i_bd:      {measure: current, role: a, bias: {a: -8.0, k: 0}, floor: 1.0e-18, description: "I at -8 V (breakdown)"}
+  i_hot:     {measure: current, role: a, bias: {a: 0.5, k: 0}, temperature: 125, floor: 1.0e-18, description: "I at 0.5 V, 125 C"}
+  c_rev:     {measure: capacitance, i: a, j: a, f: 1.0e6, bias: {a: -1.0, k: 0}, floor: 1.0e-21, description: "C at -1 V"}
+  c_fwd:     {measure: capacitance, i: a, j: a, f: 1.0e6, bias: {a: 0.6, k: 0}, floor: 1.0e-21, description: "C at 0.6 V (diffusion)"}
+  si_shot:   {measure: noise, role: a, f: 1.0e6, bias: {a: 0.6, k: 0}, floor: 1.0e-30, description: "shot noise at 0.6 V"}
+  si_flicker: {measure: noise, role: a, f: 10, bias: {a: 0.6, k: 0}, floor: 1.0e-30, description: "noise at 10 Hz"}

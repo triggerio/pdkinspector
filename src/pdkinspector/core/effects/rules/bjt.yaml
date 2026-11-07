@@ -1,0 +1,109 @@
+model: bjt
+class: bjt
+title: SPICE Gummel-Poon BJT (VACASK/OpenVAF)
+effects:
+  - id: early_forward
+    category: dc
+    label: Forward Early effect (output conductance)
+    modelled_if: "vaf > 0"
+    evidence: [vaf]
+    perturb: {disable: {vaf: 0}, enable: {vaf: 20}, expect_change: [ic_vce]}
+  - id: early_reverse
+    category: dc
+    label: Reverse Early effect
+    modelled_if: "var > 0"
+    evidence: [var]
+    perturb: {disable: {var: 0}, enable: {var: 5}, expect_change: [ie_inv]}
+  - id: high_injection_forward
+    category: dc
+    label: High-level injection roll-off (IKF)
+    modelled_if: "ikf > 0"
+    evidence: [ikf, nkf]
+    perturb: {disable: {ikf: 0}, enable: {ikf: 1.0e-4}, expect_change: [ic_hi]}
+  - id: base_recombination
+    category: dc
+    label: Base-emitter recombination current (ISE/NE)
+    modelled_if: "ise > 0"
+    evidence: [ise, ne]
+    perturb: {disable: {ise: 0}, enable: {ise: 1.0e-14}, expect_change: [ib_low], expect_same: [ic_on]}
+  - id: reverse_operation
+    category: dc
+    label: Reverse-active and saturation operation (BR, ISC)
+    modelled_if: "br > 0"
+    evidence: [br, isc, nc]
+    perturb: {disable: {br: 1.0e6, isc: 0}, expect_change: [ib_bc]}
+  - id: base_resistance
+    category: parasitics
+    label: Bias-dependent base resistance
+    modelled_if: "rb > 0"
+    evidence: [rb, irb, rbm]
+    perturb: {disable: {rb: 0, rbm: 0}, expect_change: [y11_re_hf]}
+  - id: emitter_resistance
+    category: parasitics
+    label: Emitter resistance
+    modelled_if: "re > 0"
+    evidence: [re]
+    perturb: {disable: {re: 0}, enable: {re: 5}, expect_change: [ic_hi]}
+  - id: collector_resistance
+    category: parasitics
+    label: Collector resistance
+    modelled_if: "rc > 0"
+    evidence: [rc]
+    perturb: {disable: {rc: 0}, enable: {rc: 20}, expect_change: [ic_sat]}
+  - id: quasi_saturation
+    category: dc
+    label: Quasi-saturation (Kull model, RCO/VO/GAMMA)
+    modelled_if: "quasimod > 0 and rco > 0"
+    evidence: [quasimod, rco, vo, gamma, qco]
+    perturb: {disable: {quasimod: 0}, enable: {quasimod: 1, rco: 50, vo: 10, gamma: 1.0e-12}, expect_change: [ic_sat], expect_same: [ic_low]}
+  - id: depletion_capacitance
+    category: capacitance
+    label: Junction depletion capacitances (BE, BC, CS)
+    modelled_if: "cje > 0 or cjc > 0 or cjs > 0"
+    evidence: [cje, cjc, xcjc, cjs, mjs, vjs]
+    perturb: {disable: {cje: 0, cjc: 0, cjs: 0}, expect_change: [cbb, cbc], expect_same: [ic_on]}
+  - id: transit_time
+    category: capacitance
+    label: Forward transit time (diffusion charge, bias-dependent TF)
+    modelled_if: "tf > 0"
+    evidence: [tf, xtf, vtf, itf, ptf]
+    perturb: {disable: {tf: 0}, enable: {tf: 1.0e-11}, expect_change: [cbb], expect_same: [ic_on]}
+  - id: excess_phase
+    category: dynamic
+    label: Excess phase (PTF)
+    modelled_if: "ptf != 0 and tf > 0"
+    evidence: [ptf, tf]
+    perturb: {disable: {ptf: 0}, enable: {ptf: 30, tf: 2.0e-11}, expect_change: [y21_ph_hf], expect_same: [ic_on]}
+  - id: substrate_junction
+    category: parasitics
+    label: Substrate junction current and capacitance
+    modelled_if: "iss > 0 or cjs > 0"
+    evidence: [iss, cjs, ns]
+    perturb: {disable: {iss: 0, cjs: 0}, expect_change: [css]}
+  - id: shot_noise
+    category: noise
+    label: Shot noise of the collector and base currents
+    modelled_if: "is > 0"
+    evidence: [is]
+  - id: flicker_noise
+    category: noise
+    label: Flicker (1/f) noise
+    modelled_if: "kf > 0"
+    evidence: [kf, af]
+    perturb: {disable: {kf: 0}, enable: {kf: 1.0e-12}, expect_change: [sib_flicker], expect_same: [sic_shot, ic_on]}
+  - id: self_heating
+    category: thermal
+    label: Self-heating
+    not_in_model: true
+    note: RTH0 is declared but unused, the model has no thermal node (verified in bjt.va).
+  - id: avalanche
+    category: breakdown
+    label: Avalanche multiplication at the collector junction
+    not_in_model: true
+    note: The Gummel-Poon model has no avalanche current.
+  - id: temperature_scaling
+    category: temperature
+    label: Temperature scaling of IS, BF, ... (EG, XTI, XTB)
+    modelled_if: "eg > 0"
+    evidence: [eg, xti, xtb, tlev, tikf1, tikf2]
+    perturb: {disable: {eg: 0.05, xti: 0, xtb: 0}, expect_change: [ic_hot]}

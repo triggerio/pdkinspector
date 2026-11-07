@@ -1,0 +1,126 @@
+model: vbic_1p3
+class: bjt
+title: VBIC 1.3 (CMC), 3/4/5-terminal
+effects:
+  - id: early_forward
+    category: dc
+    label: Forward Early effect (VEF)
+    modelled_if: "vef > 0"
+    evidence: [vef]
+    reference: "VBIC 1.3 Q_B base-charge: q1 = 1 + qb/VER + ..."
+    note: VEF is large on many cards, then the effect is weak; the proof stresses it with VEF = 20 V.
+    perturb: {with: {vef: 20}, disable: {vef: 0}, enable: {vef: 20}, expect_change: [ic_vce]}
+  - id: early_reverse
+    category: dc
+    label: Reverse Early effect (VER)
+    modelled_if: "ver > 0"
+    evidence: [ver]
+    perturb: {disable: {ver: 0}, enable: {ver: 5}, expect_change: [ie_inv]}
+  - id: high_injection
+    category: dc
+    label: High-level injection (IKF, NKF)
+    modelled_if: "ikf > 0"
+    evidence: [ikf, nkf]
+    perturb: {disable: {ikf: 0}, enable: {ikf: 1.0e-4}, expect_change: [ic_hi], expect_same: [ic_low]}
+  - id: be_recombination
+    category: dc
+    label: Base-emitter recombination current (IBEN/NEN, IBEI/NEI)
+    modelled_if: "iben > 0 or ibei > 0"
+    evidence: [ibei, nei, iben, nen]
+    perturb: {disable: {iben: 0}, enable: {iben: 1.0e-14}, expect_change: [ib_low], expect_same: [ic_on]}
+  - id: bc_recombination
+    category: dc
+    label: Base-collector recombination current (IBCI, IBCN)
+    modelled_if: "ibcn > 0 or ibci > 0"
+    evidence: [ibci, ibcn, nci, ncn]
+    perturb: {disable: {ibci: 0, ibcn: 0}, enable: {ibcn: 1.0e-12}, expect_change: [ib_bc]}
+  - id: quasi_saturation
+    category: dc
+    label: Epilayer resistance and quasi-saturation (RCI, VO, GAMM, HRCF)
+    modelled_if: "rci > 0"
+    evidence: [rci, vo, gamm, hrcf]
+    perturb: {disable: {rci: 0}, enable: {rci: 50, vo: 10, gamm: 1.0e-12}, expect_change: [ic_qsat], expect_same: [ic_low]}
+  - id: avalanche
+    category: breakdown
+    label: Avalanche multiplication (AVC1/AVC2)
+    modelled_if: "avc1 > 0 and avc2 > 0"
+    evidence: [avc1, avc2, mc, pc]
+    perturb: {disable: {avc1: 0}, enable: {avc1: 1.0, avc2: 10}, expect_change: [ib_aval], expect_same: [ic_low]}
+  - id: be_tunnelling
+    category: tunneling
+    label: Base-emitter tunnelling (IBBE, VBBE, NBBE)
+    modelled_if: "ibbe > 0 and vbbe > 0"
+    evidence: [ibbe, vbbe, nbbe]
+    perturb: {disable: {ibbe: 0}, enable: {ibbe: 1.0e-9, vbbe: 1.0}, expect_change: [ib_ber]}
+  - id: parasitic_pnp
+    category: parasitics
+    label: Parasitic substrate transistor (ISP, IBCIP)
+    modelled_if: "isp > 0 or ibcip > 0"
+    evidence: [isp, wsp, ibcip, ibcnp, nfp]
+    perturb: {disable: {isp: 0, ibcip: 0, ibcnp: 0}, enable: {isp: 1.0e-16}, expect_change: [is_sat], expect_same: [ic_low]}
+  - id: substrate_junction
+    category: capacitance
+    label: Substrate-collector depletion capacitance (CJCP, CCSO)
+    modelled_if: "cjcp > 0 or ccso > 0"
+    evidence: [cjcp, ccso, ps, ms]
+    perturb: {disable: {cjcp: 0, ccso: 0}, expect_change: [css]}
+  - id: depletion_capacitance
+    category: capacitance
+    label: BE and BC depletion capacitances (CJE, CJC, overlap CBEO, CBCO)
+    modelled_if: "cje > 0 or cjc > 0 or cjep > 0"
+    evidence: [cje, pe, me, aje, cjc, pc, mc, ajc, cjep, fc, cbeo, cbco]
+    perturb: {disable: {cje: 0, cjc: 0, cjep: 0, cbeo: 0, cbco: 0}, expect_change: [cbb, cbc], expect_same: [ic_on]}
+  - id: transit_time
+    category: capacitance
+    label: Forward transit time (TF, QTF, XTF, VTF, ITF)
+    modelled_if: "tf > 0"
+    evidence: [tf, qtf, xtf, vtf, itf]
+    perturb: {disable: {tf: 0}, enable: {tf: 1.0e-11}, expect_change: [cbb], expect_same: [ic_on]}
+  - id: excess_phase
+    category: dynamic
+    label: Excess phase delay (TD, two-pole network)
+    modelled_if: "td > 0"
+    evidence: [td]
+    perturb: {disable: {td: 0}, enable: {td: 2.0e-12}, expect_change: [y21_ph_hf], expect_same: [ic_on]}
+  - id: base_resistance
+    category: parasitics
+    label: Base resistance (RBX, RBI, bias-dependent via IBC/QB)
+    modelled_if: "rbx > 0 or rbi > 0"
+    evidence: [rbx, rbi]
+    perturb: {disable: {rbx: 0, rbi: 0}, expect_change: [y11_re_hf]}
+  - id: emitter_resistance
+    category: parasitics
+    label: Emitter resistance (RE)
+    modelled_if: "re > 0"
+    evidence: [re]
+    perturb: {disable: {re: 0}, enable: {re: 5}, expect_change: [ic_hi]}
+  - id: collector_resistance
+    category: parasitics
+    label: Extrinsic collector resistance (RCX)
+    modelled_if: "rcx > 0"
+    evidence: [rcx]
+    perturb: {disable: {rcx: 0}, enable: {rcx: 20}, expect_change: [ic_sat]}
+  - id: self_heating
+    category: thermal
+    label: Self-heating (RTH, CTH on the thermal node)
+    modelled_if: "rth > 0 and sw_et > 0"
+    available_if: "osdi_vbic_1p3_5t > 0 or osdi_vbic_1p3_4t > 0"
+    evidence: [rth, cth, sw_et]
+    perturb: {disable: {rth: 0}, enable: {rth: 5.0e3, sw_et: 1}, expect_change: [ic_self], expect_same: [ic_low]}
+  - id: flicker_noise
+    category: noise
+    label: Flicker (1/f) noise (KFN, AFN, BFN)
+    modelled_if: "kfn > 0"
+    evidence: [kfn, afn, bfn]
+    perturb: {disable: {kfn: 0}, enable: {kfn: 1.0e-12}, expect_change: [sib_flicker], expect_same: [sic_shot, ic_on]}
+  - id: shot_noise
+    category: noise
+    label: Shot noise of all junction currents; thermal noise of the resistances
+    modelled_if: "is > 0"
+    evidence: [is]
+  - id: temperature_scaling
+    category: temperature
+    label: Temperature scaling (EA*, XI*, XIS, XRE, ...)
+    modelled_if: "xis > 0"
+    evidence: [ea, xis, xii, xin, xre, tnf, tavc]
+    perturb: {disable: {xis: 0, ea: 0.05, eaie: 0.05}, expect_change: [ic_hot]}

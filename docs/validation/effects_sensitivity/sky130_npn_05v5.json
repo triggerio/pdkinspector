@@ -1,0 +1,40 @@
+{
+ "influential": 25,
+ "model": "bjt",
+ "parameters_tested": 47,
+ "seconds": 29,
+ "target": "sky130_npn_05v5",
+ "unreferenced_influential": {
+  "bf": {
+   "ib_aval": 0.0942,
+   "ib_hi": 0.0668,
+   "ib_low": 0.0149,
+   "ib_on": 0.0975,
+   "ic_hi": 0.0246,
+   "ic_hot": 0.0107,
+   "sib_flicker": 0.1424
+  },
+  "nf": {
+   "cbb": 0.8132,
+   "cbc": 0.1169,
+   "css": 0.0245,
+   "ib_aval": 0.9401,
+   "ib_hi": 0.8519,
+   "ib_low": 0.3658,
+   "ib_on": 0.9379,
+   "ic_hi": 0.7807,
+   "ic_hot": 0.7007,
+   "ic_low": 0.9162,
+   "ic_on": 0.9294,
+   "ic_sat": 0.7462,
+   "ic_vce": 0.9294,
+   "is_sub": 0.0764,
+   "sib_flicker": 0.9802,
+   "sic_shot": 0.9267,
+   "y21_ph_hf": 0.0513
+  },
+  "nr": {
+   "ic_sat": 0.8786
+  }
+ }
+}

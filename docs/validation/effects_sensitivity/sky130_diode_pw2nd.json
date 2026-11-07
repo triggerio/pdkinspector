@@ -1,0 +1,40 @@
+{
+ "influential": 7,
+ "model": "diode",
+ "parameters_tested": 24,
+ "seconds": 2,
+ "target": "sky130_diode_pw2nd",
+ "unreferenced_influential": {
+  "area": {
+   "c_fwd": 0.0291,
+   "c_rev": 0.0113,
+   "i_fwd": 0.0889,
+   "i_hot": 0.0899,
+   "si_flicker": 0.0966,
+   "si_shot": 0.0965
+  },
+  "jsw": {
+   "c_fwd": 0.0291,
+   "i_fwd": 0.0123,
+   "i_fwd_low": 0.1,
+   "i_hot": 0.0112,
+   "i_rev": 0.0995
+  },
+  "n": {
+   "c_fwd": 0.4127,
+   "i_fwd": 0.1532,
+   "i_fwd_low": 0.2932,
+   "i_hot": 0.0353,
+   "si_flicker": 0.0654,
+   "si_shot": 0.0649
+  },
+  "pj": {
+   "c_fwd": 0.0728,
+   "c_rev": 0.0916,
+   "i_fwd": 0.0123,
+   "i_fwd_low": 0.1,
+   "i_hot": 0.0112,
+   "i_rev": 0.0995
+  }
+ }
+}

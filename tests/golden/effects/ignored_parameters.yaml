@@ -1,0 +1,42 @@
+# VER-EFF-02: model parameters that change a standard characteristic by more than 1 % under a
+# +-10 % perturbation but are deliberately not referenced by any effect rule. Parameters of
+# binned models whose name is a binning prefix (l, w, p) plus another parameter are treated as
+# binning coefficients of that parameter and need no entry. Reviewed in
+# docs/validation/effects_review.md.
+bsim4v8:
+  geometry_and_instance:
+    reason: Drawn geometry and instance multipliers scale every characteristic; not an effect.
+    names: [l, w, nf, mulu0]
+  core_dc:
+    reason: Basic MOS operation (threshold, mobility, oxide, doping, effective dimensions); the
+      model always has them, there is nothing to switch.
+    names: [vth0, u0, ndep, nsd, toxe, toxm, toxp, epsrox, xj, wr, lint, wint]
+psp103:
+  geometry_and_instance:
+    reason: Drawn geometry, multiplier and junction areas scale every characteristic.
+    names: [l, w, mult, as, ad, lap, lov, wseg]
+  core_dc:
+    reason: Basic MOS operation (flat-band voltage, oxide thickness, quantum correction).
+    names: [vfbo, vfbl, vfbw, vfblw, toxo, toxovo, epsroxo, qmc]
+  scaling_exponents:
+    reason: Exponents of the geometry scaling rules of parameters that are covered by a rule.
+    names: [alp1lexp, alp2lexp, alplexp, cflexp, cslexp, dphiblexp, thesatlexp]
+vbic_1p3:
+  core_dc:
+    reason: Ideality factors of the main transistor and the partition of the BE recombination.
+    names: [nf, nr, wbe]
+bjt:
+  core_dc:
+    reason: Current gain and ideality factors of the main transistor.
+    names: [bf, nf, nr]
+r3_cmc:
+  geometry_and_instance:
+    reason: Drawn length scales the resistance.
+    names: [l]
+diode:
+  geometry_and_instance:
+    reason: Junction area and perimeter scale every characteristic.
+    names: [area, pj]
+  core_dc:
+    reason: Ideality factor and sidewall saturation current density of the main junction.
+    names: [n, jsw]

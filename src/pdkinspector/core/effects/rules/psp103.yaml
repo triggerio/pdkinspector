@@ -1,0 +1,132 @@
+# PSP103 with geometry scaling (SWGEO=1) takes global parameters <name>, <name>o, <name>l,
+# <name>w, <name>lw. fam(x) in an expression is the largest magnitude of the members that exist,
+# "~x" in evidence/perturbations stands for all of them.
+model: psp103
+class: mos
+title: PSP 103.8 (and NQS variant)
+effects:
+  - id: dibl
+    category: dc
+    label: Drain-induced barrier lowering (CF, CFB)
+    modelled_if: "fam(cf) != 0 or fam(cfb) != 0"
+    evidence: ["~cf", "~cfb", cfrw, "~dphib", "~vp"]
+    perturb: {disable: {"~cf": 0, "~cfb": 0}, expect_change: [gds_sat]}
+  - id: clm
+    category: dc
+    label: Channel-length modulation (ALP, ALP1, ALP2)
+    modelled_if: "fam(alp) != 0 or fam(alp1) != 0 or fam(alp2) != 0 or alp1l1 != 0 or alp2l1 != 0"
+    evidence: ["~alp", "~alp1", "~alp2", alp1l1, alp1l2, alp1w, alp2l1, alp2l2, alp2w]
+    perturb: {disable: {"~alp": 0, "~alp1": 0, "~alp2": 0, alp1l1: 0, alp1l2: 0, alp1w: 0, alp2l1: 0, alp2l2: 0, alp2w: 0}, expect_change: [gds_sat]}
+  - id: body_effect
+    category: dc
+    label: Body effect / substrate doping (NSUB, NP)
+    modelled_if: "fam(nsub) > 0"
+    evidence: ["~nsub", "~np", "~npck"]
+    perturb: {disable: {"~nsub": 1.0e22}, expect_change: [id_body]}
+  - id: interface_traps
+    category: dc
+    label: Interface-state / sub-threshold slope (CT, CTG)
+    modelled_if: "fam(ct) != 0 or fam(ctg) != 0"
+    evidence: ["~ct", "~ctg", ctl, ctw, ctlw, ctlexp]
+    perturb: {disable: {"~ct": 0, "~ctg": 0}, expect_change: [id_sub]}
+  - id: pocket_implant
+    category: dc
+    label: Pocket-implant and short-channel doping profile (NP, LP1, LP2, FOL1, FOL2)
+    modelled_if: "fam(np) > 0"
+    evidence: ["~np", "~npck", lp1, lp1w, lp2, fol1, fol2]
+    note: The proof shrinks the pocket length LP1, LP2 (they cannot be zero).
+    perturb: {disable: {lp1: 0.01, lp2: 0.01}, expect_change: [id_sat]}
+  - id: velocity_saturation
+    category: dc
+    label: Velocity saturation (THESAT)
+    modelled_if: "fam(thesat) > 0"
+    evidence: ["~thesat"]
+    perturb: {disable: {"~thesat": 0}, expect_change: [id_sat], expect_same: [ig_on]}
+  - id: mobility_degradation
+    category: dc
+    label: Vertical-field mobility (THEMU, MUE, CS, XCOR)
+    modelled_if: "fam(themu) != 0 or fam(mue) != 0 or fam(cs) != 0"
+    evidence: ["~themu", "~mue", "~cs", "~xcor", "~fetao", fbet1, fbet1w, fbet2, factuo, "~uo"]
+    perturb: {disable: {"~themu": 0, "~mue": 0, "~cs": 0, "~xcor": 0}, expect_change: [id_sat], expect_same: [ig_on]}
+  - id: series_resistance
+    category: parasitics
+    label: Source/drain series resistance (RSW1, RSW2, RSH)
+    modelled_if: "rsw1 > 0 or rsw2 > 0 or rsh > 0"
+    evidence: [rsw1, rsw2, rsh, rshd, rsbo, rsgo, "~thecs"]
+    perturb: {disable: {rsw1: 0, rsw2: 0, rsh: 0, rshd: 0}, expect_change: [id_lin]}
+  - id: gate_resistance
+    category: parasitics
+    label: Gate resistance (RG)
+    not_in_model: true
+    note: RG is only reported as an operating-point value; PSP103 has no gate resistor (foundry subcircuits add one).
+  - id: gate_tunnelling
+    category: tunneling
+    label: Gate tunnelling current (SWIGATE, IGINV, IGOV, IGACC)
+    modelled_if: "swigate > 0"
+    evidence: [swigate, iginvlw, igovw, igovdw, "~gc", gc2o, gc3o, gcoo, "~chib"]
+    perturb: {disable: {swigate: 0}, enable: {swigate: 1, iginvlw: 1.0e-4, igovw: 1.0e-4, igovdw: 1.0e-4}, expect_change: [ig_on]}
+  - id: impact_ionisation
+    category: breakdown
+    label: Impact ionisation (SWIMPACT, A1, A2, A3)
+    modelled_if: "swimpact > 0"
+    evidence: [swimpact, "~a1", "~a2", "~a3", "~a4"]
+    perturb: {disable: {swimpact: 0}, enable: {swimpact: 1}, expect_change: [ib_impact], expect_same: [ig_on]}
+  - id: gidl
+    category: tunneling
+    label: Gate-induced drain leakage (SWGIDL, AGIDL, BGIDL, CGIDL)
+    modelled_if: "swgidl > 0"
+    evidence: [swgidl, agidlw, agidldw, bgidlo, bgidldo, cgidlo, cgidldo]
+    note: GIDL is tiny at nominal bias for most PSP cards; the proof stresses it with a small BGIDL (exponent).
+    perturb: {with: {bgidlo: 1.0, bgidldo: 1.0}, disable: {swgidl: 0}, expect_change: [ib_gidl], expect_same: [id_sat]}
+  - id: junction_model
+    category: dc
+    label: JUNCAP2 junction currents and capacitances (SWJUNCAP)
+    modelled_if: "swjuncap > 0"
+    evidence: [swjuncap, idsatrbot, idsatrsti, idsatrgat, cjorbot, cjorsti, cjorgat]
+    perturb: {disable: {swjuncap: 0}, enable: {swjuncap: 1}, expect_change: [cbb], expect_same: [id_sat]}
+  - id: nqs
+    category: dynamic
+    label: Non-quasi-static charge (PSP103 NQS library)
+    modelled_if: "osdi_psp103_nqs > 0"
+    evidence: [osdi_psp103_nqs]
+    note: NQS is part of the separate psp103_nqs compiled library; the standard library is quasi-static.
+  - id: stress
+    category: geometry
+    label: Layout-dependent stress (KUO, KVTHO, KVSAT)
+    modelled_if: "(fam(kuo) != 0 or fam(kvtho) != 0 or kvsat != 0) and sa > 0 and sb > 0"
+    evidence: [sa, sb, sd, "~kuo", "~kvtho", kvsat, saref, sbref]
+    perturb: {disable: {"~kuo": 0, "~kvtho": 0, kvsat: 0, lkuo: 0, wkuo: 0, pkuo: 0, lkvtho: 0, wkvtho: 0, pkvtho: 0}, expect_change: [id_sat]}
+  - id: well_proximity
+    category: geometry
+    label: Well-proximity effect (WEB, WEC, KUOWE, KVTHOWE)
+    modelled_if: "(web != 0 or wec != 0) and sca > 0"
+    evidence: [sca, scb, scc, web, wec, "~kuowe", "~kvthowe"]
+  - id: thermal_noise
+    category: noise
+    label: Channel thermal noise (FNT, FNTEXC)
+    modelled_if: "fam(fnt) > 0"
+    evidence: ["~fnt", fntexcl]
+    perturb: {disable: {"~fnt": 0}, expect_change: [sid_thermal], expect_same: [id_sat]}
+  - id: flicker_noise
+    category: noise
+    label: Flicker (1/f) noise (NFA, NFB, NFC)
+    modelled_if: "fam(nfa) > 0 or fam(nfb) > 0 or fam(nfc) > 0"
+    evidence: ["~nfa", "~nfb", "~nfc", swign, "~ef", alpnoi, lintnoi]
+    perturb: {disable: {"~nfa": 0, "~nfb": 0, "~nfc": 0}, expect_change: [sid_flicker], expect_same: [id_sat]}
+  - id: induced_gate_noise
+    category: noise
+    label: Induced gate noise and its correlation (SWIGN)
+    modelled_if: "swign > 0"
+    evidence: [swign]
+    perturb: {disable: {swign: 0}, expect_change: [sig_hf], expect_same: [id_sat]}
+  - id: temperature_dependence
+    category: temperature
+    label: Temperature dependence (STVFB, STBET, STTHEMU, STTHESAT)
+    modelled_if: "fam(stvfb) != 0 or fam(stbet) != 0 or fam(stthemu) != 0 or fam(stthesat) != 0"
+    evidence: ["~stvfb", "~stbet", "~stthemu", "~stthesat", "~stcs", tr, dta]
+    perturb: {disable: {"~stvfb": 0, "~stbet": 0, "~stthemu": 0, "~stthesat": 0, "~stxcor": 0}, expect_change: [id_hot]}
+  - id: self_heating
+    category: thermal
+    label: Self-heating
+    not_in_model: true
+    note: The compiled psp103 has no thermal node (PSP103 has a separate thermal variant, psp103t).

@@ -82,6 +82,62 @@ def _cmd_elaborate(ns: argparse.Namespace) -> int:
     return 1 if el.diags.errors() else 0
 
 
+def _cmd_effects(ns: argparse.Namespace) -> int:
+    import json
+    from pathlib import Path
+
+    from .core.effects import inspect_device, prove
+    from .core.netlist.expr import evaluate_text
+    from .core.paths import default_osdi_dir
+    from .core.scan.layouts import detect_entries
+    from .core.scan.scanner import ScanLimits, scan_folder
+    from .core.session import Session, SessionError
+
+    path = Path(ns.library).resolve()
+    res = scan_folder(path.parent, ScanLimits(max_depth=0))
+    entry = next((e for e in detect_entries(res) if e.path == path), None)
+    if entry is None:
+        print(f"{path} is not a model entry point", file=sys.stderr)
+        return 2
+    session = Session(entry, ns.section, osdi_dir=ns.osdi or default_osdi_dir())
+    params = {k: float(evaluate_text(v)) for k, _, v in (p.partition("=") for p in ns.param or [])}
+    try:
+        dut = session.instantiate(ns.device, params, temperature=ns.temp)
+    except SessionError as exc:
+        print(exc, file=sys.stderr)
+        return 2
+    view, table = inspect_device(dut)
+    if view is None:
+        print(f"{ns.device}: no effect rules for this model", file=sys.stderr)
+        return 1
+    cache: dict[tuple[str, str], float] = {}
+    rows = []
+    failed = 0
+    for st in table:
+        row = {
+            "id": st.id,
+            "category": st.rule.category,
+            "label": st.rule.label,
+            "status": st.status,
+            "evidence": st.evidence_text(),
+        }
+        if ns.prove and st.can_prove:
+            pr = prove(dut, view, st, cache=cache)
+            row["proof"] = "ok" if pr.ok else "FAILED"
+            row["proof_detail"] = pr.summary()
+            failed += not pr.ok
+        rows.append(row)
+    if ns.json:
+        print(json.dumps({"device": ns.device, "model": view.osdi, "effects": rows}, indent=1))
+    else:
+        print(f"{ns.device}: {view.osdi} (element {view.element})")
+        for r in rows:
+            print(f"  {r['category']:12s} {r['label']:62s} {r['status']:18s} {r['evidence']}")
+            if "proof" in r:
+                print(f"  {'':12s} -> {r['proof']}: {r['proof_detail']}")
+    return 1 if failed else 0
+
+
 def _scan(ns: argparse.Namespace):  # type: ignore[no-untyped-def]
     from pathlib import Path
 
@@ -193,6 +249,19 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--emit", metavar="FILE", help="write the flat netlist to FILE")
     p.add_argument("--list-sections", action="store_true")
     p.set_defaults(func=_cmd_elaborate)
+    p = sub.add_parser(
+        "effects",
+        help="which physical effects the compact model of a device covers (--prove tests them)",
+    )
+    p.add_argument("library", help="model entry point (library file)")
+    p.add_argument("--section", "-s", help="corner: .lib section")
+    p.add_argument("--device", "-d", required=True, help="device name from the catalogue")
+    p.add_argument("--param", "-p", action="append", metavar="NAME=VALUE", help="instance param")
+    p.add_argument("--temp", type=float, default=27.0, help="temperature in degC (default 27)")
+    p.add_argument("--osdi", help="folder with the compiled .osdi models")
+    p.add_argument("--prove", action="store_true", help="run each rule's perturbation test")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=_cmd_effects)
     p = sub.add_parser("scan", help="scan a PDK folder: model files, entry points, corners")
     p.add_argument("folder")
     p.add_argument("--depth", type=int, default=3, help="folder depth (0-10, default 3)")

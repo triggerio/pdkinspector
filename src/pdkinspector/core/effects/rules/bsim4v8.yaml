@@ -1,0 +1,161 @@
+model: bsim4v8
+class: mos
+title: BSIM4 v4.8 (level 54)
+effects:
+  - id: dibl
+    category: dc
+    label: Drain-induced barrier lowering (ETA0, DSUB, PDIBLC1/2)
+    modelled_if: "eta0 != 0 or dsub != 0"
+    evidence: [eta0, etab, dsub, drout, pdiblc1, pdiblc2]
+    reference: "BSIM4 manual 4.8, Vth short-channel and DIBL terms"
+    perturb: {disable: {eta0: 0, etab: 0, dsub: 0, pdiblc1: 0, pdiblc2: 0}, expect_change: [id_sat, gds_sat]}
+  - id: short_channel
+    category: dc
+    label: Short-channel threshold roll-off and charge sharing (DVT0, DVT1, DVT2)
+    modelled_if: "dvt0 != 0"
+    evidence: [dvt0, dvt1, dvt2, dvt0w, dvt1w, dvt2w, lpe0, lpeb]
+    perturb: {disable: {dvt0: 0, dvt0w: 0}, expect_change: [id_sub], expect_same: [ig_on]}
+  - id: subthreshold
+    category: dc
+    label: Sub-threshold swing (NFACTOR, CDSC, CDSCB, CDSCD, CIT)
+    modelled_if: "nfactor > 0"
+    evidence: [nfactor, cdsc, cdscb, cdscd, cit, voff, voffl]
+    perturb: {disable: {nfactor: 0.1, cdsc: 0, cdscb: 0, cdscd: 0, cit: 0}, expect_change: [id_sub], expect_same: [ig_on]}
+  - id: bulk_charge
+    category: dc
+    label: Bulk-charge effect (A0, AGS, KETA, B0, B1)
+    modelled_if: "keta != 0 or a0 != 0"
+    evidence: [a0, ags, keta, b0, b1]
+    perturb: {disable: {keta: 0, a0: 0, ags: 0, b0: 0, b1: 0}, expect_change: [id_sat], expect_same: [ig_on]}
+  - id: clm
+    category: dc
+    label: Channel-length modulation (PCLM, PVAG)
+    modelled_if: "pclm > 0"
+    evidence: [pclm, pvag]
+    perturb: {disable: {pclm: 100}, expect_change: [gds_sat]}
+  - id: body_effect
+    category: dc
+    label: Body effect (K1, K2)
+    modelled_if: "k1 != 0 or k2 != 0"
+    evidence: [k1, k2, k3, lpe0, lpeb]
+    perturb: {disable: {k1: 0, k2: 0}, expect_change: [id_body]}
+  - id: velocity_saturation
+    category: dc
+    label: Velocity saturation (VSAT, A0, AGS)
+    modelled_if: "vsat > 0"
+    evidence: [vsat, a1, a2]
+    perturb: {disable: {vsat: 1.0e9}, expect_change: [id_sat], expect_same: [ig_on]}
+  - id: mobility_degradation
+    category: dc
+    label: Vertical-field mobility degradation (UA, UB, UC; MOBMOD)
+    modelled_if: "ua != 0 or ub != 0 or uc != 0"
+    evidence: [mobmod, ua, ub, uc]
+    perturb: {disable: {ua: 0, ub: 0, uc: 0}, expect_change: [id_sat], expect_same: [ig_on]}
+  - id: series_resistance
+    category: parasitics
+    label: Source/drain series resistance (RDSW, RSH; RDSMOD)
+    modelled_if: "rdsw > 0 or rsh > 0"
+    evidence: [rdsmod, rdsw, rdswmin, rsh]
+    perturb: {disable: {rdsw: 0, rdswmin: 0, rsh: 0}, expect_change: [id_lin]}
+  - id: gate_resistance
+    category: parasitics
+    label: Gate electrode resistance (RGATEMOD)
+    modelled_if: "rgatemod > 0"
+    evidence: [rgatemod, rshg, xgw, xgl, ngcon]
+    perturb: {disable: {rgatemod: 0}, enable: {rgatemod: 1, rshg: 5}, expect_change: [y11_re_hf], expect_same: [id_sat]}
+  - id: substrate_network
+    category: parasitics
+    label: Substrate resistance network (RBODYMOD)
+    modelled_if: "rbodymod > 0"
+    evidence: [rbodymod, rbpb, rbdb, rbsb]
+    perturb: {disable: {rbodymod: 0}, enable: {rbodymod: 1, rbpb: 500, rbdb: 500, rbsb: 500}, expect_change: [y33_re_hf], expect_same: [id_sat]}
+  - id: gate_tunnelling_igc
+    category: tunneling
+    label: Gate-to-channel and gate-to-S/D tunnelling (IGCMOD)
+    modelled_if: "igcmod > 0"
+    evidence: [igcmod, aigc, bigc, cigc, aigsd, bigsd, cigsd, toxref]
+    perturb: {disable: {igcmod: 0}, enable: {igcmod: 1, aigc: 0.43, bigc: 0.054, cigc: 0.075, aigsd: 0.43, bigsd: 0.054, cigsd: 0.075}, expect_change: [ig_on]}
+  - id: gate_tunnelling_igb
+    category: tunneling
+    label: Gate-to-body tunnelling (IGBMOD)
+    modelled_if: "igbmod > 0"
+    evidence: [igbmod, aigbacc, aigbinv]
+    perturb: {disable: {igbmod: 0}, enable: {igbmod: 1}, expect_change: [ig_on_hi]}
+  - id: gidl
+    category: tunneling
+    label: Gate-induced drain/source leakage (AGIDL, BGIDL, CGIDL)
+    modelled_if: "agidl > 0 and bgidl > 0"
+    evidence: [gidlmod, agidl, agisl, bgidl, cgidl, egidl]
+    note: GIDL is tiny at nominal bias for most cards; the proof stresses it with a large AGIDL.
+    perturb: {with: {agidl: 1.0e-3, agisl: 1.0e-3}, disable: {agidl: 0, agisl: 0}, enable: {agidl: 1.0e-3, bgidl: 1.0e9}, expect_change: [ib_gidl], expect_same: [id_sat, ig_on]}
+  - id: impact_ionisation
+    category: breakdown
+    label: Substrate current from impact ionisation (ALPHA0, ALPHA1, BETA0)
+    modelled_if: "alpha0 > 0 or alpha1 > 0"
+    evidence: [alpha0, alpha1, beta0]
+    perturb: {disable: {alpha0: 0, alpha1: 0}, enable: {alpha0: 1.0e-6, beta0: 30}, expect_change: [ib_impact], expect_same: [ig_on]}
+  - id: junction_diodes
+    category: dc
+    label: Source/drain-body junction diodes (JSS, JSWS, DIOMOD)
+    modelled_if: "jss > 0 or jsws > 0 or jswgs > 0"
+    evidence: [diomod, jss, jsws, jswgs, njs]
+    perturb: {with: {as: 1.0e-12, ad: 1.0e-12, ps: 4.0e-6, pd: 4.0e-6}, disable: {jss: 0, jsd: 0, jsws: 0, jswd: 0, jswgs: 0, jswgd: 0}, expect_change: [ib_diode], expect_same: [id_sat]}
+  - id: junction_capacitance
+    category: capacitance
+    label: Junction depletion capacitance (CJS, CJSWS, CJSWGS)
+    modelled_if: "cjs > 0 or cjsws > 0 or cjswgs > 0"
+    evidence: [cjs, cjsws, cjswgs, mjs, mjsws, mjswgs, pbs]
+    perturb: {disable: {cjs: 0, cjd: 0, cjsws: 0, cjswd: 0, cjswgs: 0, cjswgd: 0}, expect_change: [cbb], expect_same: [id_sat]}
+  - id: intrinsic_capacitance
+    category: capacitance
+    label: Intrinsic charge model (CAPMOD, XPART, CKAPPA)
+    modelled_if: "capmod > 0"
+    evidence: [capmod, xpart, cgso, cgdo, cgbo, cf, ckappas, ckappad, voffcv, noff, moin, acde]
+    perturb: {disable: {cgso: 0, cgdo: 0, cgbo: 0, cf: 0, dlc: 0, cle: 0, clc: 1.0e-12}, expect_change: [cgd_sat]}
+  - id: overlap_capacitance
+    category: capacitance
+    label: Overlap and fringing capacitance (CGSO, CGDO, CF, CGSL, CGDL)
+    modelled_if: "cgso > 0 or cgdo > 0 or cf > 0 or cgsl > 0 or cgdl > 0"
+    evidence: [cgso, cgdo, cgbo, cf, cgsl, cgdl]
+    perturb: {disable: {cgso: 0, cgdo: 0, cgbo: 0, cf: 0, cgsl: 0, cgdl: 0}, expect_change: [cgg_off], expect_same: [id_sat]}
+  - id: nqs_transient
+    category: dynamic
+    label: Non-quasi-static effects (TRNQSMOD, ACNQSMOD)
+    modelled_if: "trnqsmod > 0 or acnqsmod > 0"
+    evidence: [trnqsmod, acnqsmod]
+    perturb: {disable: {trnqsmod: 0, acnqsmod: 0}, enable: {acnqsmod: 1}, expect_change: [y21_ph_hf], expect_same: [id_sat]}
+  - id: stress_lod
+    category: geometry
+    label: Layout-dependent stress (STIMOD, SA, SB, SAREF, KU0, KVTH0)
+    modelled_if: "(ku0 != 0 or kvth0 != 0 or kvsat != 0 or steta0 != 0) and sa > 0 and sb > 0"
+    evidence: [sa, sb, sd, ku0, kvth0, kvsat, steta0, saref, sbref, wlod]
+    perturb: {with: {sa: 5.0e-7, sb: 5.0e-7}, disable: {ku0: 0, kvth0: 0, kvsat: 0, steta0: 0}, expect_change: [id_sat]}
+  - id: well_proximity
+    category: geometry
+    label: Well-proximity effect (WPEMOD)
+    modelled_if: "wpemod > 0"
+    evidence: [wpemod]
+    perturb: {disable: {wpemod: 0}, expect_change: [id_sat]}
+  - id: thermal_noise
+    category: noise
+    label: Channel thermal noise (TNOIMOD, NTNOI)
+    modelled_if: "tnoimod >= 0"
+    evidence: [tnoimod, tnoia, tnoib, rnoia, rnoib, ntnoi]
+    perturb: {disable: {tnoimod: 0, ntnoi: 0.001}, expect_change: [sid_thermal], expect_same: [id_sat]}
+  - id: flicker_noise
+    category: noise
+    label: Flicker (1/f) noise (FNOIMOD, NOIA, NOIB, NOIC, KF)
+    modelled_if: "noia > 0 or noib > 0 or kf > 0"
+    evidence: [fnoimod, noia, noib, noic, kf, ef, af, em, lintnoi]
+    perturb: {disable: {noia: 0, noib: 0, noic: 0, kf: 0}, expect_change: [sid_flicker], expect_same: [id_sat]}
+  - id: temperature_dependence
+    category: temperature
+    label: Temperature dependence (KT1, KT2, UTE, AT, PRT; TEMPMOD)
+    modelled_if: "kt1 != 0 or ute != 0 or at != 0"
+    evidence: [tempmod, kt1, kt1l, kt2, ute, at, prt]
+    perturb: {disable: {kt1: 0, kt1l: 0, kt2: 0, ute: 0, at: 0, prt: 0}, expect_change: [id_hot]}
+  - id: self_heating
+    category: thermal
+    label: Self-heating
+    not_in_model: true
+    note: BSIM4 has no thermal node; self-heating would need a subcircuit around the model.
