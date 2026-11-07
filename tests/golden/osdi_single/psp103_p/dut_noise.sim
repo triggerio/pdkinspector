@@ -1,0 +1,99 @@
+VER-OSDI psp103_p
+ground 0
+load "../../../../../models/osdi/linux_x64/psp103.osdi"
+model vsource vsource
+model dutm psp103va type=-1
+v_d (n_d 0) vsource dc=0 mag=0
+v_g (n_g 0) vsource dc=0 mag=0
+v_s (n_s 0) vsource dc=0 mag=0
+v_b (n_b 0) vsource dc=0 mag=0
+dut (n_d n_g n_s n_b) dutm l=1.3e-07 w=2e-06
+model ccvs ccvs
+h_d (out_d 0) ccvs ctlinst="v_d" gain=1
+h_g (out_g 0) ccvs ctlinst="v_g" gain=1
+h_s (out_s 0) ccvs ctlinst="v_s" gain=1
+h_b (out_b 0) ccvs ctlinst="v_b" gain=1
+control
+  options temp=27.0 tnom=27.0 gmin=1e-12 reltol=1e-10 vntol=1e-12 abstol=1e-14 rawfile="binary"
+  save full
+  alter instance("v_d") dc=-0.01949072477562598 mag=0
+  alter instance("v_g") dc=-0.9399160368319923 mag=0
+  alter instance("v_s") dc=-0.06278691221983593 mag=0
+  alter instance("v_b") dc=0.08645865948722573 mag=0
+  analysis nz0_0 noise out="out_d" in="v_d" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz0_1 noise out="out_g" in="v_g" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz0_2 noise out="out_s" in="v_s" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz0_3 noise out="out_b" in="v_b" values=[10.0, 1000000.0, 1000000000.0]
+  alter instance("v_d") dc=0.028309384467011353 mag=0
+  alter instance("v_g") dc=-0.06306150271324479 mag=0
+  alter instance("v_s") dc=-0.14402412623175695 mag=0
+  alter instance("v_b") dc=0.22025613717414036 mag=0
+  analysis nz1_0 noise out="out_d" in="v_d" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz1_1 noise out="out_g" in="v_g" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz1_2 noise out="out_s" in="v_s" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz1_3 noise out="out_b" in="v_b" values=[10.0, 1000000.0, 1000000000.0]
+  alter instance("v_d") dc=-0.09508094229693695 mag=0
+  alter instance("v_g") dc=-0.5871719278925991 mag=0
+  alter instance("v_s") dc=-0.06599264829744914 mag=0
+  alter instance("v_b") dc=0.2627238591403471 mag=0
+  analysis nz2_0 noise out="out_d" in="v_d" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz2_1 noise out="out_g" in="v_g" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz2_2 noise out="out_s" in="v_s" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz2_3 noise out="out_b" in="v_b" values=[10.0, 1000000.0, 1000000000.0]
+  alter instance("v_d") dc=-0.7231397190563513 mag=0
+  alter instance("v_g") dc=-0.39189854257817885 mag=0
+  alter instance("v_s") dc=-0.10383138979314892 mag=0
+  alter instance("v_b") dc=0.2308172594941112 mag=0
+  analysis nz3_0 noise out="out_d" in="v_d" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz3_1 noise out="out_g" in="v_g" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz3_2 noise out="out_s" in="v_s" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz3_3 noise out="out_b" in="v_b" values=[10.0, 1000000.0, 1000000000.0]
+  alter instance("v_d") dc=-0.1434283406361275 mag=0
+  alter instance("v_g") dc=-0.3482747663120365 mag=0
+  alter instance("v_s") dc=-0.23218462859848238 mag=0
+  alter instance("v_b") dc=0.10934778255633026 mag=0
+  analysis nz4_0 noise out="out_d" in="v_d" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz4_1 noise out="out_g" in="v_g" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz4_2 noise out="out_s" in="v_s" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz4_3 noise out="out_b" in="v_b" values=[10.0, 1000000.0, 1000000000.0]
+  alter instance("v_d") dc=-0.9082331252144963 mag=0
+  alter instance("v_g") dc=-1.0476931733008108 mag=0
+  alter instance("v_s") dc=-0.08303055973721594 mag=0
+  alter instance("v_b") dc=0.17250242704757257 mag=0
+  analysis nz5_0 noise out="out_d" in="v_d" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz5_1 noise out="out_g" in="v_g" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz5_2 noise out="out_s" in="v_s" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz5_3 noise out="out_b" in="v_b" values=[10.0, 1000000.0, 1000000000.0]
+  alter instance("v_d") dc=-0.8018864948628991 mag=0
+  alter instance("v_g") dc=-0.4592738395820604 mag=0
+  alter instance("v_s") dc=-0.07635518414768984 mag=0
+  alter instance("v_b") dc=0.38575326410572225 mag=0
+  analysis nz6_0 noise out="out_d" in="v_d" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz6_1 noise out="out_g" in="v_g" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz6_2 noise out="out_s" in="v_s" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz6_3 noise out="out_b" in="v_b" values=[10.0, 1000000.0, 1000000000.0]
+  alter instance("v_d") dc=-1.0497845757947815 mag=0
+  alter instance("v_g") dc=-0.08267042654123041 mag=0
+  alter instance("v_s") dc=-0.025729754028861133 mag=0
+  alter instance("v_b") dc=0.026542025187609616 mag=0
+  analysis nz7_0 noise out="out_d" in="v_d" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz7_1 noise out="out_g" in="v_g" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz7_2 noise out="out_s" in="v_s" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz7_3 noise out="out_b" in="v_b" values=[10.0, 1000000.0, 1000000000.0]
+  alter instance("v_d") dc=-0.4285051169781975 mag=0
+  alter instance("v_g") dc=-0.7022107768877246 mag=0
+  alter instance("v_s") dc=-0.16315475075630007 mag=0
+  alter instance("v_b") dc=0.2614634110509172 mag=0
+  analysis nz8_0 noise out="out_d" in="v_d" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz8_1 noise out="out_g" in="v_g" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz8_2 noise out="out_s" in="v_s" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz8_3 noise out="out_b" in="v_b" values=[10.0, 1000000.0, 1000000000.0]
+  alter instance("v_d") dc=-0.4696420160068625 mag=0
+  alter instance("v_g") dc=-1.0069651788706793 mag=0
+  alter instance("v_s") dc=-0.1239787665899992 mag=0
+  alter instance("v_b") dc=0.1727429922879539 mag=0
+  analysis nz9_0 noise out="out_d" in="v_d" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz9_1 noise out="out_g" in="v_g" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz9_2 noise out="out_s" in="v_s" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz9_3 noise out="out_b" in="v_b" values=[10.0, 1000000.0, 1000000000.0]
+endc

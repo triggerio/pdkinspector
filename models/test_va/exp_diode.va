@@ -1,0 +1,21 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Analytic test device: ideal exponential diode with temperature-independent thermal voltage,
+// shot noise 2qI and flicker noise kf*I^af/f (VER-UNIT-LIN-03, VER-UNIT-NL-03, VER-UNIT-NOISE-03).
+`include "constants.vams"
+`include "disciplines.vams"
+
+module exp_diode(a, c);
+    inout a, c;
+    electrical a, c;
+    parameter real is = 1e-15 from (0:inf);
+    parameter real vt = 0.025 from (0:inf);
+    parameter real kf = 0.0 from [0:inf);
+    parameter real af = 1.0 from (0:inf);
+    real id;
+    analog begin
+        id = is*(exp(V(a, c)/vt) - 1.0);
+        I(a, c) <+ id;
+        I(a, c) <+ white_noise(2.0*`P_Q*abs(id), "shot");
+        I(a, c) <+ flicker_noise(kf*pow(abs(id), af), 1.0, "flicker");
+    end
+endmodule

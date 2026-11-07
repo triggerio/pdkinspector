@@ -1,0 +1,68 @@
+{
+  "case": {
+    "name": "bjt",
+    "lib": "bjt",
+    "module": "sp_bjt",
+    "terminals": [
+      "c",
+      "b",
+      "e",
+      "sub"
+    ],
+    "model": {
+      "type": 1,
+      "is": 1e-16,
+      "bf": 120.0,
+      "br": 2.0,
+      "vaf": 60.0,
+      "ikf": 0.02,
+      "rb": 80.0,
+      "rbm": 20.0,
+      "irb": 0.0001,
+      "re": 1.0,
+      "rc": 15.0,
+      "cje": 2e-14,
+      "cjc": 1e-14,
+      "cjs": 2e-14,
+      "tf": 3e-12,
+      "tr": 1e-09,
+      "xtf": 2.0,
+      "vtf": 3.0,
+      "itf": 0.05
+    },
+    "instance": {},
+    "opvars": [],
+    "seed": 1,
+    "ref_options": {}
+  },
+  "omega": 1.0,
+  "options": {
+    "temp": 27.0,
+    "tnom": 27.0,
+    "gmin": 1e-12,
+    "reltol": 1e-10,
+    "vntol": 1e-12,
+    "abstol": 1e-14
+  },
+  "npoints": 50,
+  "nnoise": 10,
+  "osdi": {
+    "args": [],
+    "outputs": {
+      "win_x64": {
+        "file": "models/osdi/win_x64/bjt.osdi",
+        "sha256": "1b03054374a7b766867baa473278bdd7c9e255c3f7ccf7dde27102548737f116"
+      }
+    },
+    "source": "models/va/vacask/spice/bjt.va",
+    "source_sha256": "55dbb7c6fd148045e55210807d8fb9918d10bbd523136582274e5aa97c7ab8a5"
+  },
+  "compiler": "OpenVAF-Reloaded osdi_0.5_20260820-26-gdd05b5e-dirty",
+  "runtime_s": 1.01,
+  "tools": {
+    "vacask": "This is vacask fb8cc20.",
+    "ngspice": "ngspice-47",
+    "xyce": "Xyce Release 7.10-opensource",
+    "openvaf": "OpenVAF-Reloaded osdi_0.5_20260820-26-gdd05b5e-dirty"
+  }
+}

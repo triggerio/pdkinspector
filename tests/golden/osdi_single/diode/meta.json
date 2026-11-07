@@ -1,0 +1,60 @@
+{
+  "case": {
+    "name": "diode",
+    "lib": "diode",
+    "module": "sp_diode",
+    "terminals": [
+      "a",
+      "c"
+    ],
+    "model": {
+      "is": 1e-14,
+      "n": 1.05,
+      "rs": 5.0,
+      "cjo": 1e-12,
+      "vj": 0.7,
+      "m": 0.4,
+      "tt": 1e-11,
+      "bv": 10.0,
+      "ibv": 1e-06
+    },
+    "instance": {},
+    "opvars": [
+      "vd",
+      "gd",
+      "cd"
+    ],
+    "seed": 1,
+    "ref_options": {}
+  },
+  "omega": 1.0,
+  "options": {
+    "temp": 27.0,
+    "tnom": 27.0,
+    "gmin": 1e-12,
+    "reltol": 1e-10,
+    "vntol": 1e-12,
+    "abstol": 1e-14
+  },
+  "npoints": 50,
+  "nnoise": 10,
+  "osdi": {
+    "args": [],
+    "outputs": {
+      "win_x64": {
+        "file": "models/osdi/win_x64/diode.osdi",
+        "sha256": "014a7fae8134616011c303a27dd782cf52be83b2eeed4e4605e2cd81c72c6d03"
+      }
+    },
+    "source": "models/va/vacask/spice/diode.va",
+    "source_sha256": "45f136833a540cdc7dd771406ad9ccf2c88736653164486065c7c64cf9d97e7e"
+  },
+  "compiler": "OpenVAF-Reloaded osdi_0.5_20260820-26-gdd05b5e-dirty",
+  "runtime_s": 0.84,
+  "tools": {
+    "vacask": "This is vacask fb8cc20.",
+    "ngspice": "ngspice-47",
+    "xyce": "Xyce Release 7.10-opensource",
+    "openvaf": "OpenVAF-Reloaded osdi_0.5_20260820-26-gdd05b5e-dirty"
+  }
+}

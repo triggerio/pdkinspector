@@ -1,0 +1,50 @@
+{
+  "case": {
+    "name": "test_poly_g",
+    "lib": "test_poly_g",
+    "module": "poly_g",
+    "terminals": [
+      "p",
+      "n"
+    ],
+    "model": {
+      "a1": 0.001,
+      "a2": 0.002,
+      "a3": 0.003
+    },
+    "instance": {},
+    "opvars": [],
+    "seed": 1,
+    "ref_options": {}
+  },
+  "omega": 1.0,
+  "options": {
+    "temp": 27.0,
+    "tnom": 27.0,
+    "gmin": 1e-12,
+    "reltol": 1e-10,
+    "vntol": 1e-12,
+    "abstol": 1e-14
+  },
+  "npoints": 50,
+  "nnoise": 10,
+  "osdi": {
+    "args": [],
+    "outputs": {
+      "win_x64": {
+        "file": "models/osdi/win_x64/test_poly_g.osdi",
+        "sha256": "2d6a4dc51cf0f63233548d27192e560d0890f88e888a96f45239d526b096e8e7"
+      }
+    },
+    "source": "models/test_va/poly_g.va",
+    "source_sha256": "b4e88fa7b978f35f9e52730b25a056b2c0acfeb4c904b3ff8bb3de4cd84a3e0d"
+  },
+  "compiler": "OpenVAF-Reloaded osdi_0.5_20260820-26-gdd05b5e-dirty",
+  "runtime_s": 0.82,
+  "tools": {
+    "vacask": "This is vacask fb8cc20.",
+    "ngspice": "ngspice-47",
+    "xyce": "Xyce Release 7.10-opensource",
+    "openvaf": "OpenVAF-Reloaded osdi_0.5_20260820-26-gdd05b5e-dirty"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "case": {
+    "name": "bsim4v8_n",
+    "lib": "bsim4v8",
+    "module": "sp_bsim4v8",
+    "terminals": [
+      "d",
+      "g",
+      "s",
+      "b"
+    ],
+    "model": {
+      "type": 1
+    },
+    "instance": {
+      "l": 1.3e-07,
+      "w": 1e-06
+    },
+    "opvars": [
+      "id",
+      "gm",
+      "gds",
+      "vth",
+      "cgg"
+    ],
+    "seed": 1,
+    "ref_options": {}
+  },
+  "omega": 1.0,
+  "options": {
+    "temp": 27.0,
+    "tnom": 27.0,
+    "gmin": 1e-12,
+    "reltol": 1e-10,
+    "vntol": 1e-12,
+    "abstol": 1e-14
+  },
+  "npoints": 50,
+  "nnoise": 10,
+  "osdi": {
+    "args": [],
+    "outputs": {
+      "win_x64": {
+        "file": "models/osdi/win_x64/bsim4v8.osdi",
+        "sha256": "a48bb86efe88722ff0ecc161710b3464c3905093931ed5119546292d17e782ac"
+      }
+    },
+    "source": "models/va/vacask/spice/bsim4v8.va",
+    "source_sha256": "194096ea3f786302588d3aa31dbe53a6b0dc521d046d6f69918c0f7191d07792"
+  },
+  "compiler": "OpenVAF-Reloaded osdi_0.5_20260820-26-gdd05b5e-dirty",
+  "runtime_s": 0.99,
+  "tools": {
+    "vacask": "This is vacask fb8cc20.",
+    "ngspice": "ngspice-47",
+    "xyce": "Xyce Release 7.10-opensource",
+    "openvaf": "OpenVAF-Reloaded osdi_0.5_20260820-26-gdd05b5e-dirty"
+  }
+}

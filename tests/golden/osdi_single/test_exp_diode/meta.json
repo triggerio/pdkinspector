@@ -1,0 +1,51 @@
+{
+  "case": {
+    "name": "test_exp_diode",
+    "lib": "test_exp_diode",
+    "module": "exp_diode",
+    "terminals": [
+      "a",
+      "c"
+    ],
+    "model": {
+      "is": 1e-15,
+      "vt": 0.025,
+      "kf": 1e-12,
+      "af": 1.2
+    },
+    "instance": {},
+    "opvars": [],
+    "seed": 1,
+    "ref_options": {}
+  },
+  "omega": 1.0,
+  "options": {
+    "temp": 27.0,
+    "tnom": 27.0,
+    "gmin": 1e-12,
+    "reltol": 1e-10,
+    "vntol": 1e-12,
+    "abstol": 1e-14
+  },
+  "npoints": 50,
+  "nnoise": 10,
+  "osdi": {
+    "args": [],
+    "outputs": {
+      "win_x64": {
+        "file": "models/osdi/win_x64/test_exp_diode.osdi",
+        "sha256": "c86f867cdcc84ed2d58c8414669370a27ce531ab4e39577c3b76ff8edec15d03"
+      }
+    },
+    "source": "models/test_va/exp_diode.va",
+    "source_sha256": "622e5f5ed2cfa6271a958e696441c85798669f54fc548e7df52000186e893394"
+  },
+  "compiler": "OpenVAF-Reloaded osdi_0.5_20260820-26-gdd05b5e-dirty",
+  "runtime_s": 0.84,
+  "tools": {
+    "vacask": "This is vacask fb8cc20.",
+    "ngspice": "ngspice-47",
+    "xyce": "Xyce Release 7.10-opensource",
+    "openvaf": "OpenVAF-Reloaded osdi_0.5_20260820-26-gdd05b5e-dirty"
+  }
+}

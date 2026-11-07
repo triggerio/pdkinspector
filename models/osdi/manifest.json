@@ -1,0 +1,185 @@
+{
+  "compiler": "OpenVAF-Reloaded osdi_0.5_20260820-26-gdd05b5e-dirty",
+  "models": {
+    "bjt": {
+      "args": [],
+      "outputs": {
+        "win_x64": {
+          "file": "models/osdi/win_x64/bjt.osdi",
+          "sha256": "1b03054374a7b766867baa473278bdd7c9e255c3f7ccf7dde27102548737f116"
+        }
+      },
+      "source": "models/va/vacask/spice/bjt.va",
+      "source_sha256": "55dbb7c6fd148045e55210807d8fb9918d10bbd523136582274e5aa97c7ab8a5"
+    },
+    "bsim4v8": {
+      "args": [],
+      "outputs": {
+        "win_x64": {
+          "file": "models/osdi/win_x64/bsim4v8.osdi",
+          "sha256": "a48bb86efe88722ff0ecc161710b3464c3905093931ed5119546292d17e782ac"
+        }
+      },
+      "source": "models/va/vacask/spice/bsim4v8.va",
+      "source_sha256": "194096ea3f786302588d3aa31dbe53a6b0dc521d046d6f69918c0f7191d07792"
+    },
+    "cap_cmomf": {
+      "args": [],
+      "outputs": {
+        "win_x64": {
+          "file": "models/osdi/win_x64/cap_cmomf.osdi",
+          "sha256": "326e2a791a564e487a158f94317aff1c5b27719631aba24a7ce5106f45146477"
+        }
+      },
+      "source": "models/va/ihp/cap_cmomf/cap_cmomf.va",
+      "source_sha256": "f0f8c3c3c31a6b553c365f36ec04e6f1a5870d3ff06b6eba90ddefbc2f48cc6e"
+    },
+    "cap_cmomi": {
+      "args": [],
+      "outputs": {
+        "win_x64": {
+          "file": "models/osdi/win_x64/cap_cmomi.osdi",
+          "sha256": "592ce4bf2eb2c08d86b0ebfcd26b2bb2a2729170a9125c629b43e49730d1fed2"
+        }
+      },
+      "source": "models/va/ihp/cap_cmomi/cap_cmomi.va",
+      "source_sha256": "f8618465b9aa74d596983ded0e10780a9bccba3103b3a2daf58a44243ab5c210"
+    },
+    "diode": {
+      "args": [],
+      "outputs": {
+        "win_x64": {
+          "file": "models/osdi/win_x64/diode.osdi",
+          "sha256": "014a7fae8134616011c303a27dd782cf52be83b2eeed4e4605e2cd81c72c6d03"
+        }
+      },
+      "source": "models/va/vacask/spice/diode.va",
+      "source_sha256": "45f136833a540cdc7dd771406ad9ccf2c88736653164486065c7c64cf9d97e7e"
+    },
+    "mosvar": {
+      "args": [],
+      "outputs": {
+        "win_x64": {
+          "file": "models/osdi/win_x64/mosvar.osdi",
+          "sha256": "8a74297cf5110cf01141eab699c9d40f49244add921e3d488641aaaba91adaca"
+        }
+      },
+      "source": "models/va/ihp/mosvar/mosvar.va",
+      "source_sha256": "146eec0c2a9c3c437c53109f8ec42af68f75bd9d341e79797d2feda0340a19f6"
+    },
+    "psp103": {
+      "args": [],
+      "outputs": {
+        "win_x64": {
+          "file": "models/osdi/win_x64/psp103.osdi",
+          "sha256": "d9987eae27a386cdab1e7387679eb10bdc911ee83b923f63cdf2ebe01618b317"
+        }
+      },
+      "source": "models/va/ihp/psp103/psp103.va",
+      "source_sha256": "9bab5086f8e203a820043538ede898d0812d07371b1aa6f081d806aaad95cd50"
+    },
+    "psp103_nqs": {
+      "args": [],
+      "outputs": {
+        "win_x64": {
+          "file": "models/osdi/win_x64/psp103_nqs.osdi",
+          "sha256": "d7a7bdaa3c32d4c411861a5d038da5da2c99a5c8a90ecd5d803606969b99b676"
+        }
+      },
+      "source": "models/va/ihp/psp103/psp103_nqs.va",
+      "source_sha256": "084ca6b4932a7db2717e7143345c9a9ff1bd62a1fb0db9af3100f7428aba91dd"
+    },
+    "r3_cmc": {
+      "args": [],
+      "outputs": {
+        "win_x64": {
+          "file": "models/osdi/win_x64/r3_cmc.osdi",
+          "sha256": "e9a58661115e016f7111d1119f763348f62b1130cae3048017396aaf1f0868ec"
+        }
+      },
+      "source": "models/va/ihp/r3_cmc/r3_cmc.va",
+      "source_sha256": "398746f45048a9e075913e85a982258b929c9042257339bf1fc47d7e25303551"
+    },
+    "test_exp_diode": {
+      "args": [],
+      "outputs": {
+        "win_x64": {
+          "file": "models/osdi/win_x64/test_exp_diode.osdi",
+          "sha256": "c86f867cdcc84ed2d58c8414669370a27ce531ab4e39577c3b76ff8edec15d03"
+        }
+      },
+      "source": "models/test_va/exp_diode.va",
+      "source_sha256": "622e5f5ed2cfa6271a958e696441c85798669f54fc548e7df52000186e893394"
+    },
+    "test_noisy_r": {
+      "args": [],
+      "outputs": {
+        "win_x64": {
+          "file": "models/osdi/win_x64/test_noisy_r.osdi",
+          "sha256": "9a24ca6c1432a622c01072a797176f0d1a04dde0c7688123a01d5ee2cf9e8708"
+        }
+      },
+      "source": "models/test_va/noisy_r.va",
+      "source_sha256": "ba7eb10b1a47b9f1ce7a8e099c0f10fcf328ff651019f04cbc326cfed080e8fb"
+    },
+    "test_poly_g": {
+      "args": [],
+      "outputs": {
+        "win_x64": {
+          "file": "models/osdi/win_x64/test_poly_g.osdi",
+          "sha256": "2d6a4dc51cf0f63233548d27192e560d0890f88e888a96f45239d526b096e8e7"
+        }
+      },
+      "source": "models/test_va/poly_g.va",
+      "source_sha256": "b4e88fa7b978f35f9e52730b25a056b2c0acfeb4c904b3ff8bb3de4cd84a3e0d"
+    },
+    "test_poly_q": {
+      "args": [],
+      "outputs": {
+        "win_x64": {
+          "file": "models/osdi/win_x64/test_poly_q.osdi",
+          "sha256": "6c91dd8cae042e2f790f9db9ac627aa021a71d46c90631799747095c5d8fcfda"
+        }
+      },
+      "source": "models/test_va/poly_q.va",
+      "source_sha256": "41dc1d507b715f34b0fc0b56f0361bdd69b5c8e2cfed592ae426fcf282958b3c"
+    },
+    "vbic_1p3_3t": {
+      "args": [
+        "-DthreeTerminal"
+      ],
+      "outputs": {
+        "win_x64": {
+          "file": "models/osdi/win_x64/vbic_1p3_3t.osdi",
+          "sha256": "e0b066657fb006c446b560dec3f150f1ee64a6f4fba2bc7926d9bc625c7ed1e0"
+        }
+      },
+      "source": "models/va/ihp/vbic_1p3/vbic_1p3.va",
+      "source_sha256": "93f2e9a73e74e89a30445fa43e11e34351c51c5e6898e0e8e3efb4bd25f96121"
+    },
+    "vbic_1p3_4t": {
+      "args": [],
+      "outputs": {
+        "win_x64": {
+          "file": "models/osdi/win_x64/vbic_1p3_4t.osdi",
+          "sha256": "88df6bbe16c33c1b1373ac1cd0798a435922dc46769a1df5cefb4a273d746a8b"
+        }
+      },
+      "source": "models/va/ihp/vbic_1p3/vbic_1p3.va",
+      "source_sha256": "93f2e9a73e74e89a30445fa43e11e34351c51c5e6898e0e8e3efb4bd25f96121"
+    },
+    "vbic_1p3_5t": {
+      "args": [
+        "-DfiveTerminal"
+      ],
+      "outputs": {
+        "win_x64": {
+          "file": "models/osdi/win_x64/vbic_1p3_5t.osdi",
+          "sha256": "25c8128c6be7e8f32608265ffae42124d7d4333e72723509446c020610094b3b"
+        }
+      },
+      "source": "models/va/ihp/vbic_1p3/vbic_1p3.va",
+      "source_sha256": "93f2e9a73e74e89a30445fa43e11e34351c51c5e6898e0e8e3efb4bd25f96121"
+    }
+  }
+}

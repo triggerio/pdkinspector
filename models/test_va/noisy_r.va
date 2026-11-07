@@ -1,0 +1,18 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Analytic test device: resistor with thermal noise 4kT/R at the device temperature
+// (VER-UNIT-NOISE-01/02/04, VER-SELF-07/09). Uses an internal node to exercise node handling.
+`include "constants.vams"
+`include "disciplines.vams"
+
+module noisy_r(p, n);
+    inout p, n;
+    electrical p, n, mid;
+    parameter real r = 1e3 from (0:inf);
+    analog begin
+        // two halves in series through an internal node
+        I(p, mid) <+ V(p, mid)/(0.5*r);
+        I(mid, n) <+ V(mid, n)/(0.5*r);
+        I(p, mid) <+ white_noise(4.0*`P_K*$temperature/(0.5*r), "thermal1");
+        I(mid, n) <+ white_noise(4.0*`P_K*$temperature/(0.5*r), "thermal2");
+    end
+endmodule

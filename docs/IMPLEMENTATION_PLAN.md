@@ -56,7 +56,7 @@ Design rules:
 | Language | Python 3.12 (installed via `uv`) | Fast development, numpy/scipy; matrices are small (≤ ~1000 unknowns), so dense linear algebra is fast enough. |
 | Numerics | numpy, scipy (`linalg`, `fft`, `optimize`) | Standard, well tested. |
 | Model ABI | `ctypes` against OSDI | No compiler needed at runtime. If call overhead becomes a bottleneck: move the inner evaluation loop to a small C/Rust extension (see risk R-6). |
-| Model compiler | OpenVAF-Reloaded, Windows build, same version as in the container (`osdi_0.5_20260820`) | Bit-comparable model code on both sides of the validation. |
+| Model compiler | OpenVAF-Reloaded of the reference image (`osdi_0.5_20260820-26-gdd05b5e`), cross-compiling Windows DLLs inside Docker (`tools/osdi-build`, see §7) | The same compiler binary produces the Windows libraries and the Linux libraries used by the reference simulators: bit-comparable model code on both sides. |
 | GUI | PySide6 (LGPL) + pyqtgraph (MIT) | Native look, fast interactive plots. |
 | Static export plots | matplotlib | Publication-quality PNG/SVG for HTML reports. |
 | Netlist parsing | Hand-written lexer + recursive-descent / Pratt parser for expressions | SPICE dialects are not context-free enough for generators; error messages with line numbers. |
@@ -107,8 +107,10 @@ pdkinspector/
 ├─ models/
 │  ├─ va/                 Verilog-A sources (pinned copies, with licences)
 │  ├─ test_va/            analytic test devices (polynomial, exponential, nonlinear C, …)
-│  └─ build_models.ps1    compile to models/osdi/*.osdi with OpenVAF-Reloaded
-├─ tools/refsim/          reference simulation harness (Docker), netlist templates
+│  ├─ osdi/               win_x64/*.osdi (committed), linux_x64/*.osdi (reference side), manifest.json
+│  └─ build_models.py     compile both targets in Docker (tools/osdi-build)
+├─ tools/osdi-build/      Docker image: reference image + MinGW-w64 linker shim for Windows DLLs
+├─ tools/refsim/          reference simulation harness (Docker), case generators, raw-file reader
 ├─ tests/
 │  ├─ unit/  integration/  golden/  fixtures/ (small PDK excerpts, Apache-2.0)
 ├─ docs/                  SPEC.md, IMPLEMENTATION_PLAN.md, VERIFICATION.md, validation/
@@ -290,8 +292,8 @@ must pass before the next phase depends on it.
 | P0-1 | `uv init`, Python 3.12, `pyproject.toml`, ruff, mypy, pytest, pre-commit. |
 | P0-2 | GitHub Actions on `windows-latest`: lint, type check, unit tests. |
 | P0-3 | `tools/refsim`: PowerShell/Python runner that starts `hpretl/iic-osic-tools:2026.10` (`docker run --rm -v <repo>:/work`), runs a netlist in ngspice / VACASK / Xyce, converts output (raw files) to CSV + `meta.json` (simulator versions, PDK `versions.txt`, file hashes, options). |
-| P0-4 | Netlist templates (Jinja2) for reference test benches; first template: diode I–V in ngspice and VACASK. |
-| P0-5 | Obtain or build OpenVAF-Reloaded for Windows at the pinned version; `models/build_models.ps1`. |
+| P0-4 | Reference case generators (Python) for test benches; first cases: single-device OSDI checks in VACASK, diode I–V in ngspice. |
+| P0-5 | Windows `.osdi` via cross-compilation in Docker with the image's OpenVAF-Reloaded; `models/build_models.py`. |
 | P0-6 | `LICENSE` file (GPL-3.0-or-later, SPEC D-5), `THIRD_PARTY_LICENSES.md` inventory (model sources, compiler, Python packages), SPDX headers. |
 
 **Gate:** CI green; `refsim` produces golden data for the diode template from both simulators;
@@ -436,3 +438,37 @@ pin the OpenVAF version and vendor the header.
 | R-10 | No Spectre in the reference environment | High | Medium | Dual-dialect comparison (VERIFICATION §3.11); Spectre runs where a licence is available (OQ-7). |
 | R-8 | Effects rules drift from model behaviour | Medium | Medium | Rules are verified by perturbation (VER-EFF). |
 | R-9 | Reference simulators disagree with each other | Medium | Low | Documented in the known-discrepancies log; VACASK (same OSDI) is the primary reference. |
+
+## 7. Implementation notes (changes against the original plan)
+
+Recorded as they come up; each entry says what changed and why.
+
+### Phase 0/1 (2026-11-07)
+
+1. **Windows model compilation (R-1 retired).** Downloaded OpenVAF-Reloaded binaries are not run
+   on the development PC. The image's own `openvaf-r` cross-compiles with
+   `--target x86_64-pc-windows`; it then calls an MSVC-style `link.exe`. `tools/osdi-build` adds
+   MinGW-w64 and a `link.exe` wrapper that links against an import library for `ucrtbase.dll`
+   generated from the symbols actually needed, maps `__chkstk` to libgcc's `___chkstk_ms`, and
+   exports exactly the `OSDI_*`/`osdi_log` symbols. Result: DLLs that depend only on the Windows
+   UCRT. All 12 PDK models and 4 analytic test devices compile.
+2. **Pinned compiler = image compiler** (`dd05b5e`). Its OSDI 0.5 descriptor has one more field
+   (`jacobian_values`) than the tagged 0.5 header: 368 bytes. The loader checks
+   `OSDI_DESCRIPTOR_SIZE` against the ctypes layout and refuses a mismatch.
+3. **DC evaluation flags.** OpenVAF models treat an evaluation as DC when `CALC_REACT_JACOBIAN`
+   is *not* set (or `ANALYSIS_IC` is set); only then are `idt()` integrators pinned to their
+   initial condition. DC solves must not request the reactive Jacobian; small-signal matrices
+   come from a separate evaluation at the solution. Without this, PSP-NQS is singular at DC.
+4. **Collapsed-node pattern** must be cleared before every `setup_instance` call (the model only
+   writes `true` entries).
+5. **Linear algebra.** Device matrices mix ~1e-12 S (gmin) and ~1e3 S (zero-ohm parasitics).
+   All solves use power-of-two row/column equilibration plus iterative refinement
+   (`core/linalg.py`); plain LU lost two digits on a VBIC terminal admittance (DISC-001 context).
+6. **Device-level Newton** uses damping on electrical nodes only, a backtracking line search on
+   the row-scaled residual, and a zero-bias start with adaptive bias ramping as fallback.
+7. **Golden data format:** `.npz` (exact doubles) + `meta.json` + the reference netlist, instead
+   of CSV. Reference runs use `reltol=1e-10, vntol=1e-12 V, abstol=1e-14 A`; VACASK does not
+   converge with tighter residual tolerances on some models.
+8. **VACASK small-signal analyses reuse the DC Jacobian** (DISC-002). For `idt()`-based models
+   (PSP-NQS) the VACASK AC/noise result is therefore not the model's linearization; the
+   comparison reproduces VACASK's method and physics is checked separately (NQS → QS limit).

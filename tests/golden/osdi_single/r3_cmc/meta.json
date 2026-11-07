@@ -1,0 +1,52 @@
+{
+  "case": {
+    "name": "r3_cmc",
+    "lib": "r3_cmc",
+    "module": "r3_cmc",
+    "terminals": [
+      "n1",
+      "nc",
+      "n2"
+    ],
+    "model": {
+      "rsh": 100.0
+    },
+    "instance": {
+      "w": 1e-06,
+      "l": 1e-05
+    },
+    "opvars": [],
+    "seed": 1,
+    "ref_options": {}
+  },
+  "omega": 1.0,
+  "options": {
+    "temp": 27.0,
+    "tnom": 27.0,
+    "gmin": 1e-12,
+    "reltol": 1e-10,
+    "vntol": 1e-12,
+    "abstol": 1e-14
+  },
+  "npoints": 50,
+  "nnoise": 10,
+  "osdi": {
+    "args": [],
+    "outputs": {
+      "win_x64": {
+        "file": "models/osdi/win_x64/r3_cmc.osdi",
+        "sha256": "e9a58661115e016f7111d1119f763348f62b1130cae3048017396aaf1f0868ec"
+      }
+    },
+    "source": "models/va/ihp/r3_cmc/r3_cmc.va",
+    "source_sha256": "398746f45048a9e075913e85a982258b929c9042257339bf1fc47d7e25303551"
+  },
+  "compiler": "OpenVAF-Reloaded osdi_0.5_20260820-26-gdd05b5e-dirty",
+  "runtime_s": 0.93,
+  "tools": {
+    "vacask": "This is vacask fb8cc20.",
+    "ngspice": "ngspice-47",
+    "xyce": "Xyce Release 7.10-opensource",
+    "openvaf": "OpenVAF-Reloaded osdi_0.5_20260820-26-gdd05b5e-dirty"
+  }
+}

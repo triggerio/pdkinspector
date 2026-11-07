@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Analytic test device: polynomial conductance i = a1*v + a2*v^2 + a3*v^3 (VER-UNIT-NL-01/02/05/06).
+`include "disciplines.vams"
+
+module poly_g(p, n);
+    inout p, n;
+    electrical p, n;
+    parameter real a1 = 1e-3;
+    parameter real a2 = 0.0;
+    parameter real a3 = 0.0;
+    real v;
+    analog begin
+        v = V(p, n);
+        I(p, n) <+ a1*v + a2*v*v + a3*v*v*v;
+    end
+endmodule

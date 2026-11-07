@@ -220,6 +220,9 @@ Rules:
   loosened just to make a failing test pass.
 - Currents below the absolute floor (e.g. sub-threshold leakage in the fA range) are compared in
   log space (≤ 1 % gate) instead of with an absolute floor that would make them always pass.
+- The absolute current floor is never below the resolution of a double-precision solution:
+  one ulp of each node voltage times the conductances attached to that node (DISC-001). For most
+  devices this is far below 1e-14 A; with zero-ohm parasitics (1e3 S) it reaches ~1e-13 A.
 
 ## 5. Reference test matrix
 
@@ -246,14 +249,14 @@ tests/cases/*.yaml ──▶ tools/refsim/generate.py ──▶ netlists (ngspic
                      docker run --rm -v repo:/work hpretl/iic-osic-tools:2026.10 …
                                                       │
                                                       ▼
-                    tests/golden/<pdk>/<device>/<case>/{result_<sim>.csv.gz, netlist.*, meta.json}
+                    tests/golden/<group>/<case>/{<sim>.npz, netlist, meta.json}
                                                       │
        pytest (Windows, CI) ── pdkInspector runs the same case ──▶ compare with §4 tolerances
 ```
 
 - `meta.json` records simulator versions (ngspice-47, Xyce 7.10, VACASK commit), OpenVAF-Reloaded
   version, PDK `versions.txt`, SHA-256 of every model file read, and all options.
-- Golden data is regenerated manually (`tools/refsim/regenerate.ps1`) when the image, the PDKs or the
+- Golden data is regenerated manually (`uv run python -m tools.refsim.<generator>`) when the image, the PDKs or the
   cases change. The regeneration prints a diff report against the previous golden data. Changes are
   reviewed and committed together with the reason.
 - CI never runs Docker; it compares against the committed golden data.

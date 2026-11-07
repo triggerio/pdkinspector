@@ -1,0 +1,99 @@
+VER-OSDI psp103_n
+ground 0
+load "../../../../../models/osdi/linux_x64/psp103.osdi"
+model vsource vsource
+model dutm psp103va type=1
+v_d (n_d 0) vsource dc=0 mag=0
+v_g (n_g 0) vsource dc=0 mag=0
+v_s (n_s 0) vsource dc=0 mag=0
+v_b (n_b 0) vsource dc=0 mag=0
+dut (n_d n_g n_s n_b) dutm l=1.3e-07 w=1e-06
+model ccvs ccvs
+h_d (out_d 0) ccvs ctlinst="v_d" gain=1
+h_g (out_g 0) ccvs ctlinst="v_g" gain=1
+h_s (out_s 0) ccvs ctlinst="v_s" gain=1
+h_b (out_b 0) ccvs ctlinst="v_b" gain=1
+control
+  options temp=27.0 tnom=27.0 gmin=1e-12 reltol=1e-10 vntol=1e-12 abstol=1e-14 rawfile="binary"
+  save full
+  alter instance("v_d") dc=1.133244281278417 mag=0
+  alter instance("v_g") dc=0.0018234578074872165 mag=0
+  alter instance("v_s") dc=0.12283718992806161 mag=0
+  alter instance("v_b") dc=-0.352394658234906 mag=0
+  analysis nz0_0 noise out="out_d" in="v_d" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz0_1 noise out="out_g" in="v_g" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz0_2 noise out="out_s" in="v_s" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz0_3 noise out="out_b" in="v_b" values=[10.0, 1000000.0, 1000000000.0]
+  alter instance("v_d") dc=0.43195887727990967 mag=0
+  alter instance("v_g") dc=0.9587836313486184 mag=0
+  alter instance("v_s") dc=0.0748395484825165 mag=0
+  alter instance("v_b") dc=-0.13682367600377132 mag=0
+  analysis nz1_0 noise out="out_d" in="v_d" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz1_1 noise out="out_g" in="v_g" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz1_2 noise out="out_s" in="v_s" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz1_3 noise out="out_b" in="v_b" values=[10.0, 1000000.0, 1000000000.0]
+  alter instance("v_d") dc=0.5995863071850618 mag=0
+  alter instance("v_g") dc=0.8549183521447292 mag=0
+  alter instance("v_s") dc=0.13190248504153426 mag=0
+  alter instance("v_b") dc=0.11812292842000008 mag=0
+  analysis nz2_0 noise out="out_d" in="v_d" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz2_1 noise out="out_g" in="v_g" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz2_2 noise out="out_s" in="v_s" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz2_3 noise out="out_b" in="v_b" values=[10.0, 1000000.0, 1000000000.0]
+  alter instance("v_d") dc=0.48954725632484697 mag=0
+  alter instance("v_g") dc=0.22447276100830293 mag=0
+  alter instance("v_s") dc=0.07913561195978212 mag=0
+  alter instance("v_b") dc=-0.31507873975442 mag=0
+  analysis nz3_0 noise out="out_d" in="v_d" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz3_1 noise out="out_g" in="v_g" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz3_2 noise out="out_s" in="v_s" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz3_3 noise out="out_b" in="v_b" values=[10.0, 1000000.0, 1000000000.0]
+  alter instance("v_d") dc=0.24100734257440434 mag=0
+  alter instance("v_g") dc=0.08483733694660944 mag=0
+  alter instance("v_s") dc=0.03217000733931954 mag=0
+  alter instance("v_b") dc=-0.16938648588424507 mag=0
+  analysis nz4_0 noise out="out_d" in="v_d" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz4_1 noise out="out_g" in="v_g" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz4_2 noise out="out_s" in="v_s" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz4_3 noise out="out_b" in="v_b" values=[10.0, 1000000.0, 1000000000.0]
+  alter instance("v_d") dc=1.1749583597416102 mag=0
+  alter instance("v_g") dc=0.479267364204289 mag=0
+  alter instance("v_s") dc=0.18008752143121262 mag=0
+  alter instance("v_b") dc=0.03988314243819266 mag=0
+  analysis nz5_0 noise out="out_d" in="v_d" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz5_1 noise out="out_g" in="v_g" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz5_2 noise out="out_s" in="v_s" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz5_3 noise out="out_b" in="v_b" values=[10.0, 1000000.0, 1000000000.0]
+  alter instance("v_d") dc=0.2599585652589821 mag=0
+  alter instance("v_g") dc=0.557717597766408 mag=0
+  alter instance("v_s") dc=0.23079772647930882 mag=0
+  alter instance("v_b") dc=-0.131597243907458 mag=0
+  analysis nz6_0 noise out="out_d" in="v_d" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz6_1 noise out="out_g" in="v_g" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz6_2 noise out="out_s" in="v_s" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz6_3 noise out="out_b" in="v_b" values=[10.0, 1000000.0, 1000000000.0]
+  alter instance("v_d") dc=0.0506252962120014 mag=0
+  alter instance("v_g") dc=0.5224960197670301 mag=0
+  alter instance("v_s") dc=0.038556482106030444 mag=0
+  alter instance("v_b") dc=-0.4464062245020358 mag=0
+  analysis nz7_0 noise out="out_d" in="v_d" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz7_1 noise out="out_g" in="v_g" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz7_2 noise out="out_s" in="v_s" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz7_3 noise out="out_b" in="v_b" values=[10.0, 1000000.0, 1000000000.0]
+  alter instance("v_d") dc=1.0924870162281735 mag=0
+  alter instance("v_g") dc=0.6582046214742565 mag=0
+  alter instance("v_s") dc=0.1496375413290001 mag=0
+  alter instance("v_b") dc=-0.2387040158421489 mag=0
+  analysis nz8_0 noise out="out_d" in="v_d" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz8_1 noise out="out_g" in="v_g" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz8_2 noise out="out_s" in="v_s" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz8_3 noise out="out_b" in="v_b" values=[10.0, 1000000.0, 1000000000.0]
+  alter instance("v_d") dc=-0.01894554710516172 mag=0
+  alter instance("v_g") dc=0.44307023603956514 mag=0
+  alter instance("v_s") dc=0.009502290399408685 mag=0
+  alter instance("v_b") dc=-0.2547923412306021 mag=0
+  analysis nz9_0 noise out="out_d" in="v_d" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz9_1 noise out="out_g" in="v_g" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz9_2 noise out="out_s" in="v_s" values=[10.0, 1000000.0, 1000000000.0]
+  analysis nz9_3 noise out="out_b" in="v_b" values=[10.0, 1000000.0, 1000000000.0]
+endc

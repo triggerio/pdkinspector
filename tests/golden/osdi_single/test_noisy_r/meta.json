@@ -1,0 +1,48 @@
+{
+  "case": {
+    "name": "test_noisy_r",
+    "lib": "test_noisy_r",
+    "module": "noisy_r",
+    "terminals": [
+      "p",
+      "n"
+    ],
+    "model": {
+      "r": 1000.0
+    },
+    "instance": {},
+    "opvars": [],
+    "seed": 1,
+    "ref_options": {}
+  },
+  "omega": 1.0,
+  "options": {
+    "temp": 27.0,
+    "tnom": 27.0,
+    "gmin": 1e-12,
+    "reltol": 1e-10,
+    "vntol": 1e-12,
+    "abstol": 1e-14
+  },
+  "npoints": 50,
+  "nnoise": 10,
+  "osdi": {
+    "args": [],
+    "outputs": {
+      "win_x64": {
+        "file": "models/osdi/win_x64/test_noisy_r.osdi",
+        "sha256": "9a24ca6c1432a622c01072a797176f0d1a04dde0c7688123a01d5ee2cf9e8708"
+      }
+    },
+    "source": "models/test_va/noisy_r.va",
+    "source_sha256": "ba7eb10b1a47b9f1ce7a8e099c0f10fcf328ff651019f04cbc326cfed080e8fb"
+  },
+  "compiler": "OpenVAF-Reloaded osdi_0.5_20260820-26-gdd05b5e-dirty",
+  "runtime_s": 0.79,
+  "tools": {
+    "vacask": "This is vacask fb8cc20.",
+    "ngspice": "ngspice-47",
+    "xyce": "Xyce Release 7.10-opensource",
+    "openvaf": "OpenVAF-Reloaded osdi_0.5_20260820-26-gdd05b5e-dirty"
+  }
+}

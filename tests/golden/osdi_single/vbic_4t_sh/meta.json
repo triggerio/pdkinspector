@@ -1,0 +1,65 @@
+{
+  "case": {
+    "name": "vbic_4t_sh",
+    "lib": "vbic_1p3_4t",
+    "module": "vbic13_4t",
+    "terminals": [
+      "c",
+      "b",
+      "e",
+      "s"
+    ],
+    "model": {
+      "is": 1e-17,
+      "ibei": 1e-19,
+      "rbx": 20.0,
+      "rbi": 40.0,
+      "re": 2.0,
+      "rcx": 10.0,
+      "rci": 20.0,
+      "cje": 1e-14,
+      "cjc": 5e-15,
+      "cjcp": 1e-14,
+      "tf": 1e-12,
+      "rth": 2000.0,
+      "cth": 1e-12,
+      "isp": 1e-18
+    },
+    "instance": {},
+    "opvars": [],
+    "seed": 4,
+    "ref_options": {
+      "nr_residualcheck": 0
+    }
+  },
+  "omega": 1.0,
+  "options": {
+    "temp": 27.0,
+    "tnom": 27.0,
+    "gmin": 1e-12,
+    "reltol": 1e-10,
+    "vntol": 1e-12,
+    "abstol": 1e-14
+  },
+  "npoints": 50,
+  "nnoise": 10,
+  "osdi": {
+    "args": [],
+    "outputs": {
+      "win_x64": {
+        "file": "models/osdi/win_x64/vbic_1p3_4t.osdi",
+        "sha256": "88df6bbe16c33c1b1373ac1cd0798a435922dc46769a1df5cefb4a273d746a8b"
+      }
+    },
+    "source": "models/va/ihp/vbic_1p3/vbic_1p3.va",
+    "source_sha256": "93f2e9a73e74e89a30445fa43e11e34351c51c5e6898e0e8e3efb4bd25f96121"
+  },
+  "compiler": "OpenVAF-Reloaded osdi_0.5_20260820-26-gdd05b5e-dirty",
+  "runtime_s": 1.06,
+  "tools": {
+    "vacask": "This is vacask fb8cc20.",
+    "ngspice": "ngspice-47",
+    "xyce": "Xyce Release 7.10-opensource",
+    "openvaf": "OpenVAF-Reloaded osdi_0.5_20260820-26-gdd05b5e-dirty"
+  }
+}

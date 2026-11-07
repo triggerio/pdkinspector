@@ -1,0 +1,864 @@
+VER-OSDI psp103_n
+ground 0
+load "../../../../../models/osdi/linux_x64/psp103.osdi"
+model vsource vsource
+model dutm psp103va type=1
+v_d (n_d 0) vsource dc=0 mag=0
+v_g (n_g 0) vsource dc=0 mag=0
+v_s (n_s 0) vsource dc=0 mag=0
+v_b (n_b 0) vsource dc=0 mag=0
+dut (n_d n_g n_s n_b) dutm l=1.3e-07 w=1e-06
+control
+  options temp=27.0 tnom=27.0 gmin=1e-12 reltol=1e-10 vntol=1e-12 abstol=1e-14 rawfile="binary"
+  save default p(dut, ids) p(dut, gm) p(dut, gds) p(dut, vth) p(dut, cgg)
+  alter instance("v_d") dc=1.133244281278417 mag=0
+  alter instance("v_g") dc=0.0018234578074872165 mag=0
+  alter instance("v_s") dc=0.12283718992806161 mag=0
+  alter instance("v_b") dc=-0.352394658234906 mag=0
+  analysis op0 op
+  alter instance("v_d") mag=1
+  analysis ac0_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac0_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac0_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac0_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=0.43195887727990967 mag=0
+  alter instance("v_g") dc=0.9587836313486184 mag=0
+  alter instance("v_s") dc=0.0748395484825165 mag=0
+  alter instance("v_b") dc=-0.13682367600377132 mag=0
+  analysis op1 op
+  alter instance("v_d") mag=1
+  analysis ac1_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac1_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac1_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac1_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=0.5995863071850618 mag=0
+  alter instance("v_g") dc=0.8549183521447292 mag=0
+  alter instance("v_s") dc=0.13190248504153426 mag=0
+  alter instance("v_b") dc=0.11812292842000008 mag=0
+  analysis op2 op
+  alter instance("v_d") mag=1
+  analysis ac2_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac2_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac2_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac2_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=0.48954725632484697 mag=0
+  alter instance("v_g") dc=0.22447276100830293 mag=0
+  alter instance("v_s") dc=0.07913561195978212 mag=0
+  alter instance("v_b") dc=-0.31507873975442 mag=0
+  analysis op3 op
+  alter instance("v_d") mag=1
+  analysis ac3_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac3_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac3_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac3_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=0.24100734257440434 mag=0
+  alter instance("v_g") dc=0.08483733694660944 mag=0
+  alter instance("v_s") dc=0.03217000733931954 mag=0
+  alter instance("v_b") dc=-0.16938648588424507 mag=0
+  analysis op4 op
+  alter instance("v_d") mag=1
+  analysis ac4_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac4_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac4_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac4_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=1.1749583597416102 mag=0
+  alter instance("v_g") dc=0.479267364204289 mag=0
+  alter instance("v_s") dc=0.18008752143121262 mag=0
+  alter instance("v_b") dc=0.03988314243819266 mag=0
+  analysis op5 op
+  alter instance("v_d") mag=1
+  analysis ac5_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac5_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac5_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac5_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=0.2599585652589821 mag=0
+  alter instance("v_g") dc=0.557717597766408 mag=0
+  alter instance("v_s") dc=0.23079772647930882 mag=0
+  alter instance("v_b") dc=-0.131597243907458 mag=0
+  analysis op6 op
+  alter instance("v_d") mag=1
+  analysis ac6_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac6_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac6_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac6_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=0.0506252962120014 mag=0
+  alter instance("v_g") dc=0.5224960197670301 mag=0
+  alter instance("v_s") dc=0.038556482106030444 mag=0
+  alter instance("v_b") dc=-0.4464062245020358 mag=0
+  analysis op7 op
+  alter instance("v_d") mag=1
+  analysis ac7_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac7_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac7_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac7_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=1.0924870162281735 mag=0
+  alter instance("v_g") dc=0.6582046214742565 mag=0
+  alter instance("v_s") dc=0.1496375413290001 mag=0
+  alter instance("v_b") dc=-0.2387040158421489 mag=0
+  analysis op8 op
+  alter instance("v_d") mag=1
+  analysis ac8_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac8_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac8_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac8_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=-0.01894554710516172 mag=0
+  alter instance("v_g") dc=0.44307023603956514 mag=0
+  alter instance("v_s") dc=0.009502290399408685 mag=0
+  alter instance("v_b") dc=-0.2547923412306021 mag=0
+  analysis op9 op
+  alter instance("v_d") mag=1
+  analysis ac9_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac9_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac9_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac9_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=0.2381266820583902 mag=0
+  alter instance("v_g") dc=0.6301174253459976 mag=0
+  alter instance("v_s") dc=0.15391876059344997 mag=0
+  alter instance("v_b") dc=-0.27239765864687837 mag=0
+  analysis op10 op
+  alter instance("v_d") mag=1
+  analysis ac10_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac10_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac10_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac10_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=0.8789392700128313 mag=0
+  alter instance("v_g") dc=0.5152444382531463 mag=0
+  alter instance("v_s") dc=0.2015715650475381 mag=0
+  alter instance("v_b") dc=-0.053176375713216595 mag=0
+  analysis op11 op
+  alter instance("v_d") mag=1
+  analysis ac11_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac11_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac11_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac11_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=0.9232260240212414 mag=0
+  alter instance("v_g") dc=0.75660166840456 mag=0
+  alter instance("v_s") dc=0.03550128858838957 mag=0
+  alter instance("v_b") dc=-0.3743120709712489 mag=0
+  analysis op12 op
+  alter instance("v_d") mag=1
+  analysis ac12_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac12_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac12_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac12_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=0.006018402572566528 mag=0
+  alter instance("v_g") dc=0.06785349648008038 mag=0
+  alter instance("v_s") dc=0.04598790216483246 mag=0
+  alter instance("v_b") dc=-0.35519417840243256 mag=0
+  analysis op13 op
+  alter instance("v_d") mag=1
+  analysis ac13_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac13_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac13_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac13_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=0.5134826351664273 mag=0
+  alter instance("v_g") dc=1.0271519349832128 mag=0
+  alter instance("v_s") dc=0.20525447382889683 mag=0
+  alter instance("v_b") dc=-0.22538727425993738 mag=0
+  analysis op14 op
+  alter instance("v_d") mag=1
+  analysis ac14_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac14_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac14_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac14_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=0.835882198561301 mag=0
+  alter instance("v_g") dc=0.704009253804927 mag=0
+  alter instance("v_s") dc=0.06577161326729239 mag=0
+  alter instance("v_b") dc=0.06222569896570926 mag=0
+  analysis op15 op
+  alter instance("v_d") mag=1
+  analysis ac15_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac15_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac15_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac15_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=0.7311307940865642 mag=0
+  alter instance("v_g") dc=0.101305434028163 mag=0
+  alter instance("v_s") dc=0.20053661196006578 mag=0
+  alter instance("v_b") dc=0.05959769827779471 mag=0
+  analysis op16 op
+  alter instance("v_d") mag=1
+  analysis ac16_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac16_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac16_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac16_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=0.5268761046591376 mag=0
+  alter instance("v_g") dc=0.01073476258964845 mag=0
+  alter instance("v_s") dc=0.19321315995480232 mag=0
+  alter instance("v_b") dc=-0.2886222764676831 mag=0
+  analysis op17 op
+  alter instance("v_d") mag=1
+  analysis ac17_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac17_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac17_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac17_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=-0.06816211925862783 mag=0
+  alter instance("v_g") dc=0.6253028869176673 mag=0
+  alter instance("v_s") dc=0.21473180692708163 mag=0
+  alter instance("v_b") dc=0.0033733534543629873 mag=0
+  analysis op18 op
+  alter instance("v_d") mag=1
+  analysis ac18_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac18_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac18_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac18_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=1.0511763467229307 mag=0
+  alter instance("v_g") dc=0.9575554613794095 mag=0
+  alter instance("v_s") dc=0.16163037291670534 mag=0
+  alter instance("v_b") dc=-0.2979139369002059 mag=0
+  analysis op19 op
+  alter instance("v_d") mag=1
+  analysis ac19_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac19_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac19_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac19_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=0.17517716538976366 mag=0
+  alter instance("v_g") dc=0.8759237984547561 mag=0
+  alter instance("v_s") dc=0.1584852913249256 mag=0
+  alter instance("v_b") dc=0.0357091577033368 mag=0
+  analysis op20 op
+  alter instance("v_d") mag=1
+  analysis ac20_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac20_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac20_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac20_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=0.1138594464163317 mag=0
+  alter instance("v_g") dc=0.9556829387509782 mag=0
+  alter instance("v_s") dc=0.19950596031947068 mag=0
+  alter instance("v_b") dc=0.16814699903408656 mag=0
+  analysis op21 op
+  alter instance("v_d") mag=1
+  analysis ac21_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac21_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac21_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac21_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=0.1321434416266835 mag=0
+  alter instance("v_g") dc=0.7678718493888377 mag=0
+  alter instance("v_s") dc=0.09003527915919404 mag=0
+  alter instance("v_b") dc=-0.0683338041192881 mag=0
+  analysis op22 op
+  alter instance("v_d") mag=1
+  analysis ac22_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac22_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac22_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac22_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=0.44754545849764193 mag=0
+  alter instance("v_g") dc=0.1674925978501421 mag=0
+  alter instance("v_s") dc=0.09510147893207674 mag=0
+  alter instance("v_b") dc=0.09218918137808627 mag=0
+  analysis op23 op
+  alter instance("v_d") mag=1
+  analysis ac23_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac23_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac23_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac23_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=0.8428821194991106 mag=0
+  alter instance("v_g") dc=0.33259397784114525 mag=0
+  alter instance("v_s") dc=0.025421096809757866 mag=0
+  alter instance("v_b") dc=-0.29115887620852104 mag=0
+  analysis op24 op
+  alter instance("v_d") mag=1
+  analysis ac24_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac24_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac24_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac24_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=0.7217756527502172 mag=0
+  alter instance("v_g") dc=1.014248707899079 mag=0
+  alter instance("v_s") dc=0.15692784265641466 mag=0
+  alter instance("v_b") dc=-0.05868553173228844 mag=0
+  analysis op25 op
+  alter instance("v_d") mag=1
+  analysis ac25_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac25_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac25_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac25_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=0.15518595064917942 mag=0
+  alter instance("v_g") dc=0.5611370055358378 mag=0
+  alter instance("v_s") dc=0.19446584450551177 mag=0
+  alter instance("v_b") dc=0.023568482535455265 mag=0
+  analysis op26 op
+  alter instance("v_d") mag=1
+  analysis ac26_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac26_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac26_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac26_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=-0.004852905891744239 mag=0
+  alter instance("v_g") dc=0.15961445411794378 mag=0
+  alter instance("v_s") dc=0.23907388562847068 mag=0
+  alter instance("v_b") dc=0.11746615347530712 mag=0
+  analysis op27 op
+  alter instance("v_d") mag=1
+  analysis ac27_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac27_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac27_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac27_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=0.06727517601232028 mag=0
+  alter instance("v_g") dc=0.7770509989563137 mag=0
+  alter instance("v_s") dc=0.061872748559216775 mag=0
+  alter instance("v_b") dc=-0.31969151771280985 mag=0
+  analysis op28 op
+  alter instance("v_d") mag=1
+  analysis ac28_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac28_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac28_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac28_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=0.4927076519568736 mag=0
+  alter instance("v_g") dc=0.7309779449067451 mag=0
+  alter instance("v_s") dc=0.09029724034274261 mag=0
+  alter instance("v_b") dc=-0.12016345696598885 mag=0
+  analysis op29 op
+  alter instance("v_d") mag=1
+  analysis ac29_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac29_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac29_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac29_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=0.3745094425611266 mag=0
+  alter instance("v_g") dc=0.8170630544373185 mag=0
+  alter instance("v_s") dc=0.14076439843812752 mag=0
+  alter instance("v_b") dc=-0.27907790336634364 mag=0
+  analysis op30 op
+  alter instance("v_d") mag=1
+  analysis ac30_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac30_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac30_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac30_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=0.16421400731361555 mag=0
+  alter instance("v_g") dc=-0.046371470390624586 mag=0
+  alter instance("v_s") dc=0.10761511424267622 mag=0
+  alter instance("v_b") dc=-0.07623467060232708 mag=0
+  analysis op31 op
+  alter instance("v_d") mag=1
+  analysis ac31_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac31_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac31_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac31_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=0.6497096311288377 mag=0
+  alter instance("v_g") dc=0.2382670023479127 mag=0
+  alter instance("v_s") dc=0.06811355734659146 mag=0
+  alter instance("v_b") dc=-0.08895339045455965 mag=0
+  analysis op32 op
+  alter instance("v_d") mag=1
+  analysis ac32_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac32_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac32_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac32_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=0.887049050701454 mag=0
+  alter instance("v_g") dc=0.9075875274419274 mag=0
+  alter instance("v_s") dc=0.23320559414874112 mag=0
+  alter instance("v_b") dc=-0.15412647331312487 mag=0
+  analysis op33 op
+  alter instance("v_d") mag=1
+  analysis ac33_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac33_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac33_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac33_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=0.5504633599579323 mag=0
+  alter instance("v_g") dc=0.7654822176259133 mag=0
+  alter instance("v_s") dc=0.14327705532570154 mag=0
+  alter instance("v_b") dc=-0.3155690732597548 mag=0
+  analysis op34 op
+  alter instance("v_d") mag=1
+  analysis ac34_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac34_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac34_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac34_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=0.07250518681082341 mag=0
+  alter instance("v_g") dc=0.09796339347646804 mag=0
+  alter instance("v_s") dc=0.0185001140401293 mag=0
+  alter instance("v_b") dc=-0.22572449950263263 mag=0
+  analysis op35 op
+  alter instance("v_d") mag=1
+  analysis ac35_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac35_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac35_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac35_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=0.8994032878819165 mag=0
+  alter instance("v_g") dc=0.2130090199277272 mag=0
+  alter instance("v_s") dc=0.12145558140704951 mag=0
+  alter instance("v_b") dc=-0.27108706489143 mag=0
+  analysis op36 op
+  alter instance("v_d") mag=1
+  analysis ac36_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac36_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac36_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac36_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=0.42212709105507273 mag=0
+  alter instance("v_g") dc=1.15095484157163 mag=0
+  alter instance("v_s") dc=0.12615108555894097 mag=0
+  alter instance("v_b") dc=0.0516270738735847 mag=0
+  analysis op37 op
+  alter instance("v_d") mag=1
+  analysis ac37_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac37_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac37_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac37_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=0.8536675993958145 mag=0
+  alter instance("v_g") dc=-0.025755534478328262 mag=0
+  alter instance("v_s") dc=0.07085622135904698 mag=0
+  alter instance("v_b") dc=-0.3526429639578178 mag=0
+  analysis op38 op
+  alter instance("v_d") mag=1
+  analysis ac38_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac38_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac38_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac38_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=0.993596390500103 mag=0
+  alter instance("v_g") dc=0.12465982984699381 mag=0
+  alter instance("v_s") dc=0.0450779382157124 mag=0
+  alter instance("v_b") dc=-0.15116794979057882 mag=0
+  analysis op39 op
+  alter instance("v_d") mag=1
+  analysis ac39_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac39_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac39_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac39_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=0.8017096851137898 mag=0
+  alter instance("v_g") dc=0.6753660781811495 mag=0
+  alter instance("v_s") dc=0.09361789246556682 mag=0
+  alter instance("v_b") dc=-0.39372851397557784 mag=0
+  analysis op40 op
+  alter instance("v_d") mag=1
+  analysis ac40_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac40_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac40_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac40_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=1.123214443960472 mag=0
+  alter instance("v_g") dc=0.3537789894734002 mag=0
+  alter instance("v_s") dc=0.1251660293117802 mag=0
+  alter instance("v_b") dc=-0.029318070226015375 mag=0
+  analysis op41 op
+  alter instance("v_d") mag=1
+  analysis ac41_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac41_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac41_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac41_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=0.3677230044403933 mag=0
+  alter instance("v_g") dc=0.8616282068053458 mag=0
+  alter instance("v_s") dc=0.04828876817391947 mag=0
+  alter instance("v_b") dc=-0.44582068243618667 mag=0
+  analysis op42 op
+  alter instance("v_d") mag=1
+  analysis ac42_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac42_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac42_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac42_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=0.5549438352528885 mag=0
+  alter instance("v_g") dc=0.334090105695888 mag=0
+  alter instance("v_s") dc=0.1539632614813448 mag=0
+  alter instance("v_b") dc=-0.03652750816519898 mag=0
+  analysis op43 op
+  alter instance("v_d") mag=1
+  analysis ac43_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac43_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac43_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac43_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=0.27110479742125204 mag=0
+  alter instance("v_g") dc=1.1602377788256433 mag=0
+  alter instance("v_s") dc=0.0040134771924905 mag=0
+  alter instance("v_b") dc=-0.24277230277920758 mag=0
+  analysis op44 op
+  alter instance("v_d") mag=1
+  analysis ac44_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac44_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac44_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac44_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=1.0765033420635683 mag=0
+  alter instance("v_g") dc=0.09299345966489964 mag=0
+  alter instance("v_s") dc=0.1795723101783869 mag=0
+  alter instance("v_b") dc=-0.04182213485686062 mag=0
+  analysis op45 op
+  alter instance("v_d") mag=1
+  analysis ac45_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac45_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac45_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac45_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=0.2407908350469863 mag=0
+  alter instance("v_g") dc=1.1986362352535125 mag=0
+  alter instance("v_s") dc=0.004038548323251119 mag=0
+  alter instance("v_b") dc=-0.14771591497650421 mag=0
+  analysis op46 op
+  alter instance("v_d") mag=1
+  analysis ac46_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac46_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac46_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac46_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=0.7194130820765218 mag=0
+  alter instance("v_g") dc=0.9284499905379731 mag=0
+  alter instance("v_s") dc=0.20377068524622527 mag=0
+  alter instance("v_b") dc=-0.09907088908162687 mag=0
+  analysis op47 op
+  alter instance("v_d") mag=1
+  analysis ac47_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac47_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac47_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac47_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=0.48085683725478756 mag=0
+  alter instance("v_g") dc=-0.16292163153443873 mag=0
+  alter instance("v_s") dc=0.08704724569388361 mag=0
+  alter instance("v_b") dc=-0.29334714659785766 mag=0
+  analysis op48 op
+  alter instance("v_d") mag=1
+  analysis ac48_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac48_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac48_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac48_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+  alter instance("v_d") dc=0.1892589257301542 mag=0
+  alter instance("v_g") dc=-0.02133103890550256 mag=0
+  alter instance("v_s") dc=0.08924509676882544 mag=0
+  alter instance("v_b") dc=-0.1492919060498493 mag=0
+  analysis op49 op
+  alter instance("v_d") mag=1
+  analysis ac49_0 ac values=[0.15915494309189535]
+  alter instance("v_d") mag=0
+  alter instance("v_g") mag=1
+  analysis ac49_1 ac values=[0.15915494309189535]
+  alter instance("v_g") mag=0
+  alter instance("v_s") mag=1
+  analysis ac49_2 ac values=[0.15915494309189535]
+  alter instance("v_s") mag=0
+  alter instance("v_b") mag=1
+  analysis ac49_3 ac values=[0.15915494309189535]
+  alter instance("v_b") mag=0
+endc

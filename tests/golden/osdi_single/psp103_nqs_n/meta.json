@@ -1,0 +1,54 @@
+{
+  "case": {
+    "name": "psp103_nqs_n",
+    "lib": "psp103_nqs",
+    "module": "PSPNQS103VA",
+    "terminals": [
+      "D",
+      "G",
+      "S",
+      "B"
+    ],
+    "model": {
+      "TYPE": 1,
+      "SWNQS": 5
+    },
+    "instance": {
+      "L": 5e-07,
+      "W": 1e-06
+    },
+    "opvars": [],
+    "seed": 3,
+    "ref_options": {}
+  },
+  "omega": 1.0,
+  "options": {
+    "temp": 27.0,
+    "tnom": 27.0,
+    "gmin": 1e-12,
+    "reltol": 1e-10,
+    "vntol": 1e-12,
+    "abstol": 1e-14
+  },
+  "npoints": 50,
+  "nnoise": 10,
+  "osdi": {
+    "args": [],
+    "outputs": {
+      "win_x64": {
+        "file": "models/osdi/win_x64/psp103_nqs.osdi",
+        "sha256": "d7a7bdaa3c32d4c411861a5d038da5da2c99a5c8a90ecd5d803606969b99b676"
+      }
+    },
+    "source": "models/va/ihp/psp103/psp103_nqs.va",
+    "source_sha256": "084ca6b4932a7db2717e7143345c9a9ff1bd62a1fb0db9af3100f7428aba91dd"
+  },
+  "compiler": "OpenVAF-Reloaded osdi_0.5_20260820-26-gdd05b5e-dirty",
+  "runtime_s": 1.02,
+  "tools": {
+    "vacask": "This is vacask fb8cc20.",
+    "ngspice": "ngspice-47",
+    "xyce": "Xyce Release 7.10-opensource",
+    "openvaf": "OpenVAF-Reloaded osdi_0.5_20260820-26-gdd05b5e-dirty"
+  }
+}

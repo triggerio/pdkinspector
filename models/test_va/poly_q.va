@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Analytic test device: polynomial charge q = c1*v + c2*v^2 + c3*v^3 (VER-UNIT-NL-04).
+`include "disciplines.vams"
+
+module poly_q(p, n);
+    inout p, n;
+    electrical p, n;
+    parameter real c1 = 1e-12;
+    parameter real c2 = 0.0;
+    parameter real c3 = 0.0;
+    real v;
+    analog begin
+        v = V(p, n);
+        I(p, n) <+ ddt(c1*v + c2*v*v + c3*v*v*v);
+    end
+endmodule
