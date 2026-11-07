@@ -122,3 +122,38 @@ def test_effects_panel_lists_effects_and_proves_one(window: MainWindow) -> None:
     window.wait()
     assert "proven" in panel.table.item(row, 4).text()
     assert not panel.table.item(row, 4).text().startswith("NOT")
+
+
+def test_compare_pin_and_exports(window: MainWindow, tmp_path: Path) -> None:
+    select(window, "dio_a")
+    window.run_current()
+    window.wait()
+    panel = window.compare_panel
+    panel.mode.setCurrentText("Temperatures")
+    panel.values.setText("0, 27, 100")
+    panel.run()
+    window.wait()
+    tab = window.current_tab()
+    assert tab is not None and tab.result is not None
+    assert tab.result.provenance["overlay"] == ["0 °C", "27 °C", "100 °C"]
+    panel.diff_box.setChecked(True)
+    panel.run()
+    window.wait()
+    assert tab.result.provenance["difference"]
+    panel.mode.setCurrentText("Compact model")
+    panel.run()
+    assert "no alternative" in panel.status.text()
+    # pin: the curves of the current bench survive a change of the device
+    window.run_current()
+    window.wait()
+    panel.pin_current()
+    assert len(panel.pins) > 0
+    window.export_report(str(tmp_path / "r.html"))
+    window.wait()
+    html = (tmp_path / "r.html").read_text(encoding="utf-8")
+    assert "<svg" in html and "http" not in html
+    window.export_reference(str(tmp_path / "ref.cir"))  # diode.iv has no reference netlist
+    assert "no reference netlist" in window.statusBar().currentMessage()
+    assert not (tmp_path / "ref.cir").exists()
+    panel.clear_pins()
+    assert len(panel.pins) == 0

@@ -12,14 +12,13 @@ from __future__ import annotations
 
 import hashlib
 import json
-import math
 import shutil
 import sys
 from pathlib import Path
 
 import numpy as np
 
-from pdkinspector.core.export.ngspice import emit
+from pdkinspector.core.export.reference import noise_vectors, reference_netlist
 from pdkinspector.core.session import DeviceUnderTest
 
 from .bench_cases import CASE_BY_NAME, CASES, Plan, RefCase, build_session, case_path, plan
@@ -37,68 +36,9 @@ def instantiate(case: RefCase) -> tuple[DeviceUnderTest, Plan]:
 
 
 def deck(case: RefCase, dut: DeviceUnderTest, pl: Plan) -> str:
-    """The complete ngspice deck (netlist, sources, control section) of a case."""
-    first = (pl.sweeps[0].bias if pl.sweeps else pl.ac[0].bias) if (pl.sweeps or pl.ac) else {}
-    names = dut.source_plan(first)
-    lines = [emit(dut.flat, title=f"bench {case.name}", temperature=dut.temperature).rstrip("\n")]
-    noise_run = next((r for r in pl.ac if r.noise), None)
-
-    def portspec(role: str) -> str:
-        if noise_run is None or role not in noise_run.ports:
-            return ""
-        return f" portnum {noise_run.ports.index(role) + 1} z0 50"
-
-    lines += [f"{n} {port} 0 dc {v!r} ac 0{portspec(role)}" for n, role, port, v in names]
-    if noise_run is not None:
-        sense = next(n for n, role, _, _ in names if role == noise_run.sense)
-        # current-noise probe for .noise: the current through the sense source, mirrored into 1 kohm
-        lines += [f"fnz 0 nzo {sense} 1", "rnz nzo 0 1k noisy=0"]
-    ctl = [".control", "set numdgt=17", "set wr_vecnames"]
-    lines.append(".options reltol=1e-9 vntol=1e-12 abstol=1e-15 itl1=500 itl2=500")
-    src_of = {role: n for n, role, _, _ in reversed(names)}  # first source of every role
-
-    def set_dc(bias: dict[str, float]) -> None:
-        for n, role, _, _ in names:
-            if role in bias:
-                ctl.append(f"alter {n} dc = {float(bias[role])!r}")
-
-    for k, sw in enumerate(pl.sweeps):
-        set_dc(sw.bias)
-        v = sw.values
-        step = (v[-1] - v[0]) / (len(v) - 1)
-        ctl.append(f"dc {src_of[sw.role]} {v[0]!r} {v[-1]!r} {step!r}")
-        ctl.append(f"wrdata sw_{k}.txt " + " ".join(f"i({src_of[r]})" for r in sw.out_roles))
-    for k, run in enumerate(pl.ac):
-        set_dc(run.bias)
-        f = run.freqs
-        ppd = round((len(f) - 1) / math.log10(f[-1] / f[0]))
-        if run.noise:
-            n = len(run.ports)
-            for nm, role, _, _ in names:
-                ctl.append(f"alter {nm} acmag = {1 if role == run.ports[0] else 0}")
-            ctl.append(f"noise v(nzo) {src_of[run.ports[0]]} dec {ppd} {f[0]!r} {f[-1]!r} 1")
-            ctl.append("setplot noise1")
-            ctl.append(f"wrdata nz_{k}.txt onoise_spectrum")
-            for nm, _, _, _ in names:
-                ctl.append(f"alter {nm} acmag = 0")
-            ctl.append(f"sp dec {ppd} {f[0]!r} {f[-1]!r} 1")
-            ctl.append(f"wrdata sp_{k}.txt " + " ".join(noise_vectors(n)))
-            continue
-        for j, port in enumerate(run.ports):
-            for n, _, _, _ in names:
-                ctl.append(f"alter {n} acmag = {1 if n == src_of[port] else 0}")
-            ctl.append(f"ac dec {ppd} {f[0]!r} {f[-1]!r}")
-            ctl.append(f"wrdata ac_{k}_{j}.txt " + " ".join(f"i({src_of[r]})" for r in run.ports))
-    ctl += [".endc", ".end"]
-    return "\n".join(lines + ctl) + "\n"
-
-
-def noise_vectors(n: int) -> list[str]:
-    """Vectors written by ngspice's ``sp ... 1``: Y, noise correlation Cy, and for two-ports
-    NF [dB], NFmin [dB], Rn [ohm], Sopt (reflection coefficient, z0 = 50 ohm)."""
-    ij = [(i, j) for i in range(1, n + 1) for j in range(1, n + 1)]
-    out = [f"Y_{i}_{j}" for i, j in ij] + [f"Cy_{i}_{j}" for i, j in ij]
-    return out + (["NF", "NFmin", "Rn", "SOpt"] if n == 2 else [])
+    """The complete ngspice deck of a case (the exported reference netlist)."""
+    del pl  # the exported netlist plans the bench itself: exactly what a user gets (VER-EXP-02)
+    return reference_netlist(case.bench, dut, case.settings)
 
 
 def _table(path: Path) -> np.ndarray:

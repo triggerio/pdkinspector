@@ -82,11 +82,10 @@ def _cmd_elaborate(ns: argparse.Namespace) -> int:
     return 1 if el.diags.errors() else 0
 
 
-def _cmd_effects(ns: argparse.Namespace) -> int:
-    import json
+def _open_dut(ns: argparse.Namespace):  # type: ignore[no-untyped-def]
+    """The device under test named by the common ``library -s -d -p --temp`` options."""
     from pathlib import Path
 
-    from .core.effects import inspect_device, prove
     from .core.netlist.expr import evaluate_text
     from .core.paths import default_osdi_dir
     from .core.scan.layouts import detect_entries
@@ -98,13 +97,55 @@ def _cmd_effects(ns: argparse.Namespace) -> int:
     entry = next((e for e in detect_entries(res) if e.path == path), None)
     if entry is None:
         print(f"{path} is not a model entry point", file=sys.stderr)
-        return 2
+        return None
     session = Session(entry, ns.section, osdi_dir=ns.osdi or default_osdi_dir())
     params = {k: float(evaluate_text(v)) for k, _, v in (p.partition("=") for p in ns.param or [])}
     try:
-        dut = session.instantiate(ns.device, params, temperature=ns.temp)
+        return session.instantiate(ns.device, params, temperature=ns.temp)
     except SessionError as exc:
         print(exc, file=sys.stderr)
+        return None
+
+
+def _cmd_report(ns: argparse.Namespace) -> int:
+    from pathlib import Path
+
+    from .core.export.report import device_report
+
+    dut = _open_dut(ns)
+    if dut is None:
+        return 2
+    text = device_report(dut, ns.bench or None)
+    Path(ns.output).write_text(text, encoding="utf-8", newline="\n")
+    print(f"{ns.output}: {len(text) // 1024} kB")
+    return 0
+
+
+def _cmd_reference(ns: argparse.Namespace) -> int:
+    from pathlib import Path
+
+    from .core.export.reference import ReferenceExportError, reference_netlist
+
+    dut = _open_dut(ns)
+    if dut is None:
+        return 2
+    try:
+        text = reference_netlist(ns.bench, dut)
+    except ReferenceExportError as exc:
+        print(exc, file=sys.stderr)
+        return 2
+    Path(ns.output).write_text(text, encoding="utf-8", newline="\n")
+    print(f"{ns.output}: {len(text.splitlines())} lines")
+    return 0
+
+
+def _cmd_effects(ns: argparse.Namespace) -> int:
+    import json
+
+    from .core.effects import inspect_device, prove
+
+    dut = _open_dut(ns)
+    if dut is None:
         return 2
     view, table = inspect_device(dut)
     if view is None:
@@ -262,6 +303,23 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--prove", action="store_true", help="run each rule's perturbation test")
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=_cmd_effects)
+    for name, fn, helptext in (
+        ("report", _cmd_report, "write a self-contained HTML report of a device"),
+        ("reference", _cmd_reference, "write an ngspice deck that reproduces a bench"),
+    ):
+        p = sub.add_parser(name, help=helptext)
+        p.add_argument("library", help="model entry point (library file)")
+        p.add_argument("--section", "-s", help="corner: .lib section")
+        p.add_argument("--device", "-d", required=True, help="device name from the catalogue")
+        p.add_argument("--param", "-p", action="append", metavar="NAME=VALUE", help="instance")
+        p.add_argument("--temp", type=float, default=27.0, help="temperature in degC")
+        p.add_argument("--osdi", help="folder with the compiled .osdi models")
+        p.add_argument("--output", "-o", required=True, help="file to write")
+        if name == "report":
+            p.add_argument("--bench", action="append", help="bench id (default: the standard set)")
+        else:
+            p.add_argument("--bench", "-b", required=True, help="bench id, e.g. mos.id_vgs")
+        p.set_defaults(func=fn)
     p = sub.add_parser("scan", help="scan a PDK folder: model files, entry points, corners")
     p.add_argument("folder")
     p.add_argument("--depth", type=int, default=3, help="folder depth (0-10, default 3)")

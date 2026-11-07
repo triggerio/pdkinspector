@@ -625,3 +625,19 @@ Recorded as they come up; each entry says what changed and why.
     the reviewed ignore list, and the Verilog-A usage check (VER-EFF-03, automated part).
 40. **GUI/CLI:** "Effects" tab in the details dock (status colours, evidence, tooltips with notes,
     Prove it / Prove all in a worker); `pdkinspector effects LIB -s SEC -d DEV [--prove] [--json]`.
+
+### Phase 9 (2026-11-08)
+
+41. **Reference export in the core** (`core/export/reference.py`): the sweep/AC plan of a bench
+    (formerly in `tools/refsim/bench_cases.py`) and the ngspice deck generator (formerly
+    `tools/refsim/ngspice_bench.py`) moved into the package; the tools call the same functions, so
+    the golden data of the verification is produced by running the exported netlist (VER-EXP-02).
+42. **Comparison** (`core/compare.py`): `Variant` (corner, temperature, instance parameters,
+    library swap `osdi_map`, model parameters), `run_variants`, `overlay`, `difference`,
+    `Pinboard`. `CircuitBuilder(osdi_map=…)` binds a model to another compiled library with the
+    first nodes of the netlist element (PSP103 → psp103_nqs, VBIC 5T → 4T).
+43. **HTML report** (`core/export/report.py`): inline SVG via matplotlib (`strip_svg`),
+    effects table, provenance with hashes; `check_self_contained` is the VER-EXP-03 check.
+44. **GUI/CLI:** "Compare / pin" tab, File menu entries for the report and the reference netlist
+    (messages in the status bar, not modal: a modal box blocks unattended test runs);
+    `pdkinspector report` and `pdkinspector reference`.

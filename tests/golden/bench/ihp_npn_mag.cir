@@ -1,4 +1,12 @@
-bench ihp_npn_mag
+bench npn13g2 / bjt.mag
+* pdkInspector 0.0.1: reference deck of bench bjt.mag
+* device npn13g2, corner hbt_typ, 27 degC, instance {}
+* run: ngspice -b this_file.cir  (OSDI-capable ngspice for the PSP/VBIC/R3 models)
+* The control section writes the raw vectors with wrdata (sw_*: DC sweeps of the plan,
+* ac_<run>_<port>: current of every port for 1 V AC at one port = column of Y,
+* nz_*/sp_*: noise spectra and Y/Cy/NF/NFmin/Rn/Sopt of ngspice sp).
+* model file sha256 a9bf47c0700774c8  cornerHBT.lib
+* model file sha256 cb7a9a83e78e8c60  sg13g2_hbt_mod.lib
 qnpn13g2 c b e s1 t npn13g2_nx_vbic dtemp=0.0 m=1.0
 rsub s1 bn r=400.0 m=1.0
 csub s1 bn c=2.15e-14 m=1.0

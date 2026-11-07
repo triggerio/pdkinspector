@@ -10,7 +10,7 @@ with a reason, never dropped silently.
 from __future__ import annotations
 
 import contextlib
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from ..circuit.circuit import Circuit
@@ -115,8 +115,11 @@ class BuildResult:
 class CircuitBuilder:
     """Turn a :class:`FlatNetlist` into a :class:`Circuit` with OSDI devices."""
 
-    def __init__(self, osdi_dir: str | Path) -> None:
+    def __init__(self, osdi_dir: str | Path, osdi_map: dict[str, str] | None = None) -> None:
         self.osdi_dir = Path(osdi_dir)
+        #: use another compiled library for a model, e.g. ``{"psp103": "psp103_nqs"}`` (model
+        #: comparison, FR-CMP-02); a library with fewer terminals gets the first nodes only
+        self.osdi_map = dict(osdi_map or {})
         self._libs: dict[str, OsdiLibrary] = {}
 
     def library(self, stem: str) -> OsdiLibrary:
@@ -200,6 +203,11 @@ class CircuitBuilder:
             res.diagnostics.error("unsupported-model", f"{el.name}: {el.model_name}: {why}", el.loc)
             res.skipped.append(el.name)
             return
+        if binding.osdi in self.osdi_map:
+            stem = self.osdi_map[binding.osdi]
+            binding = replace(
+                binding, osdi=stem, n_terminals=self.library(stem).device().num_terminals
+            )
         key = (id(el.model), binding.osdi)
         entry = models.get(key)
         if entry is None:

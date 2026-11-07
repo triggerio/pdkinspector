@@ -21,6 +21,9 @@ changes made during implementation), `docs/VERIFICATION.md`. Phase gates are har
   `core/effects/rules/*.yaml`. After changing a rule: `uv run python -m tools.effects_matrix`
   (refreezes `tests/golden/effects`, review the diff), `-m tools.effects_sensitivity` (VER-EFF-02;
   update `tests/golden/effects/ignored_parameters.yaml` only with a reason), `-m tools.effects_review`.
+- Reports/export: `uv run pdkinspector report LIB -s SEC -d DEV -o dev.html`,
+  `... reference LIB -s SEC -d DEV -b mos.id_vgs -o deck.cir` (ngspice deck). The golden bench data
+  is produced by running exactly `reference_netlist`; `tools.refsim.ngspice_bench` regenerates it.
 - Scanner/catalogue: `uv run pdkinspector scan FOLDER`, `... list FOLDER --class mos --json`;
   `uv run python -m tools.catalog_golden` refreezes the device lists (review the diff first)
 

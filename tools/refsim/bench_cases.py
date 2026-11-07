@@ -13,13 +13,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-import numpy as np
-
+from pdkinspector.core.export.reference import AcRun, Plan, Sweep, plan_bench
 from pdkinspector.core.scan.layouts import EntryPoint, detect_entries
 from pdkinspector.core.scan.scanner import ScanLimits, scan_folder
 from pdkinspector.core.session import DeviceUnderTest, Session
-from pdkinspector.core.testbench import get_bench
-from pdkinspector.core.testbench.framework import polarity
 
 from .parse_cases import PDK_DIR, REPO
 
@@ -165,96 +162,12 @@ def build_session(case: RefCase) -> Session:
     return Session(entry, case.section, osdi_dir=OSDI_WIN)
 
 
-# --- plans -----------------------------------------------------------------------------------------
-@dataclass(frozen=True)
-class Sweep:
-    """A DC sweep of one role with the other roles fixed (absolute port voltages)."""
-
-    key: str
-    role: str
-    values: tuple[float, ...]
-    bias: dict[str, float]
-    out_roles: tuple[str, ...]
-
-
-@dataclass(frozen=True)
-class AcRun:
-    """Admittance matrix over ``ports`` (roles) at a DC point."""
-
-    key: str
-    bias: dict[str, float]
-    ports: tuple[str, ...]
-    freqs: tuple[float, ...]
-    sense: str = ""  # role whose current noise ngspice's .noise measures through an F source
-    noise: bool = False  # ngspice ``sp`` with noise: Y, noise correlation, NF, NFmin, Rn, Sopt
-
-
-@dataclass(frozen=True)
-class Plan:
-    pol: float
-    settings: dict[str, Any]
-    sweeps: tuple[Sweep, ...] = ()
-    ac: tuple[AcRun, ...] = ()
-
-
-def _values(spec: Any) -> np.ndarray:
-    if isinstance(spec, dict):
-        n = int(spec["points"])
-        a, b = float(spec["start"]), float(spec["stop"])
-        return np.geomspace(a, b, n) if spec.get("log") else np.linspace(a, b, n)
-    if isinstance(spec, list | tuple):
-        return np.asarray([float(v) for v in spec])
-    return np.asarray([float(spec)])
-
-
-def _t(a: Any) -> tuple[float, ...]:
-    return tuple(float(x) for x in a)
+def case_path(name: str) -> Path:
+    return REPO / "tests" / "golden" / "bench" / name
 
 
 def plan(case: RefCase, dut: DeviceUnderTest) -> Plan:
-    bench = get_bench(case.bench)
-    s, _ = bench.resolve_settings(dut, case.settings)
-    pol = float(polarity(dut))
-    sweeps: list[Sweep] = []
-    ac: list[AcRun] = []
-    b = case.bench
-    if b == "mos.id_vgs":
-        vg = pol * _values(s["vgs"])
-        for vds in _values(s["vds"]):
-            bias = {"d": float(pol * vds), "g": 0.0, "s": 0.0, "b": pol * s["vbs"]}
-            sweeps.append(Sweep(f"vds={vds:.3g}", "g", _t(vg), bias, ("d",)))
-    elif b == "mos.id_vds":
-        vd = pol * _values(s["vds"])
-        for vgs in _values(s["vgs"]):
-            bias = {"d": 0.0, "g": float(pol * vgs), "s": 0.0, "b": pol * s["vbs"]}
-            sweeps.append(Sweep(f"vgs={vgs:.3g}", "d", _t(vd), bias, ("d",)))
-    elif b == "bjt.beta":
-        vb = pol * _values(s["vbe"])
-        bias = {"c": pol * s["vce"], "b": 0.0, "e": 0.0, "s": pol * s["vbs"]}
-        sweeps.append(Sweep("beta", "b", _t(vb), bias, ("c", "b")))
-    elif b == "mos.mag":
-        bias = {"d": pol * s["vds"], "g": pol * s["vgs"], "s": 0.0, "b": pol * s["vbs"]}
-        ac.append(AcRun("y", bias, ("g", "d"), _t(_values(s["freq"]))))
-    elif b == "bjt.mag":
-        bias = {"c": pol * s["vce"], "b": pol * s["vbe"], "e": 0.0, "s": pol * s["vbs"]}
-        ac.append(AcRun("y", bias, ("b", "c"), _t(_values(s["freq"]))))
-    elif b in ("mos.noise", "mos.nf"):
-        bias = {"d": pol * s["vds"], "g": pol * s["vgs"], "s": 0.0, "b": pol * s["vbs"]}
-        ac.append(AcRun("noise", bias, ("g", "d"), _t(_values(s["freq"])), "d", True))
-    elif b in ("bjt.noise", "bjt.nf"):
-        bias = {"c": pol * s["vce"], "b": pol * s["vbe"], "e": 0.0, "s": pol * s["vbs"]}
-        ac.append(AcRun("noise", bias, ("b", "c"), _t(_values(s["freq"])), "c", True))
-    elif b in ("res.noise", "cap.noise"):
-        bias = {"p": float(s["v"]), "n": 0.0, "b": float(s["vb"])}
-        # ngspice's sp needs two ports; with n as port 2 at 0 V, entry (1, 1) is the one-port quantity
-        ac.append(AcRun("noise", bias, ("p", "n"), _t(_values(s["freq"])), "p", True))
-    elif b in ("res.z_vs_f", "cap.q_vs_f"):
-        bias = {"p": float(s["v"]), "n": 0.0, "b": float(s["vb"])}
-        ac.append(AcRun("y", bias, ("p",), _t(_values(s["freq"]))))
-    else:
-        raise ValueError(f"no reference plan for bench {b}")
-    return Plan(pol, s, tuple(sweeps), tuple(ac))
+    return plan_bench(case.bench, dut, case.settings)
 
 
-def case_path(name: str) -> Path:
-    return REPO / "tests" / "golden" / "bench" / name
+__all__ = ["AcRun", "Plan", "Sweep", "plan"]

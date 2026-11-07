@@ -42,6 +42,8 @@ from .. import __version__
 from ..core.catalog.catalog import Device
 from ..core.export.data import write_csv, write_json
 from ..core.export.image import save_plot
+from ..core.export.reference import ReferenceExportError, reference_netlist
+from ..core.export.report import device_report
 from ..core.netlist.expr import evaluate_text
 from ..core.paths import default_osdi_dir, default_reference_dir
 from ..core.reference import ReferenceStore
@@ -50,6 +52,7 @@ from ..core.scan.layouts import EntryPoint, detect_entries
 from ..core.scan.scanner import CancelToken, ScanCache, ScanLimits, default_cache_path, scan_folder
 from ..core.session import Session, SessionError
 from ..core.testbench import benches_for, get_bench
+from .compare_panel import ComparePanel
 from .effects_panel import EffectsPanel
 from .plots import BenchTab
 from .workers import Task, TaskRunner
@@ -199,6 +202,8 @@ class MainWindow(QMainWindow):
             lambda task, done, busy: self.start(task, done, busy=busy)
         )
         bottom.addTab(self.effects_panel, "Effects")
+        self.compare_panel = ComparePanel(self)
+        bottom.addTab(self.compare_panel, "Compare / pin")
         bottom.addTab(self.log, "Log")
         dock = QDockWidget("Details", self)
         dock.setWidget(bottom)
@@ -225,6 +230,8 @@ class MainWindow(QMainWindow):
             ("Export plot as &PNG...", lambda: self.export_plot("png")),
             ("Export plot as &SVG...", lambda: self.export_plot("svg")),
             ("Export result as &JSON...", self.export_json),
+            ("Export HTML &device report...", self.export_report),
+            ("Export &reference netlist (ngspice)...", self.export_reference),
             ("Copy plot to clipboard", self.copy_plot),
         ):
             a = QAction(text, self)
@@ -568,7 +575,7 @@ class MainWindow(QMainWindow):
         if tab is None:
             return
         ref = self.reference.find(result) if self.overlay_btn.isChecked() else []
-        tab.show_result(result, ref)
+        tab.show_result(result, [*ref, *self.compare_panel.pins.for_bench(bench_id)])
         self._show_details(result, op, dut)
         if dut is not None:
             self.duts[key] = dut
@@ -580,7 +587,8 @@ class MainWindow(QMainWindow):
         tab = self.current_tab()
         if tab is not None and tab.result is not None:
             ref = self.reference.find(tab.result) if self.overlay_btn.isChecked() else []
-            tab.show_result(tab.result, ref)
+            pins = self.compare_panel.pins.for_bench(tab.bench_id)
+            tab.show_result(tab.result, [*ref, *pins])
 
     def _show_details(self, result: BenchResult, op: BenchResult | None, dut: Any) -> None:
         source = op or (result if "operating-point variables" in result.tables else None)
@@ -657,6 +665,60 @@ class MainWindow(QMainWindow):
         )
         if path and groups:
             save_plot(result, groups[0], path)
+
+    def _current_dut(self) -> Any:
+        dut = self.effects_panel.dut
+        if dut is None and self.session is not None and self.device is not None:
+            dut = self.session.instantiate(
+                self.device.name, self.instance_params(), temperature=float(self.temp_box.value())
+            )
+        return dut
+
+    def export_report(self, path: str | None = None) -> None:
+        """Self-contained HTML report of the selected device (FR-EXP-03), built in a worker."""
+        dut = self._current_dut()
+        if dut is None:
+            QMessageBox.information(self, "Report", "Select a device first.")
+            return
+        path = (
+            path
+            or QFileDialog.getSaveFileName(
+                self, "Export report", f"{dut.device.name}.html", "HTML (*.html)"
+            )[0]
+        )
+        if not path:
+            return
+
+        def task(progress, token):  # type: ignore[no-untyped-def]
+            return device_report(dut, progress=progress)
+
+        def done(text: str) -> None:
+            Path(path).write_text(text, encoding="utf-8", newline="\n")
+            self.statusBar().showMessage(f"report written to {path}", 8000)
+
+        self.start(task, done, busy="building the device report ...")
+
+    def export_reference(self, path: str | None = None) -> None:
+        """Ready-to-run ngspice deck that reproduces the current plot (FR-EXP-05)."""
+        got = self._need_result()
+        if got is None:
+            return
+        tab, result = got
+        dut = self._current_dut()
+        try:
+            text = reference_netlist(result.bench_id, dut, self.bench_settings(tab.bench_id))
+        except ReferenceExportError as exc:  # not a modal box: also fine in unattended runs
+            self.statusBar().showMessage(str(exc), 10000)
+            self.log.appendPlainText(str(exc))
+            return
+        path = (
+            path
+            or QFileDialog.getSaveFileName(
+                self, "Export reference netlist", f"{result.bench_id}.cir", "SPICE (*.cir)"
+            )[0]
+        )
+        if path:
+            Path(path).write_text(text, encoding="utf-8", newline="\n")
 
     def copy_plot(self) -> None:
         tab = self.current_tab()

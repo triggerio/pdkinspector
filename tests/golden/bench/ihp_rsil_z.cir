@@ -1,4 +1,12 @@
-bench ihp_rsil_z
+bench rsil / res.z_vs_f
+* pdkInspector 0.0.1: reference deck of bench res.z_vs_f
+* device rsil, corner res_typ, 27 degC, instance {}
+* run: ngspice -b this_file.cir  (OSDI-capable ngspice for the PSP/VBIC/R3 models)
+* The control section writes the raw vectors with wrdata (sw_*: DC sweeps of the plan,
+* ac_<run>_<port>: current of every port for 1 V AC at one port = column of Y,
+* nz_*/sp_*: noise spectra and Y/Cy/NF/NFmin/Rn/Sopt of ngspice sp).
+* model file sha256 c6d749e72cfa2e06  cornerRES.lib
+* model file sha256 7c77da0c0419c8a3  resistors_mod.lib
 nr1 1 bn 2 dt rmod_rsil l=5e-07 w=5e-07 m=1.0 a1=3.4e-13 a2=3.4e-13 p1=1.86e-06 p2=1.86e-06 c1=1.0 c2=1.0 trise=0.0 sw_et=0.0 sw_mman=0.0
 .model rmod_rsil r3_cmc rsh=7.0 ecrit=1000.0 dfinf=0.0001 dp=1000.0 xw=0.01 rc=9.0 ca=9e-17 cp=2.5e-17 tc1=0.0031 tc2=3e-07 tc1rc=0.0031 tc2rc=3e-07 gth0=1e-12 gtha=6e-06 gthp=2e-06 gthc=1e-12 cth0=0.0 cthp=0.0 ctha=5.94e-13 cthc=0.0 kfn=2.812e-12 afn=1.607 bfn=1.267 nsig_rsh=0.0 nsig_w=0.0 nsig_l=0.0 sig_rsh=0.0 sig_w=0.0 sig_l=0.0
 .temp 27.0
