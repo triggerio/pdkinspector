@@ -281,6 +281,33 @@ class Elaborator:
         self._run_frame(frame, flat, 0)
         return flat
 
+    def default_params(self, name: str) -> dict[str, tuple[str, Value | None, bool]]:
+        """Instance parameters of subcircuit ``name`` with their defaults.
+
+        Returns ``{param: (default text, evaluated value or None, in_header)}`` for the header
+        parameters and the ``.param`` statements of the body (including taken ``.if`` branches).
+        Values that cannot be evaluated (e.g. required parameters) are ``None``.
+        """
+        sub = self.deck.subckts.get(name.lower())
+        if sub is None:
+            return {}
+        scope = Scope(self, self.global_scope, sub.name)
+        frame = _Frame(scope, (), {}, None)
+        header = dict(sub.defaults)
+        for pname, dtext in sub.defaults:
+            scope.define(pname, dtext)
+        self._collect(sub.body, frame, {})
+        out: dict[str, tuple[str, Value | None, bool]] = {}
+        for pname, dflt in scope.defs.items():
+            if isinstance(dflt, _Const):
+                continue
+            try:
+                value: Value | None = scope.get(pname)
+            except ExprError:
+                value = None
+            out[pname] = (dflt, value, pname in header)
+        return out
+
     def elaborate_subckt(
         self,
         name: str,

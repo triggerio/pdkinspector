@@ -15,6 +15,8 @@ changes made during implementation), `docs/VERIFICATION.md`. Phase gates are har
   (git-ignored; tests that need it skip without); golden data: `tools.refsim.ngspice_expr_golden`,
   `.ngspice_roundtrip [case ...]`, `.ngspice_bins_golden`; `uv run python -m tools.parse_pdks`
   surveys all PDKs; `uv run pdkinspector elaborate LIB -s SECTION -d SUBCKT -p w=1u --emit f.cir`
+- Scanner/catalogue: `uv run pdkinspector scan FOLDER`, `... list FOLDER --class mos --json`;
+  `uv run python -m tools.catalog_golden` refreezes the device lists (review the diff first)
 
 ## Rules that are easy to get wrong
 

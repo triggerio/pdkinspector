@@ -1,0 +1,17 @@
+# GlobalFoundries gf180mcuD: sm141064.ngspice holds the corners; the user's design.ngspice defines
+# the statistical switches and must be included first.
+name: gf180mcu
+match: ['gf180mcu[^/]*/libs\.tech/ngspice/(sm141064|smbb000149)[^/]*\.ngspice$']
+nominal: typical
+preamble: [design.ngspice]
+defines: {sw_stat_global: 0, sw_stat_mismatch: 0}
+statistical: ['statistical$', '_stat$', '_mc$']
+# helper sections that only work together with a corner (file, section)
+depends:
+  cap_mim: [[sm141064.ngspice, typical], [sm141064.ngspice, mimcap_typical]]
+  moscap: [[sm141064.ngspice, typical]]
+  cap_mim_new: [[sm141064.ngspice, typical], [sm141064.ngspice, mimcap_typical]]
+corners: [typical, ff, ss, sf, fs]
+# per-corner device families that are loaded together with a corner ({c} = corner name)
+addons: ["bjt_{c}", "diode_{c}", "res_{c}", "mimcap_{c}", "moscap_{c}"]
+addon_alias: {fs: typical, sf: typical}

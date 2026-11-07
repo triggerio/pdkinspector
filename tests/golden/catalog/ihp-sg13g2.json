@@ -1,0 +1,1062 @@
+{
+ "entries": {
+  "libs.tech/ngspice/models/cornerCAP.lib": {
+   "corners": [
+    "cap_typ",
+    "cap_bcs",
+    "cap_wcs"
+   ],
+   "devices": {
+    "cap_cmim": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "cmim_core"
+     ],
+     "ports": [
+      "plus",
+      "minus"
+     ],
+     "roles": {
+      "minus": "n",
+      "plus": "p"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 1
+     }
+    },
+    "cap_cmomf": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "cap_cmomf_mod"
+     ],
+     "ports": [
+      "plus",
+      "minus"
+     ],
+     "roles": {
+      "minus": "n",
+      "plus": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "cap_cmomi": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "cap_cmomi_mod"
+     ],
+     "ports": [
+      "plus",
+      "minus"
+     ],
+     "roles": {
+      "minus": "n",
+      "plus": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "cap_rfcmim": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "cmim_core"
+     ],
+     "ports": [
+      "plus",
+      "minus",
+      "bn"
+     ],
+     "roles": {
+      "bn": "b",
+      "minus": "n",
+      "plus": "p"
+     },
+     "variants": [],
+     "wrapper": {
+      "l": 5,
+      "r": 5
+     }
+    },
+    "cparasitic": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "plus",
+      "minus"
+     ],
+     "roles": {
+      "minus": "n",
+      "plus": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    }
+   },
+   "kind": "corner-library",
+   "nominal": "cap_typ",
+   "pdk": "ihp",
+   "preamble": [],
+   "sections": [
+    "cap_typ",
+    "cap_typ_mismatch",
+    "cap_typ_stat",
+    "cap_bcs",
+    "cap_bcs_mismatch",
+    "cap_wcs",
+    "cap_wcs_mismatch"
+   ]
+  },
+  "libs.tech/ngspice/models/cornerDIO.lib": {
+   "corners": [
+    "dio_tt",
+    "dio_ss",
+    "dio_ff"
+   ],
+   "devices": {
+    "dantenna": {
+     "class": "diode",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "darea",
+      "dcorner",
+      "dperim"
+     ],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "a",
+      "2": "k"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "ddnwpsub": {
+     "class": "diode",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": true,
+     "kind": "subckt",
+     "models": [
+      "doutcaparea_mod",
+      "doutcapcorner_mod",
+      "dsub_mod",
+      "dsubedge0_mod",
+      "dsubedgexds_mod"
+     ],
+     "ports": [
+      "nwell",
+      "bn"
+     ],
+     "roles": {
+      "bn": "a",
+      "nwell": "k"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "diodevdd_2kv": {
+     "class": "diode",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "diodevdd_mod",
+      "dsub_2kv_mod"
+     ],
+     "ports": [
+      "vdd",
+      "pad",
+      "vss"
+     ],
+     "roles": {
+      "pad": "a",
+      "vdd": "k",
+      "vss": "aux"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "diodevdd_4kv": {
+     "class": "diode",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "diodevdd_mod",
+      "dsub_4kv_mod"
+     ],
+     "ports": [
+      "vdd",
+      "pad",
+      "vss"
+     ],
+     "roles": {
+      "pad": "a",
+      "vdd": "k",
+      "vss": "aux"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "diodevss_2kv": {
+     "class": "diode",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "diodevss_mod",
+      "dsub_2kv_mod"
+     ],
+     "ports": [
+      "vdd",
+      "pad",
+      "vss"
+     ],
+     "roles": {
+      "pad": "k",
+      "vdd": "aux",
+      "vss": "a"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "diodevss_4kv": {
+     "class": "diode",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "diodevss_mod",
+      "dsub_4kv_mod"
+     ],
+     "ports": [
+      "vdd",
+      "pad",
+      "vss"
+     ],
+     "roles": {
+      "pad": "k",
+      "vdd": "aux",
+      "vss": "a"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "dpantenna": {
+     "class": "diode",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "dparea",
+      "dpcorner",
+      "dpperim"
+     ],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "a",
+      "2": "k"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "dpwdnw": {
+     "class": "diode",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": true,
+     "kind": "subckt",
+     "models": [
+      "dincaparea_mod",
+      "dinner_mod",
+      "dinneredge_mod",
+      "dinrevh_mod",
+      "dinrevl_mod",
+      "dinrevlside_mod"
+     ],
+     "ports": [
+      "isosub",
+      "nwell"
+     ],
+     "roles": {
+      "isosub": "a",
+      "nwell": "k"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "isolbox": {
+     "class": "diode",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "dincaparea_mod",
+      "dinner_mod",
+      "dinneredge_mod",
+      "dinrevh_mod",
+      "dinrevl_mod",
+      "dinrevlside_mod",
+      "doutcaparea_mod",
+      "doutcapcorner_mod",
+      "dsub_mod",
+      "dsubedge0_mod",
+      "dsubedgexds_mod"
+     ],
+     "ports": [
+      "isosub",
+      "nwell",
+      "bn"
+     ],
+     "roles": {
+      "bn": "b",
+      "isosub": "a",
+      "nwell": "k"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "schottky_nbl1": {
+     "class": "diode",
+     "class_source": "hint",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "dmain_mod",
+      "drev_mod",
+      "dsub_mod",
+      "mod1_pnp"
+     ],
+     "ports": [
+      "a",
+      "c",
+      "s"
+     ],
+     "roles": {
+      "a": "a",
+      "c": "k",
+      "s": "aux"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 4,
+      "q": 1,
+      "r": 2
+     }
+    }
+   },
+   "kind": "corner-library",
+   "nominal": "dio_tt",
+   "pdk": "ihp",
+   "preamble": [],
+   "sections": [
+    "dio_tt",
+    "dio_tt_stat",
+    "dio_ss",
+    "dio_ff"
+   ]
+  },
+  "libs.tech/ngspice/models/cornerHBT.lib": {
+   "corners": [
+    "hbt_typ",
+    "hbt_bcs",
+    "hbt_wcs"
+   ],
+   "devices": {
+    "npn13g2": {
+     "class": "bjt",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "npn13g2_nx_vbic"
+     ],
+     "ports": [
+      "c",
+      "b",
+      "e",
+      "bn"
+     ],
+     "roles": {
+      "b": "b",
+      "bn": "s",
+      "c": "c",
+      "e": "e"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 1,
+      "r": 2
+     }
+    },
+    "npn13g2_5t": {
+     "class": "bjt",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "npn13g2_nx_vbic"
+     ],
+     "ports": [
+      "c",
+      "b",
+      "e",
+      "bn",
+      "t"
+     ],
+     "roles": {
+      "b": "b",
+      "bn": "s",
+      "c": "c",
+      "e": "e",
+      "t": "t"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 1,
+      "r": 2
+     }
+    },
+    "npn13g2l": {
+     "class": "bjt",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "npn13g2l_nx_vbic"
+     ],
+     "ports": [
+      "c",
+      "b",
+      "e",
+      "bn"
+     ],
+     "roles": {
+      "b": "b",
+      "bn": "s",
+      "c": "c",
+      "e": "e"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 1,
+      "r": 2
+     }
+    },
+    "npn13g2l_5t": {
+     "class": "bjt",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "npn13g2l_nx_vbic"
+     ],
+     "ports": [
+      "c",
+      "b",
+      "e",
+      "bn",
+      "t"
+     ],
+     "roles": {
+      "b": "b",
+      "bn": "s",
+      "c": "c",
+      "e": "e",
+      "t": "t"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 1,
+      "r": 2
+     }
+    },
+    "npn13g2v": {
+     "class": "bjt",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "npn13g2v_nx_vbic"
+     ],
+     "ports": [
+      "c",
+      "b",
+      "e",
+      "bn"
+     ],
+     "roles": {
+      "b": "b",
+      "bn": "s",
+      "c": "c",
+      "e": "e"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 1,
+      "r": 2
+     }
+    },
+    "npn13g2v_5t": {
+     "class": "bjt",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "npn13g2v_nx_vbic"
+     ],
+     "ports": [
+      "c",
+      "b",
+      "e",
+      "bn",
+      "t"
+     ],
+     "roles": {
+      "b": "b",
+      "bn": "s",
+      "c": "c",
+      "e": "e",
+      "t": "t"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 1,
+      "r": 2
+     }
+    },
+    "pnpmpa": {
+     "class": "bjt",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "pnpmpa_mod"
+     ],
+     "ports": [
+      "c",
+      "b",
+      "e"
+     ],
+     "roles": {
+      "b": "b",
+      "c": "c",
+      "e": "e"
+     },
+     "variants": [],
+     "wrapper": {}
+    }
+   },
+   "kind": "corner-library",
+   "nominal": "hbt_typ",
+   "pdk": "ihp",
+   "preamble": [],
+   "sections": [
+    "hbt_typ",
+    "hbt_typ_mismatch",
+    "hbt_typ_stat",
+    "hbt_bcs",
+    "hbt_bcs_mismatch",
+    "hbt_wcs",
+    "hbt_wcs_mismatch"
+   ]
+  },
+  "libs.tech/ngspice/models/cornerMOSCAP.lib": {
+   "corners": [
+    "moscap_tt"
+   ],
+   "devices": {
+    "sg13_moscap_n": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sg13g2_moscap_n_psp"
+     ],
+     "ports": [
+      "g",
+      "sub"
+     ],
+     "roles": {
+      "g": "g",
+      "sub": "b"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sg13_moscap_p": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sg13g2_moscap_p_psp"
+     ],
+     "ports": [
+      "g",
+      "nw"
+     ],
+     "roles": {
+      "g": "g",
+      "nw": "d"
+     },
+     "variants": [],
+     "wrapper": {}
+    }
+   },
+   "kind": "corner-library",
+   "nominal": "moscap_tt",
+   "pdk": "ihp",
+   "preamble": [],
+   "sections": [
+    "moscap_tt",
+    "moscap_tt_mismatch",
+    "moscap_tt_stat"
+   ]
+  },
+  "libs.tech/ngspice/models/cornerMOShv.lib": {
+   "corners": [
+    "mos_tt",
+    "mos_ss",
+    "mos_ff",
+    "mos_sf",
+    "mos_fs"
+   ],
+   "devices": {
+    "sg13_hv_nmos": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sg13g2_hv_nmos_psp",
+      "sg13g2_hv_nmos_psp_rf"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [
+      "sg13g2_hv_nmos_psp",
+      "sg13g2_hv_nmos_psp_rf"
+     ],
+     "wrapper": {}
+    },
+    "sg13_hv_pmos": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sg13g2_hv_pmos_psp",
+      "sg13g2_hv_pmos_psp_rf"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [
+      "sg13g2_hv_pmos_psp",
+      "sg13g2_hv_pmos_psp_rf"
+     ],
+     "wrapper": {}
+    },
+    "sg13_hv_svaricap": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "dsubw",
+      "sg13_hv_svaricap"
+     ],
+     "ports": [
+      "g1",
+      "w",
+      "g2",
+      "bn"
+     ],
+     "roles": {
+      "bn": "aux",
+      "g1": "g",
+      "g2": "b",
+      "w": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "d": 1,
+      "r": 5
+     }
+    }
+   },
+   "kind": "corner-library",
+   "nominal": "mos_tt",
+   "pdk": "ihp",
+   "preamble": [],
+   "sections": [
+    "mos_tt",
+    "mos_tt_mismatch",
+    "mos_tt_stat",
+    "mos_ss",
+    "mos_ss_mismatch",
+    "mos_ff",
+    "mos_ff_mismatch",
+    "mos_sf",
+    "mos_sf_mismatch",
+    "mos_fs",
+    "mos_fs_mismatch"
+   ]
+  },
+  "libs.tech/ngspice/models/cornerMOSlv.lib": {
+   "corners": [
+    "mos_tt",
+    "mos_ss",
+    "mos_ff",
+    "mos_sf",
+    "mos_fs"
+   ],
+   "devices": {
+    "nmoscl_2": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "nmoscl_psp",
+      "nmoscl_psp_rf"
+     ],
+     "ports": [
+      "vdd",
+      "vss"
+     ],
+     "roles": {
+      "vdd": "d",
+      "vss": "g"
+     },
+     "variants": [
+      "nmoscl_psp",
+      "nmoscl_psp_rf"
+     ],
+     "wrapper": {}
+    },
+    "nmoscl_4": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "nmoscl_psp",
+      "nmoscl_psp_rf"
+     ],
+     "ports": [
+      "vdd",
+      "vss"
+     ],
+     "roles": {
+      "vdd": "d",
+      "vss": "g"
+     },
+     "variants": [
+      "nmoscl_psp",
+      "nmoscl_psp_rf"
+     ],
+     "wrapper": {}
+    },
+    "sg13_lv_nmos": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sg13g2_lv_nmos_psp",
+      "sg13g2_lv_nmos_psp_rf"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [
+      "sg13g2_lv_nmos_psp",
+      "sg13g2_lv_nmos_psp_rf"
+     ],
+     "wrapper": {}
+    },
+    "sg13_lv_pmos": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sg13g2_lv_pmos_psp",
+      "sg13g2_lv_pmos_psp_rf"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [
+      "sg13g2_lv_pmos_psp",
+      "sg13g2_lv_pmos_psp_rf"
+     ],
+     "wrapper": {}
+    }
+   },
+   "kind": "corner-library",
+   "nominal": "mos_tt",
+   "pdk": "ihp",
+   "preamble": [],
+   "sections": [
+    "mos_tt",
+    "mos_tt_mismatch",
+    "mos_tt_stat",
+    "mos_ss",
+    "mos_ss_mismatch",
+    "mos_ff",
+    "mos_ff_mismatch",
+    "mos_sf",
+    "mos_sf_mismatch",
+    "mos_fs",
+    "mos_fs_mismatch"
+   ]
+  },
+  "libs.tech/ngspice/models/cornerRES.lib": {
+   "corners": [
+    "res_typ",
+    "res_bcs",
+    "res_wcs"
+   ],
+   "devices": {
+    "ntap1": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "ptap1": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "rhigh": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "rmod_rhigh"
+     ],
+     "ports": [
+      "1",
+      "2",
+      "bn"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n",
+      "bn": "b"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "rparasitic": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "rppd": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "res_rppd"
+     ],
+     "ports": [
+      "1",
+      "2",
+      "bn"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n",
+      "bn": "b"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "rsil": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "rmod_rsil"
+     ],
+     "ports": [
+      "1",
+      "2",
+      "bn"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n",
+      "bn": "b"
+     },
+     "variants": [],
+     "wrapper": {}
+    }
+   },
+   "kind": "corner-library",
+   "nominal": "res_typ",
+   "pdk": "ihp",
+   "preamble": [],
+   "sections": [
+    "res_typ",
+    "res_typ_mismatch",
+    "res_stat",
+    "res_bcs",
+    "res_bcs_mismatch",
+    "res_wcs",
+    "res_wcs_mismatch",
+    "res_stat_mismatch"
+   ]
+  },
+  "libs.tech/ngspice/models/sg13g2_bondpad.lib": {
+   "corners": [],
+   "devices": {},
+   "kind": "include-file",
+   "nominal": null,
+   "pdk": null,
+   "preamble": [],
+   "sections": []
+  }
+ },
+ "files": 45,
+ "pdk": "ihp-sg13g2"
+}

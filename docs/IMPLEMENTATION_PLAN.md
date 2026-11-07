@@ -518,3 +518,26 @@ Recorded as they come up; each entry says what changed and why.
 19. **Test data for CI without Docker or PDK:** a 1.9 MB Apache-2.0 excerpt of sky130
     (`tests/fixtures/sky130`) for the bin tests; full-PDK tests use `.pdk/` (copied from the
     container by `tools/refsim/fetch_pdks.py`, git-ignored) and are skipped when it is missing.
+
+### Phase 4 (2026-11-07)
+
+20. **Entry points are derived, not listed.** `.lib` definitions that no other scanned file calls
+    are the corners; files that other files call or include are parts of a library. Reading is
+    regex-only (no parsing), so scanning IHP takes 4 ms and sky130 (809 files) 80 ms + 0.56 s for
+    entry detection. Per-PDK knowledge that cannot be derived lives in
+    `core/catalog/pdk_hints/*.yaml` (preamble, nominal switch values, nominal corner, statistical
+    section patterns, explicit corner lists, section dependencies, per-corner device-family
+    "addons", class overrides). gf180mcu needs `design.ngspice` first and loads
+    `bjt_/diode_/res_/mimcap_/moscap_<corner>` with every corner; sky130 and IHP need nothing.
+21. **Classification and terminal roles are static** (`catalog/structure.py`): the body is walked
+    including every `.if` branch and nested call; the core primitive decides the class by weight
+    (MOS/BJT/OSDI cores 100, modelled R/C 10, diode 3, plain R/C 1); when only passives are
+    inside, the name arbitrates among the classes present (a MOM capacitor built from resistive
+    fingers is a capacitor). Roles come from the cheapest path from each port to a core terminal
+    (R/L cost 1, diode 2, C 4); ports tied to several terminals take the role their name suggests.
+    No elaboration, hence no valid geometry needed.
+22. **Overrides at three levels:** hint file (`classes:` per PDK, e.g. the IHP Schottky diode that
+    contains a parasitic PNP), user sidecar `pdkinspector_overrides.yaml` in the scanned folder
+    (class, roles, hidden), and the elaborator's `default_params` for parameters.
+23. **Stand-alone model cards** (no subcircuit uses them) are devices of their own with bins
+    collapsed to the base name (sky130 `res_generic_*`, `mc*` metal capacitors, gf180 diodes).

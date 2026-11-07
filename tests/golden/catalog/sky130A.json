@@ -1,0 +1,5970 @@
+{
+ "entries": {
+  "libs.tech/ngspice/r+c.mrp1monte.spice": {
+   "corners": [],
+   "devices": {},
+   "kind": "include-file",
+   "nominal": null,
+   "pdk": null,
+   "preamble": [],
+   "sections": []
+  },
+  "libs.tech/ngspice/sky130.lib.spice": {
+   "corners": [
+    "tt",
+    "sf",
+    "ff",
+    "ss",
+    "fs",
+    "ll",
+    "hh",
+    "hl",
+    "lh",
+    "sf_ll",
+    "sf_hh",
+    "sf_hl",
+    "sf_lh",
+    "ff_ll",
+    "ff_hh",
+    "ff_hl",
+    "ff_lh",
+    "ss_ll",
+    "ss_hh",
+    "ss_hl",
+    "ss_lh",
+    "fs_ll",
+    "fs_hh",
+    "fs_hl",
+    "fs_lh"
+   ],
+   "devices": {
+    "mcl1d": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcl1d"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcl1f": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcl1f"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcl1p1": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcl1p1"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcm1d": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcm1d"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcm1f": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcm1f"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcm1l1": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcm1l1"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcm1p1": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcm1p1"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcm2d": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcm2d"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcm2f": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcm2f"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcm2l1": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcm2l1"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcm2m1": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcm2m1"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcm2p1": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcm2p1"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcm3d": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcm3d"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcm3f": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcm3f"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcm3l1": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcm3l1"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcm3m1": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcm3m1"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcm3m2": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcm3m2"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcm3p1": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcm3p1"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcm4d": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcm4d"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcm4f": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcm4f"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcm4l1": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcm4l1"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcm4m1": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcm4m1"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcm4m2": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcm4m2"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcm4m3": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcm4m3"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcm4p1": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcm4p1"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcm5d": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcm5d"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcm5f": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcm5f"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcm5l1": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcm5l1"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcm5m1": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcm5m1"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcm5m2": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcm5m2"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcm5m3": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcm5m3"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcm5m4": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcm5m4"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcm5p1": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcm5p1"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcp1f": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcp1f"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcrdld": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcrdld"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcrdlf": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcrdlf"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcrdll1": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcrdll1"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcrdlm1": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcrdlm1"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcrdlm2": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcrdlm2"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcrdlm3": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcrdlm3"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcrdlm4": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcrdlm4"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcrdlm5": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcrdlm5"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mcrdlp1": {
+     "class": "capacitor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mcrdlp1"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mrcl1": {
+     "class": "resistor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mrcl1"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b",
+      "t"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p",
+      "t": "t"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mrcn": {
+     "class": "resistor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mrcn"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b",
+      "t"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p",
+      "t": "t"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mrcp": {
+     "class": "resistor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mrcp"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b",
+      "t"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p",
+      "t": "t"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mrcp1": {
+     "class": "resistor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mrcp1"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b",
+      "t"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p",
+      "t": "t"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mrcrdlcon": {
+     "class": "resistor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mrcrdlcon"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b",
+      "t"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p",
+      "t": "t"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mrcvia": {
+     "class": "resistor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mrcvia"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b",
+      "t"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p",
+      "t": "t"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mrcvia2": {
+     "class": "resistor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mrcvia2"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b",
+      "t"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p",
+      "t": "t"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mrcvia3": {
+     "class": "resistor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mrcvia3"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b",
+      "t"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p",
+      "t": "t"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "mrcvia4": {
+     "class": "resistor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "mrcvia4"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b",
+      "t"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p",
+      "t": "t"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "short": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "short"
+     ],
+     "ports": [
+      "1",
+      "2",
+      "sub"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n",
+      "sub": "b"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__cap_mim_m3_1": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "c0",
+      "c1"
+     ],
+     "roles": {
+      "c0": "p",
+      "c1": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 2
+     }
+    },
+    "sky130_fd_pr__cap_mim_m3_2": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "c0",
+      "c1"
+     ],
+     "roles": {
+      "c0": "p",
+      "c1": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 2
+     }
+    },
+    "sky130_fd_pr__cap_var_hvt": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "c0",
+      "c1",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "c0": "p",
+      "c1": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 1
+     }
+    },
+    "sky130_fd_pr__cap_var_lvt": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "c0",
+      "c1",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "c0": "p",
+      "c1": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 1
+     }
+    },
+    "sky130_fd_pr__cap_vpp_02p7x06p1_m1m2m3m4_shieldl1_fingercap": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "c0",
+      "c1",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "c0": "p",
+      "c1": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 10
+     }
+    },
+    "sky130_fd_pr__cap_vpp_02p7x11p1_m1m2m3m4_shieldl1_fingercap": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "c0",
+      "c1",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "c0": "p",
+      "c1": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 10
+     }
+    },
+    "sky130_fd_pr__cap_vpp_02p7x21p1_m1m2m3m4_shieldl1_fingercap": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "c0",
+      "c1",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "c0": "p",
+      "c1": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 10
+     }
+    },
+    "sky130_fd_pr__cap_vpp_02p7x41p1_m1m2m3m4_shieldl1_fingercap": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "c0",
+      "c1",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "c0": "p",
+      "c1": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 10
+     }
+    },
+    "sky130_fd_pr__cap_vpp_02p9x06p1_m1m2m3m4_shieldl1_fingercap2": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "c0",
+      "c1",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "c0": "p",
+      "c1": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 10
+     }
+    },
+    "sky130_fd_pr__cap_vpp_04p4x04p6_m1m2_noshield_o1nhv": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": true,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "c0",
+      "c1",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "c0": "p",
+      "c1": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 7
+     }
+    },
+    "sky130_fd_pr__cap_vpp_04p4x04p6_m1m2_noshield_o1phv": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "c0",
+      "c1",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "c0": "p",
+      "c1": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 7
+     }
+    },
+    "sky130_fd_pr__cap_vpp_04p4x04p6_m1m2m3_shieldl1": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "c0",
+      "c1",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "c0": "p",
+      "c1": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 9
+     }
+    },
+    "sky130_fd_pr__cap_vpp_04p4x04p6_m1m2m3_shieldl1m5_floatm4": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "c0",
+      "c1",
+      "b",
+      "m5"
+     ],
+     "roles": {
+      "b": "aux",
+      "c0": "n",
+      "c1": "b",
+      "m5": "p"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 9
+     }
+    },
+    "sky130_fd_pr__cap_vpp_05p9x05p9_m1m2m3m4_shieldl1_wafflecap": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "c0",
+      "c1",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "c0": "p",
+      "c1": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 10
+     }
+    },
+    "sky130_fd_pr__cap_vpp_06p8x06p1_l1m1m2m3_shieldpom4": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "c0",
+      "c1",
+      "b",
+      "m4"
+     ],
+     "roles": {
+      "b": "aux",
+      "c0": "n",
+      "c1": "b",
+      "m4": "p"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 12
+     }
+    },
+    "sky130_fd_pr__cap_vpp_06p8x06p1_m1m2m3_shieldl1m4": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "c0",
+      "c1",
+      "b",
+      "m4"
+     ],
+     "roles": {
+      "b": "aux",
+      "c0": "n",
+      "c1": "b",
+      "m4": "p"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 9
+     }
+    },
+    "sky130_fd_pr__cap_vpp_08p6x07p8_l1m1m2_noshield_o1": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "c0",
+      "c1",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "c0": "p",
+      "c1": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 7
+     }
+    },
+    "sky130_fd_pr__cap_vpp_08p6x07p8_m1m2m3_shieldl1": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "c0",
+      "c1",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "c0": "p",
+      "c1": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 9
+     }
+    },
+    "sky130_fd_pr__cap_vpp_08p6x07p8_m1m2m3_shieldl1m5_floatm4": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "c0",
+      "c1",
+      "b",
+      "m5"
+     ],
+     "roles": {
+      "b": "aux",
+      "c0": "n",
+      "c1": "b",
+      "m5": "p"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 9
+     }
+    },
+    "sky130_fd_pr__cap_vpp_11p3x11p3_m1m2m3m4_shieldl1_wafflecap": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "c0",
+      "c1",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "c0": "p",
+      "c1": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 10
+     }
+    },
+    "sky130_fd_pr__cap_vpp_11p3x11p8_l1m1m2m3m4_shieldm5_nhv": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__cap_vpp_11p3x11p8_l1m1m2m3m4_shieldm5_nhv__base__model"
+     ],
+     "ports": [
+      "c0",
+      "c1",
+      "b",
+      "m5"
+     ],
+     "roles": {
+      "b": "b",
+      "c0": "g",
+      "c1": "d",
+      "m5": "s"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 9,
+      "r": 13
+     }
+    },
+    "sky130_fd_pr__cap_vpp_11p3x11p8_l1m1m2m3m4_shieldm5_nhv__base": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": true,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__cap_vpp_11p3x11p8_l1m1m2m3m4_shieldm5_nhv__base__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__cap_vpp_11p5x11p7_l1m1m2m3_shieldm4": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "c0",
+      "c1",
+      "b",
+      "m4"
+     ],
+     "roles": {
+      "b": "aux",
+      "c0": "n",
+      "c1": "b",
+      "m4": "p"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 10
+     }
+    },
+    "sky130_fd_pr__cap_vpp_11p5x11p7_l1m1m2m3_shieldpom4": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "c0",
+      "c1",
+      "b",
+      "m4"
+     ],
+     "roles": {
+      "b": "aux",
+      "c0": "n",
+      "c1": "b",
+      "m4": "p"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 12
+     }
+    },
+    "sky130_fd_pr__cap_vpp_11p5x11p7_l1m1m2m3m4_shieldm5": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "c0",
+      "c1",
+      "b",
+      "m5"
+     ],
+     "roles": {
+      "b": "aux",
+      "c0": "n",
+      "c1": "b",
+      "m5": "p"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 13
+     }
+    },
+    "sky130_fd_pr__cap_vpp_11p5x11p7_l1m1m2m3m4_shieldpom5": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "c0",
+      "c1",
+      "b",
+      "m5"
+     ],
+     "roles": {
+      "b": "aux",
+      "c0": "n",
+      "c1": "b",
+      "m5": "p"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 15
+     }
+    },
+    "sky130_fd_pr__cap_vpp_11p5x11p7_l1m1m2m3m4_shieldpom5_x": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "c0",
+      "c1",
+      "b",
+      "m5"
+     ],
+     "roles": {
+      "b": "aux",
+      "c0": "n",
+      "c1": "b",
+      "m5": "p"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 15
+     }
+    },
+    "sky130_fd_pr__cap_vpp_11p5x11p7_m1m2m3_shieldl1": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "c0",
+      "c1",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "c0": "p",
+      "c1": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 9
+     }
+    },
+    "sky130_fd_pr__cap_vpp_11p5x11p7_m1m2m3_shieldl1m5_floatm4": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "c0",
+      "c1",
+      "b",
+      "m5"
+     ],
+     "roles": {
+      "b": "aux",
+      "c0": "n",
+      "c1": "b",
+      "m5": "p"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 9
+     }
+    },
+    "sky130_fd_pr__cap_vpp_11p5x11p7_m1m2m3m4_shieldl1m5": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "c0",
+      "c1",
+      "b",
+      "m5"
+     ],
+     "roles": {
+      "b": "aux",
+      "c0": "n",
+      "c1": "b",
+      "m5": "p"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 12
+     }
+    },
+    "sky130_fd_pr__cap_vpp_11p5x11p7_m1m2m3m4_shieldm5": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "c0",
+      "c1",
+      "b",
+      "m5"
+     ],
+     "roles": {
+      "b": "aux",
+      "c0": "n",
+      "c1": "b",
+      "m5": "p"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 10
+     }
+    },
+    "sky130_fd_pr__cap_vpp_11p5x11p7_m1m4_noshield": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "c0",
+      "c1",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "c0": "p",
+      "c1": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 10
+     }
+    },
+    "sky130_fd_pr__cap_vpp_44p7x23p1_pol1m1m2m3m4m5_noshield": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "c0",
+      "c1",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "c0": "p",
+      "c1": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 19
+     }
+    },
+    "sky130_fd_pr__diode_pd2nw_05v5": {
+     "class": "diode",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__diode_pd2nw_05v5"
+     ],
+     "ports": [
+      "n",
+      "p"
+     ],
+     "roles": {
+      "n": "a",
+      "p": "k"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__diode_pd2nw_05v5_hvt": {
+     "class": "diode",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__diode_pd2nw_05v5_hvt"
+     ],
+     "ports": [
+      "n",
+      "p"
+     ],
+     "roles": {
+      "n": "a",
+      "p": "k"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__diode_pd2nw_05v5_lvt": {
+     "class": "diode",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__diode_pd2nw_05v5_lvt"
+     ],
+     "ports": [
+      "n",
+      "p"
+     ],
+     "roles": {
+      "n": "a",
+      "p": "k"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__diode_pd2nw_11v0": {
+     "class": "diode",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__diode_pd2nw_11v0"
+     ],
+     "ports": [
+      "n",
+      "p"
+     ],
+     "roles": {
+      "n": "a",
+      "p": "k"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__diode_pw2nd": {
+     "class": "diode",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__diode_pw2nd_05v5"
+     ],
+     "ports": [
+      "n",
+      "p"
+     ],
+     "roles": {
+      "n": "a",
+      "p": "k"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__diode_pw2nd_05v5": {
+     "class": "diode",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__diode_pw2nd_05v5"
+     ],
+     "ports": [
+      "n",
+      "p"
+     ],
+     "roles": {
+      "n": "a",
+      "p": "k"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__diode_pw2nd_05v5_lvt": {
+     "class": "diode",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__diode_pw2nd_05v5_lvt"
+     ],
+     "ports": [
+      "n",
+      "p"
+     ],
+     "roles": {
+      "n": "a",
+      "p": "k"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__diode_pw2nd_05v5_nvt": {
+     "class": "diode",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__diode_pw2nd_05v5_nvt"
+     ],
+     "ports": [
+      "n",
+      "p"
+     ],
+     "roles": {
+      "n": "a",
+      "p": "k"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__diode_pw2nd_11v0": {
+     "class": "diode",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__diode_pw2nd_11v0"
+     ],
+     "ports": [
+      "n",
+      "p"
+     ],
+     "roles": {
+      "n": "a",
+      "p": "k"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__esd_nfet_01v8": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__esd_nfet_01v8__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__esd_nfet_g5v0d10v5": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__esd_nfet_g5v0d10v5__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__esd_pfet_g5v0d10v5": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__esd_pfet_g5v0d10v5__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__model__parasitic__diode_pw2dn": {
+     "class": "diode",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "sky130_fd_pr__model__parasitic__diode_pw2dn"
+     ],
+     "ports": [
+      "a",
+      "k"
+     ],
+     "roles": {
+      "a": "a",
+      "k": "k"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__model__parasitic__res_po": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": true,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "r0",
+      "r1",
+      "sub"
+     ],
+     "roles": {
+      "r0": "p",
+      "r1": "b",
+      "sub": "n"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__nfet_01v8": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": true,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__nfet_01v8__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__nfet_01v8_lvt": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": true,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__nfet_01v8_lvt__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__nfet_03v3_nvt": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__nfet_03v3_nvt__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__nfet_05v0_nvt": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__nfet_05v0_nvt__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__nfet_20v0": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__diode_pw2nd_05v5__extended_drain",
+      "sky130_fd_pr__model__parasitic__diode_ps2dn__extended_drain",
+      "sky130_fd_pr__nfet_20v0__base"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {
+      "d": 3,
+      "r": 1
+     }
+    },
+    "sky130_fd_pr__nfet_20v0_iso": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__diode_pw2nd_05v5",
+      "sky130_fd_pr__model__parasitic__diode_ps2dn__extended_drain",
+      "sky130_fd_pr__model__parasitic__diode_pw2dn__extended_drain",
+      "sky130_fd_pr__nfet_20v0__base"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b",
+      "sub"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s",
+      "sub": "sub"
+     },
+     "variants": [],
+     "wrapper": {
+      "d": 4,
+      "r": 1
+     }
+    },
+    "sky130_fd_pr__nfet_20v0_nvt": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__diode_pw2nd_05v5",
+      "sky130_fd_pr__nfet_20v0__base",
+      "sky130_fd_pr__nfet_20v0_nvt__parasitic__diode_ps2dn"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {
+      "d": 3,
+      "r": 1
+     }
+    },
+    "sky130_fd_pr__nfet_20v0_reverse_iso": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__diode_pw2nd_05v5",
+      "sky130_fd_pr__model__parasitic__diode_ps2dn__extended_drain",
+      "sky130_fd_pr__model__parasitic__diode_pw2dn__extended_drain",
+      "sky130_fd_pr__nfet_20v0__base"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b",
+      "sub"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s",
+      "sub": "sub"
+     },
+     "variants": [],
+     "wrapper": {
+      "d": 4,
+      "r": 1
+     }
+    },
+    "sky130_fd_pr__nfet_20v0_zvt": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__diode_pw2nd_05v5",
+      "sky130_fd_pr__nfet_20v0_zvt__base",
+      "sky130_fd_pr__nfet_20v0_zvt__parasitic__diode_ps2dn__extended_drain"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {
+      "d": 3,
+      "r": 1
+     }
+    },
+    "sky130_fd_pr__nfet_g5v0d10v5": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__nfet_g5v0d10v5__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__nfet_g5v0d16v0": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__model__parasitic__diode_ps2nw",
+      "sky130_fd_pr__nfet_g5v0d16v0__model_base"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {
+      "d": 2,
+      "r": 1
+     }
+    },
+    "sky130_fd_pr__nfet_g5v0d16v0__base": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": true,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__nfet_g5v0d16v0__model_base"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__npn_05v5_w1p00l1p00": {
+     "class": "bjt",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__npn_05v5_w1p00l1p00__model"
+     ],
+     "ports": [
+      "c",
+      "b",
+      "e",
+      "s"
+     ],
+     "roles": {
+      "b": "b",
+      "c": "c",
+      "e": "e",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__npn_05v5_w1p00l2p00": {
+     "class": "bjt",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__npn_05v5_w1p00l2p00__model"
+     ],
+     "ports": [
+      "c",
+      "b",
+      "e",
+      "s"
+     ],
+     "roles": {
+      "b": "b",
+      "c": "c",
+      "e": "e",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__npn_11v0_w1p00l1p00": {
+     "class": "bjt",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__model__parasitic__diode_ps2dn",
+      "sky130_fd_pr__npn_11v0_w1p00l1p00__base",
+      "sky130_fd_pr__pnp_05v5_w0p68l0p68__polyhv"
+     ],
+     "ports": [
+      "c",
+      "b",
+      "e",
+      "s"
+     ],
+     "roles": {
+      "b": "b",
+      "c": "c",
+      "e": "e",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {
+      "d": 1,
+      "r": 1
+     }
+    },
+    "sky130_fd_pr__pfet_01v8": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": true,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__pfet_01v8__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__pfet_01v8_hvt": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": true,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__pfet_01v8_hvt__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__pfet_01v8_lvt": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__pfet_01v8_lvt__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__pfet_01v8_mvt": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": true,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__pfet_01v8_mvt__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__pfet_20v0": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__pfet_20v0__base",
+      "sky130_fd_pr__pfet_20v0__parasitic__diode_pw2dn"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {
+      "d": 2,
+      "r": 1
+     }
+    },
+    "sky130_fd_pr__pfet_g5v0d10v5": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__pfet_g5v0d10v5__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__pfet_g5v0d16v0": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__pfet_g5v0d16v0__model_base",
+      "sky130_fd_pr__pfet_g5v0d16v0__parasitic__diode_pw2dn"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {
+      "d": 2,
+      "r": 1
+     }
+    },
+    "sky130_fd_pr__pfet_g5v0d16v0__base": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": true,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__pfet_g5v0d16v0__model_base"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__pnp_05v5_w0p68l0p68": {
+     "class": "bjt",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__pnp_05v5_w0p68l0p68__model"
+     ],
+     "ports": [
+      "collector",
+      "base",
+      "emitter"
+     ],
+     "roles": {
+      "base": "b",
+      "collector": "c",
+      "emitter": "e"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__pnp_05v5_w3p40l3p40": {
+     "class": "bjt",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__pnp_05v5_w3p40l3p40__model"
+     ],
+     "ports": [
+      "collector",
+      "base",
+      "emitter"
+     ],
+     "roles": {
+      "base": "b",
+      "collector": "c",
+      "emitter": "e"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__res_generic_l1": {
+     "class": "resistor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "sky130_fd_pr__res_generic_l1"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b",
+      "t"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p",
+      "t": "t"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__res_generic_m1": {
+     "class": "resistor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "sky130_fd_pr__res_generic_m1"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b",
+      "t"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p",
+      "t": "t"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__res_generic_m2": {
+     "class": "resistor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "sky130_fd_pr__res_generic_m2"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b",
+      "t"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p",
+      "t": "t"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__res_generic_m3": {
+     "class": "resistor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "sky130_fd_pr__res_generic_m3"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b",
+      "t"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p",
+      "t": "t"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__res_generic_m4": {
+     "class": "resistor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "sky130_fd_pr__res_generic_m4"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b",
+      "t"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p",
+      "t": "t"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__res_generic_m5": {
+     "class": "resistor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "sky130_fd_pr__res_generic_m5"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b",
+      "t"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p",
+      "t": "t"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__res_generic_nd": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__diode_pw2nd_05v5",
+      "sky130_fd_pr__res_generic_nd"
+     ],
+     "ports": [
+      "t1",
+      "t2",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "t1": "p",
+      "t2": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "d": 2
+     }
+    },
+    "sky130_fd_pr__res_generic_nd__hv": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__diode_pw2nd_11v0",
+      "sky130_fd_pr__res_generic_nd__hv"
+     ],
+     "ports": [
+      "t1",
+      "t2",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "t1": "p",
+      "t2": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "d": 2
+     }
+    },
+    "sky130_fd_pr__res_generic_nw": {
+     "class": "resistor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "sky130_fd_pr__res_generic_nw"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b",
+      "t"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p",
+      "t": "t"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__res_generic_pd": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__model__parasitic__diode_ps2nw",
+      "sky130_fd_pr__res_generic_pd"
+     ],
+     "ports": [
+      "t1",
+      "t2",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "t1": "p",
+      "t2": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "d": 2
+     }
+    },
+    "sky130_fd_pr__res_generic_pd__hv": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__diode_pd2nw_11v0",
+      "sky130_fd_pr__res_generic_pd__hv"
+     ],
+     "ports": [
+      "t1",
+      "t2",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "t1": "p",
+      "t2": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "d": 2
+     }
+    },
+    "sky130_fd_pr__res_generic_po": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__res_generic_po"
+     ],
+     "ports": [
+      "t1",
+      "t2"
+     ],
+     "roles": {
+      "t1": "p",
+      "t2": "n"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__res_generic_r1": {
+     "class": "resistor",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "sky130_fd_pr__res_generic_r1"
+     ],
+     "ports": [
+      "p",
+      "n",
+      "b",
+      "t"
+     ],
+     "roles": {
+      "b": "b",
+      "n": "n",
+      "p": "p",
+      "t": "t"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__res_high_po": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "rbody_model",
+      "rhead_model"
+     ],
+     "ports": [
+      "r0",
+      "r1",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "r0": "p",
+      "r1": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 2
+     }
+    },
+    "sky130_fd_pr__res_high_po_0p35": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "r0",
+      "r1",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "r0": "p",
+      "r1": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 2
+     }
+    },
+    "sky130_fd_pr__res_high_po_0p69": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "r0",
+      "r1",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "r0": "p",
+      "r1": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 2
+     }
+    },
+    "sky130_fd_pr__res_high_po_1p41": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "r0",
+      "r1",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "r0": "p",
+      "r1": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 2
+     }
+    },
+    "sky130_fd_pr__res_high_po_2p85": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "r0",
+      "r1",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "r0": "p",
+      "r1": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 2
+     }
+    },
+    "sky130_fd_pr__res_high_po_5p73": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "r0",
+      "r1",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "r0": "p",
+      "r1": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 2
+     }
+    },
+    "sky130_fd_pr__res_iso_pw": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "r0",
+      "r1",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "r0": "p",
+      "r1": "n"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__res_xhigh_po": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "reshead"
+     ],
+     "ports": [
+      "r0",
+      "r1",
+      "sub"
+     ],
+     "roles": {
+      "r0": "p",
+      "r1": "n",
+      "sub": "b"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 2
+     }
+    },
+    "sky130_fd_pr__res_xhigh_po_0p35": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "r0",
+      "r1",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "r0": "p",
+      "r1": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 2
+     }
+    },
+    "sky130_fd_pr__res_xhigh_po_0p69": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "r0",
+      "r1",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "r0": "p",
+      "r1": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 2
+     }
+    },
+    "sky130_fd_pr__res_xhigh_po_1p41": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "r0",
+      "r1",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "r0": "p",
+      "r1": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 2
+     }
+    },
+    "sky130_fd_pr__res_xhigh_po_2p85": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "r0",
+      "r1",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "r0": "p",
+      "r1": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 2
+     }
+    },
+    "sky130_fd_pr__res_xhigh_po_5p73": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "r0",
+      "r1",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "r0": "p",
+      "r1": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 2
+     }
+    },
+    "sky130_fd_pr__res_xhigh_po__base": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": true,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "r1",
+      "r2",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "r1": "p",
+      "r2": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 2
+     }
+    },
+    "sky130_fd_pr__rf_nfet_01v8_bm02": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": true,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_01v8_bm02__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_01v8_bm02w1p65l0p15": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_01v8_bm02__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_01v8_bm02w1p65l0p18": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_01v8_bm02__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_01v8_bm02w1p65l0p25": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_01v8_bm02__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_01v8_bm02w3p00": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": true,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_01v8_bm02__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_01v8_bm02w3p00l0p15": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_01v8_bm02__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_01v8_bm02w3p00l0p18": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_01v8_bm02__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_01v8_bm02w3p00l0p25": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_01v8_bm02__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_01v8_bm02w5p00": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": true,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_01v8_bm02__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_01v8_bm02w5p00l0p15": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_01v8_bm02__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_01v8_bm02w5p00l0p18": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_01v8_bm02__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_01v8_bm02w5p00l0p25": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_01v8_bm02__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_01v8_bm04": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": true,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_01v8_bm04__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_01v8_bm04w1p65l0p15": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_01v8_bm04__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_01v8_bm04w1p65l0p18": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_01v8_bm04__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_01v8_bm04w1p65l0p25": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_01v8_bm04__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_01v8_bm04w3p00": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": true,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_01v8_bm04__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_01v8_bm04w3p00l0p15": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_01v8_bm04__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_01v8_bm04w3p00l0p18": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_01v8_bm04__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_01v8_bm04w3p00l0p25": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_01v8_bm04__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_01v8_bm04w5p00": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": true,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_01v8_bm04__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_01v8_bm04w5p00l0p15": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_01v8_bm04__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_01v8_bm04w5p00l0p18": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_01v8_bm04__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_01v8_bm04w5p00l0p25": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_01v8_bm04__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_01v8_lvt_af02w0p42l0p15": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__nfet_01v8_lvt__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 3,
+      "r": 3
+     }
+    },
+    "sky130_fd_pr__rf_nfet_01v8_lvt_af02w0p84l0p15": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__nfet_01v8_lvt__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 3,
+      "r": 3
+     }
+    },
+    "sky130_fd_pr__rf_nfet_01v8_lvt_af02w3p00l0p15": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__nfet_01v8_lvt__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 3,
+      "r": 3
+     }
+    },
+    "sky130_fd_pr__rf_nfet_01v8_lvt_af04w0p84l0p15": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__nfet_01v8_lvt__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 3,
+      "r": 3
+     }
+    },
+    "sky130_fd_pr__rf_nfet_01v8_lvt_af04w3p00l0p15": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__nfet_01v8_lvt__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 3,
+      "r": 3
+     }
+    },
+    "sky130_fd_pr__rf_nfet_01v8_lvt_af08w0p84l0p15": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__nfet_01v8_lvt__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 3,
+      "r": 3
+     }
+    },
+    "sky130_fd_pr__rf_nfet_01v8_lvt_af08w3p00l0p15": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__nfet_01v8_lvt__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 3,
+      "r": 3
+     }
+    },
+    "sky130_fd_pr__rf_nfet_01v8_lvt_bm02": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_01v8_lvt_bm02__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_01v8_lvt_bm02w3p00": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_01v8_lvt_bm02__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_01v8_lvt_bm02w5p00": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_01v8_lvt_bm02__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_01v8_lvt_bm02w5p00l0p18": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_01v8_lvt_bm02__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_01v8_lvt_bm02w5p00l0p25": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_01v8_lvt_bm02__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_01v8_lvt_bm04": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_01v8_lvt_bm04__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_01v8_lvt_bm04w3p00": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_01v8_lvt_bm04__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_01v8_lvt_bm04w5p00": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_01v8_lvt_bm04__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_01v8_lvt_bm04w5p00l0p18": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_01v8_lvt_bm04__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_01v8_lvt_bm04w5p00l0p25": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_01v8_lvt_bm04__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_g5v0d10v5_bm02": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": true,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_g5v0d10v5_bm02__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_g5v0d10v5_bm02w3p00l0p50": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_g5v0d10v5_bm02__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_g5v0d10v5_bm02w5p00": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": true,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_g5v0d10v5_bm02__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_g5v0d10v5_bm02w5p00l0p50": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_g5v0d10v5_bm02__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_g5v0d10v5_bm04": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": true,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_g5v0d10v5_bm04__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_g5v0d10v5_bm04w3p00l0p50": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_g5v0d10v5_bm04__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_g5v0d10v5_bm04w5p00": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": true,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_g5v0d10v5_bm04__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_g5v0d10v5_bm04w5p00l0p50": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_g5v0d10v5_bm04__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_g5v0d10v5_bm04w7p00": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": true,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_g5v0d10v5_bm04__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_g5v0d10v5_bm04w7p00l0p50": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_g5v0d10v5_bm04__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_g5v0d10v5_bm10": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": true,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_g5v0d10v5_bm10__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_g5v0d10v5_bm10w3p00l0p50": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_g5v0d10v5_bm10__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_g5v0d10v5_bm10w5p00": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": true,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_g5v0d10v5_bm10__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_g5v0d10v5_bm10w5p00l0p50": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_g5v0d10v5_bm10__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_g5v0d10v5_bm10w7p00": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": true,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_g5v0d10v5_bm10__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_nfet_g5v0d10v5_bm10w7p00l0p50": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_nfet_g5v0d10v5_bm10__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_pfet_01v8_af02w0p84l0p15": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__pfet_01v8__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 3,
+      "r": 3
+     }
+    },
+    "sky130_fd_pr__rf_pfet_01v8_af02w1p68l0p15": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__pfet_01v8__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 3,
+      "r": 3
+     }
+    },
+    "sky130_fd_pr__rf_pfet_01v8_af02w3p00l0p15": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__pfet_01v8__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 3,
+      "r": 3
+     }
+    },
+    "sky130_fd_pr__rf_pfet_01v8_af02w5p00l0p15": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__pfet_01v8__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 3,
+      "r": 3
+     }
+    },
+    "sky130_fd_pr__rf_pfet_01v8_af04w1p68l0p15": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__pfet_01v8__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 3,
+      "r": 3
+     }
+    },
+    "sky130_fd_pr__rf_pfet_01v8_bm02": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": true,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_pfet_01v8_bm02__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_pfet_01v8_bm02w1p65l0p15": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_pfet_01v8_bm02__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_pfet_01v8_bm02w1p65l0p18": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_pfet_01v8_bm02__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_pfet_01v8_bm02w1p65l0p25": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_pfet_01v8_bm02__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_pfet_01v8_bm02w3p00": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": true,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_pfet_01v8_bm02__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_pfet_01v8_bm02w3p00l0p15": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_pfet_01v8_bm02__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_pfet_01v8_bm02w3p00l0p18": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_pfet_01v8_bm02__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_pfet_01v8_bm02w3p00l0p25": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_pfet_01v8_bm02__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_pfet_01v8_bm02w5p00": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": true,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_pfet_01v8_bm02__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_pfet_01v8_bm02w5p00l0p15": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_pfet_01v8_bm02__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_pfet_01v8_bm02w5p00l0p18": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_pfet_01v8_bm02__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_pfet_01v8_bm02w5p00l0p25": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_pfet_01v8_bm02__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_pfet_01v8_bm04": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": true,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_pfet_01v8_bm04__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_pfet_01v8_bm04w1p65l0p15": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_pfet_01v8_bm04__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_pfet_01v8_bm04w1p65l0p18": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_pfet_01v8_bm04__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_pfet_01v8_bm04w1p65l0p25": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_pfet_01v8_bm04__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_pfet_01v8_bm04w3p00": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": true,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_pfet_01v8_bm04__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_pfet_01v8_bm04w3p00l0p15": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_pfet_01v8_bm04__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_pfet_01v8_bm04w3p00l0p18": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_pfet_01v8_bm04__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_pfet_01v8_bm04w3p00l0p25": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_pfet_01v8_bm04__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_pfet_01v8_bm04w5p00": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": true,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_pfet_01v8_bm04__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_pfet_01v8_bm04w5p00l0p15": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_pfet_01v8_bm04__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_pfet_01v8_bm04w5p00l0p18": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_pfet_01v8_bm04__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_pfet_01v8_bm04w5p00l0p25": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__rf_pfet_01v8_bm04__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__rf_pfet_01v8_mvt_af02w0p84l0p15": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__pfet_01v8_mvt__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 3,
+      "r": 3
+     }
+    },
+    "sky130_fd_pr__rf_pfet_01v8_mvt_af02w1p68l0p15": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__pfet_01v8_mvt__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 3,
+      "r": 3
+     }
+    },
+    "sky130_fd_pr__rf_pfet_01v8_mvt_af04w1p68l0p15": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__pfet_01v8_mvt__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 3,
+      "r": 3
+     }
+    },
+    "sky130_fd_pr__special_nfet_01v8": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__nfet_01v8__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__special_nfet_latch": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__special_nfet_latch__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__special_nfet_pass": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__special_nfet_pass__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__special_nfet_pass_flash": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__special_nfet_pass_flash__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__special_nfet_pass_lvt": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__special_nfet_pass_lvt__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__special_pfet_01v8_hvt": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__pfet_01v8_hvt__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__special_pfet_latch": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "sky130_fd_pr__special_pfet_latch__model"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sky130_fd_pr__special_pfet_pass": {
+     "class": "mos",
+     "class_source": "name",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "aux",
+      "g": "aux",
+      "s": "aux"
+     },
+     "variants": [],
+     "wrapper": {}
+    }
+   },
+   "kind": "corner-library",
+   "nominal": "tt",
+   "pdk": "sky130",
+   "preamble": [],
+   "sections": [
+    "tt",
+    "sf",
+    "ff",
+    "ss",
+    "fs",
+    "ll",
+    "hh",
+    "hl",
+    "lh",
+    "sf_ll",
+    "sf_hh",
+    "sf_hl",
+    "sf_lh",
+    "ff_ll",
+    "ff_hh",
+    "ff_hl",
+    "ff_lh",
+    "ss_ll",
+    "ss_hh",
+    "ss_hl",
+    "ss_lh",
+    "fs_ll",
+    "fs_hh",
+    "fs_hl",
+    "fs_lh",
+    "tt_mm",
+    "sf_mm",
+    "ff_mm",
+    "ss_mm",
+    "fs_mm",
+    "ll_mm",
+    "hh_mm",
+    "hl_mm",
+    "lh_mm",
+    "sf_ll_mm",
+    "sf_hh_mm",
+    "sf_hl_mm",
+    "sf_lh_mm",
+    "ff_ll_mm",
+    "ff_hh_mm",
+    "ff_hl_mm",
+    "ff_lh_mm",
+    "ss_ll_mm",
+    "ss_hh_mm",
+    "ss_hl_mm",
+    "ss_lh_mm",
+    "fs_ll_mm",
+    "fs_hh_mm",
+    "fs_hl_mm",
+    "fs_lh_mm",
+    "mc"
+   ]
+  }
+ },
+ "files": 809,
+ "pdk": "sky130A"
+}

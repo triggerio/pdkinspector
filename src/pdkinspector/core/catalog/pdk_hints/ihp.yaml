@@ -1,0 +1,7 @@
+# IHP SG13G2 / SG13CMOS5L: one corner file per device family under libs.tech/ngspice/models.
+name: ihp
+match: ['ihp-sg13[^/]*/libs\.tech/ngspice/models/corner[^/]*\.lib$']
+nominal: [mos_tt, hbt_typ, res_typ, cap_typ, dio_tt, moscap_tt]
+statistical: ['_mismatch$', '_stat$']
+# structure says "bjt" (parasitic pnp inside), the device is a Schottky diode
+classes: {schottky_nbl1: diode}

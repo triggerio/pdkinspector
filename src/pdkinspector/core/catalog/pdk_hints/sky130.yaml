@@ -1,0 +1,9 @@
+# Known layout of the SkyWater sky130 PDK (open_pdks "sky130A"): one library file, one section per
+# corner; every section includes the model files of all devices.
+name: sky130
+match: ['sky130\.lib\.spice$']
+nominal: tt
+# nominal (mismatch- and Monte-Carlo-free) behaviour of the statistical switches
+defines: {}
+# sections that are Monte-Carlo / statistical variants rather than process corners
+statistical: ['_mm$', '^mc$']

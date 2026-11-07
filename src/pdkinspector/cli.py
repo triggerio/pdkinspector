@@ -82,6 +82,91 @@ def _cmd_elaborate(ns: argparse.Namespace) -> int:
     return 1 if el.diags.errors() else 0
 
 
+def _scan(ns: argparse.Namespace):  # type: ignore[no-untyped-def]
+    from pathlib import Path
+
+    from .core.scan.layouts import detect_entries
+    from .core.scan.scanner import ScanCache, ScanLimits, default_cache_path, scan_folder
+
+    cache = None if ns.no_cache else ScanCache(default_cache_path())
+    res = scan_folder(Path(ns.folder), ScanLimits(max_depth=ns.depth), cache=cache)
+    return res, detect_entries(res)
+
+
+def _cmd_scan(ns: argparse.Namespace) -> int:
+    res, entries = _scan(ns)
+    print(
+        f"{len(res.files)} files ({len(res.of_kind('netlist'))} netlist, "
+        f"{len(res.of_kind('veriloga'))} Verilog-A, {len(res.of_kind('osdi'))} OSDI) in "
+        f"{res.directories} folders, {res.seconds:.2f} s"
+        + (f", skipped {res.reasons()}" if res.skipped else "")
+        + (" [file limit reached]" if res.truncated else "")
+    )
+    for e in entries:
+        pdk = f" ({e.pdk})" if e.pdk else ""
+        print(f"\n{e.kind}: {e.path}{pdk}")
+        if e.kind == "corner-library":
+            corners = e.corners
+            more = " ..." if len(corners) > 12 else ""
+            print(f"  corners ({len(corners)}): {' '.join(corners[:12])}{more}")
+            print(f"  nominal: {e.nominal}")
+        if e.preamble:
+            print(f"  preamble: {', '.join(p.name for p in e.preamble)}")
+        for n in e.notes:
+            print(f"  note: {n}")
+    return 0
+
+
+def _cmd_list(ns: argparse.Namespace) -> int:
+    import json
+
+    from .core.catalog.catalog import attach_corners, build_catalog
+    from .core.catalog.overrides import apply_overrides, load_overrides
+
+    res, entries = _scan(ns)
+    entries = [e for e in entries if not ns.entry or ns.entry in e.path.name]
+    if not entries:
+        print("no entry point found", file=sys.stderr)
+        return 1
+    rows = []
+    for e in entries:
+        cat = build_catalog(e, ns.corner)
+        for msg in apply_overrides(cat, load_overrides(res.root)):
+            print(f"override: {msg}", file=sys.stderr)
+        if ns.corners:
+            attach_corners(cat)
+        for d in cat.listed(show_helpers=ns.helpers):
+            if ns.cls and d.device_class != ns.cls:
+                continue
+            rows.append((e.path.name, cat.corner, d))
+    if ns.json:
+        print(
+            json.dumps(
+                [
+                    {
+                        "entry": f,
+                        "corner": c,
+                        "name": d.name,
+                        "class": d.device_class,
+                        "ports": list(d.ports),
+                        "roles": d.roles,
+                        "models": d.models,
+                        "variants": d.variants,
+                        "helper": d.helper,
+                    }
+                    for f, c, d in rows
+                ],
+                indent=1,
+            )
+        )
+        return 0
+    for f, c, d in rows:
+        roles = " ".join(f"{p}={r}" for p, r in d.roles.items())
+        print(f"{d.device_class:10s} {d.name:45s} {roles:40s} [{f}:{c}]")
+    print(f"\n{len(rows)} devices", file=sys.stderr)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="pdkinspector", description=__doc__)
     ap.add_argument("--version", action="version", version=f"pdkinspector {__version__}")
@@ -108,6 +193,22 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--emit", metavar="FILE", help="write the flat netlist to FILE")
     p.add_argument("--list-sections", action="store_true")
     p.set_defaults(func=_cmd_elaborate)
+    p = sub.add_parser("scan", help="scan a PDK folder: model files, entry points, corners")
+    p.add_argument("folder")
+    p.add_argument("--depth", type=int, default=3, help="folder depth (0-10, default 3)")
+    p.add_argument("--no-cache", action="store_true")
+    p.set_defaults(func=_cmd_scan)
+    p = sub.add_parser("list", help="list the devices of a PDK folder")
+    p.add_argument("folder")
+    p.add_argument("--depth", type=int, default=3)
+    p.add_argument("--no-cache", action="store_true")
+    p.add_argument("--entry", help="only entry files whose name contains this text")
+    p.add_argument("--corner", help="corner section (default: nominal)")
+    p.add_argument("--class", dest="cls", help="mos, bjt, resistor, capacitor, diode, other")
+    p.add_argument("--helpers", action="store_true", help="include internal helper subcircuits")
+    p.add_argument("--corners", action="store_true", help="resolve the corners of every device")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=_cmd_list)
     return ap
 
 

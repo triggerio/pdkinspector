@@ -1,0 +1,2478 @@
+{
+ "entries": {
+  "libs.tech/ngspice/sm141064.ngspice": {
+   "corners": [
+    "typical",
+    "ff",
+    "ss",
+    "fs",
+    "sf"
+   ],
+   "devices": {
+    "cap_mim_1f0_m2m3_noshield": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "cap_mim_1f0_m2m3_noshield_model"
+     ],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "cap_mim_1f0_m3m4_noshield": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "cap_mim_1f0_m3m4_noshield_model"
+     ],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "cap_mim_1f0_m4m5_noshield": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "cap_mim_1f0_m4m5_noshield_model"
+     ],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "cap_mim_1f0_m5m6_noshield": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "cap_mim_1f0_m5m6_noshield_model"
+     ],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "cap_mim_1f5_m2m3_noshield": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "cap_mim_1f5_m2m3_noshield_model"
+     ],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "cap_mim_1f5_m3m4_noshield": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "cap_mim_1f5_m3m4_noshield_model"
+     ],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "cap_mim_1f5_m4m5_noshield": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "cap_mim_1f5_m4m5_noshield_model"
+     ],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "cap_mim_1f5_m5m6_noshield": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "cap_mim_1f5_m5m6_noshield_model"
+     ],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "cap_mim_2f0_m2m3_noshield": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "cap_mim_2f0_m2m3_noshield_model"
+     ],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 1
+     }
+    },
+    "cap_mim_2f0_m3m4_noshield": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "cap_mim_2f0_m3m4_noshield_model"
+     ],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 1
+     }
+    },
+    "cap_mim_2f0_m4m5_noshield": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "cap_mim_2f0_m4m5_noshield_model"
+     ],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 1
+     }
+    },
+    "cap_mim_2f0_m5m6_noshield": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "cap_mim_2f0_m5m6_noshield_model"
+     ],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 1
+     }
+    },
+    "cap_nmos_03v3": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "cap_nmos_03v3_b": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "cap_nmos_06v0": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "cap_nmos_06v0_b": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "cap_pmos_03v3": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "cap_pmos_03v3_b": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "cap_pmos_06v0": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "cap_pmos_06v0_b": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "diode_dw2ps": {
+     "class": "diode",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "diode_dw2ps"
+     ],
+     "ports": [
+      "a",
+      "k"
+     ],
+     "roles": {
+      "a": "a",
+      "k": "k"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "diode_nd2ps_03v3": {
+     "class": "diode",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "diode_nd2ps_03v3"
+     ],
+     "ports": [
+      "a",
+      "k"
+     ],
+     "roles": {
+      "a": "a",
+      "k": "k"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "diode_nd2ps_06v0": {
+     "class": "diode",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "diode_nd2ps_06v0"
+     ],
+     "ports": [
+      "a",
+      "k"
+     ],
+     "roles": {
+      "a": "a",
+      "k": "k"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "diode_nw2ps_03v3": {
+     "class": "diode",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "diode_nw2ps_03v3"
+     ],
+     "ports": [
+      "a",
+      "k"
+     ],
+     "roles": {
+      "a": "a",
+      "k": "k"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "diode_nw2ps_06v0": {
+     "class": "diode",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "diode_nw2ps_06v0"
+     ],
+     "ports": [
+      "a",
+      "k"
+     ],
+     "roles": {
+      "a": "a",
+      "k": "k"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "diode_pd2nw_06v0": {
+     "class": "diode",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "diode_pd2nw_06v0"
+     ],
+     "ports": [
+      "a",
+      "k"
+     ],
+     "roles": {
+      "a": "a",
+      "k": "k"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "diode_pw2dw": {
+     "class": "diode",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "diode_pw2dw"
+     ],
+     "ports": [
+      "a",
+      "k"
+     ],
+     "roles": {
+      "a": "a",
+      "k": "k"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "efuse": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "in",
+      "out"
+     ],
+     "roles": {
+      "in": "p",
+      "out": "n"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "nfet_03v3": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "nfet_03v3"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "nfet_03v3_dss": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "nfet_03v3",
+      "np_junction"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {
+      "d": 2,
+      "r": 2
+     }
+    },
+    "nfet_05v0": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "nfet_06v0"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "nfet_06v0": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "nfet_06v0"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "nfet_06v0_dss": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "nfet_06v0",
+      "np_junction"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {
+      "d": 2,
+      "r": 2
+     }
+    },
+    "nfet_06v0_nvt": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "nfet_06v0_nvt"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "nplus_s": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "diode_nd2ps_03v3_r",
+      "nplus_s_t"
+     ],
+     "ports": [
+      "1",
+      "2",
+      "3"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n",
+      "3": "b"
+     },
+     "variants": [],
+     "wrapper": {
+      "d": 2
+     }
+    },
+    "nplus_u": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "diode_nd2ps_03v3_r",
+      "nplus_u_t"
+     ],
+     "ports": [
+      "1",
+      "2",
+      "3"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n",
+      "3": "b"
+     },
+     "variants": [],
+     "wrapper": {
+      "d": 2
+     }
+    },
+    "nplus_u_m1": {
+     "class": "diode",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": true,
+     "kind": "subckt",
+     "models": [
+      "np_junction"
+     ],
+     "ports": [
+      "1",
+      "2",
+      "3"
+     ],
+     "roles": {
+      "1": "k",
+      "2": "aux",
+      "3": "a"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 1
+     }
+    },
+    "nplus_u_m2": {
+     "class": "diode",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": true,
+     "kind": "subckt",
+     "models": [
+      "np_junction"
+     ],
+     "ports": [
+      "1",
+      "2",
+      "3"
+     ],
+     "roles": {
+      "1": "k",
+      "2": "aux",
+      "3": "a"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 1
+     }
+    },
+    "npn_00p54x02p00": {
+     "class": "bjt",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "npn_00p54x02p00"
+     ],
+     "ports": [
+      "c",
+      "b",
+      "e",
+      "s"
+     ],
+     "roles": {
+      "b": "b",
+      "c": "c",
+      "e": "e",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "npn_00p54x04p00": {
+     "class": "bjt",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "npn_00p54x04p00"
+     ],
+     "ports": [
+      "c",
+      "b",
+      "e",
+      "s"
+     ],
+     "roles": {
+      "b": "b",
+      "c": "c",
+      "e": "e",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "npn_00p54x08p00": {
+     "class": "bjt",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "npn_00p54x08p00"
+     ],
+     "ports": [
+      "c",
+      "b",
+      "e",
+      "s"
+     ],
+     "roles": {
+      "b": "b",
+      "c": "c",
+      "e": "e",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "npn_00p54x16p00": {
+     "class": "bjt",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "npn_00p54x16p00"
+     ],
+     "ports": [
+      "c",
+      "b",
+      "e",
+      "s"
+     ],
+     "roles": {
+      "b": "b",
+      "c": "c",
+      "e": "e",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "npn_05p00x05p00": {
+     "class": "bjt",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "npn_05p00x05p00"
+     ],
+     "ports": [
+      "c",
+      "b",
+      "e",
+      "s"
+     ],
+     "roles": {
+      "b": "b",
+      "c": "c",
+      "e": "e",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "npn_10p00x10p00": {
+     "class": "bjt",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "npn_10p00x10p00"
+     ],
+     "ports": [
+      "c",
+      "b",
+      "e",
+      "s"
+     ],
+     "roles": {
+      "b": "b",
+      "c": "c",
+      "e": "e",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "npolyf_s": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "fox_sub",
+      "npolyf_s_body",
+      "npolyf_s_t"
+     ],
+     "ports": [
+      "1",
+      "2",
+      "3"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n",
+      "3": "b"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 2
+     }
+    },
+    "npolyf_u": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "fox_sub",
+      "npolyf_u_body",
+      "npolyf_u_t"
+     ],
+     "ports": [
+      "1",
+      "2",
+      "3"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n",
+      "3": "b"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 2
+     }
+    },
+    "nwell": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "nwell_t",
+      "nwp"
+     ],
+     "ports": [
+      "1",
+      "2",
+      "3"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n",
+      "3": "b"
+     },
+     "variants": [],
+     "wrapper": {
+      "d": 2
+     }
+    },
+    "pfet_03v3": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "pfet_03v3"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "pfet_03v3_dss": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "pfet_03v3",
+      "pn_junction"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {
+      "d": 2,
+      "r": 2
+     }
+    },
+    "pfet_05v0": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "pfet_06v0"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "pfet_06v0": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "pfet_06v0"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "pfet_06v0_dss": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "pfet_06v0",
+      "pn_junction"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {
+      "d": 2,
+      "r": 2
+     }
+    },
+    "pnp_05p00x00p42": {
+     "class": "bjt",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "pnp_05p00x00p42"
+     ],
+     "ports": [
+      "c",
+      "b",
+      "e"
+     ],
+     "roles": {
+      "b": "b",
+      "c": "c",
+      "e": "e"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "pnp_05p00x05p00": {
+     "class": "bjt",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "pnp_05p00x05p00"
+     ],
+     "ports": [
+      "c",
+      "b",
+      "e"
+     ],
+     "roles": {
+      "b": "b",
+      "c": "c",
+      "e": "e"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "pnp_10p00x00p42": {
+     "class": "bjt",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "pnp_10p00x00p42"
+     ],
+     "ports": [
+      "c",
+      "b",
+      "e"
+     ],
+     "roles": {
+      "b": "b",
+      "c": "c",
+      "e": "e"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "pnp_10p00x10p00": {
+     "class": "bjt",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "pnp_10p00x10p00"
+     ],
+     "ports": [
+      "c",
+      "b",
+      "e"
+     ],
+     "roles": {
+      "b": "b",
+      "c": "c",
+      "e": "e"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "pplus_s": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "diode_pd2nw_03v3",
+      "pplus_s_t"
+     ],
+     "ports": [
+      "1",
+      "2",
+      "3"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n",
+      "3": "b"
+     },
+     "variants": [],
+     "wrapper": {
+      "d": 2
+     }
+    },
+    "pplus_u": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "diode_pd2nw_03v3",
+      "pplus_u_t"
+     ],
+     "ports": [
+      "1",
+      "2",
+      "3"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n",
+      "3": "b"
+     },
+     "variants": [],
+     "wrapper": {
+      "d": 2
+     }
+    },
+    "pplus_u_m1": {
+     "class": "diode",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": true,
+     "kind": "subckt",
+     "models": [
+      "pn_junction"
+     ],
+     "ports": [
+      "1",
+      "2",
+      "3"
+     ],
+     "roles": {
+      "1": "a",
+      "2": "aux",
+      "3": "k"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 1
+     }
+    },
+    "pplus_u_m2": {
+     "class": "diode",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": true,
+     "kind": "subckt",
+     "models": [
+      "pn_junction"
+     ],
+     "ports": [
+      "1",
+      "2",
+      "3"
+     ],
+     "roles": {
+      "1": "a",
+      "2": "aux",
+      "3": "k"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 1
+     }
+    },
+    "ppolyf_s": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "fox_sub",
+      "ppolyf_s_body",
+      "ppolyf_s_t"
+     ],
+     "ports": [
+      "1",
+      "2",
+      "3"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n",
+      "3": "b"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 2
+     }
+    },
+    "ppolyf_u": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "fox_sub",
+      "ppolyf_u_body",
+      "ppolyf_u_t"
+     ],
+     "ports": [
+      "1",
+      "2",
+      "3"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n",
+      "3": "b"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 2
+     }
+    },
+    "ppolyf_u_1k": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "fox_sub",
+      "ppolyf_u_1k_body",
+      "ppolyf_u_1k_t"
+     ],
+     "ports": [
+      "1",
+      "2",
+      "3"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n",
+      "3": "b"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 2
+     }
+    },
+    "ppolyf_u_1k_6p0": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "fox_sub",
+      "ppolyf_u_1k_body",
+      "ppolyf_u_1k_t"
+     ],
+     "ports": [
+      "1",
+      "2",
+      "3"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n",
+      "3": "b"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 2
+     }
+    },
+    "ppolyf_u_2k": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "fox_sub",
+      "ppolyf_u_2k_body",
+      "ppolyf_u_2k_t"
+     ],
+     "ports": [
+      "1",
+      "2",
+      "3"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n",
+      "3": "b"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 2
+     }
+    },
+    "ppolyf_u_2k_6p0": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "fox_sub",
+      "ppolyf_u_2k_body",
+      "ppolyf_u_2k_t"
+     ],
+     "ports": [
+      "1",
+      "2",
+      "3"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n",
+      "3": "b"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 2
+     }
+    },
+    "ppolyf_u_3k": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "fox_sub",
+      "ppolyf_u_3k_body",
+      "ppolyf_u_3k_t"
+     ],
+     "ports": [
+      "1",
+      "2",
+      "3"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n",
+      "3": "b"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 2
+     }
+    },
+    "rm1": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "rm2": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "rm3": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "rm4": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "sc_diode": {
+     "class": "diode",
+     "class_source": "model",
+     "corners": "all",
+     "helper": false,
+     "kind": "model",
+     "models": [
+      "sc_diode"
+     ],
+     "ports": [
+      "a",
+      "k"
+     ],
+     "roles": {
+      "a": "a",
+      "k": "k"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "tm11k": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "tm30k": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "tm6k": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "tm9k": {
+     "class": "resistor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {}
+    }
+   },
+   "kind": "corner-library",
+   "nominal": "typical",
+   "pdk": "gf180mcu",
+   "preamble": [
+    "design.ngspice"
+   ],
+   "sections": [
+    "typical",
+    "ff",
+    "ss",
+    "fs",
+    "sf",
+    "bjt_typical",
+    "bjt_ss",
+    "bjt_ff",
+    "diode_typical",
+    "diode_ss",
+    "diode_ff",
+    "res_typical",
+    "res_ss",
+    "res_ff",
+    "mimcap_typical",
+    "mimcap_ss",
+    "mimcap_ff",
+    "moscap_typical",
+    "moscap_ff",
+    "moscap_ss",
+    "statistical",
+    "noise_corner",
+    "nfet_03v3_t",
+    "nfet_03v3_f",
+    "nfet_03v3_s",
+    "nfet_03v3_fs",
+    "nfet_03v3_sf",
+    "pfet_03v3_t",
+    "pfet_03v3_f",
+    "pfet_03v3_s",
+    "pfet_03v3_fs",
+    "pfet_03v3_sf",
+    "nfet_06v0_t",
+    "nfet_06v0_nvt_t",
+    "pfet_06v0_t",
+    "dio",
+    "res",
+    "cap_mim",
+    "moscap",
+    "nfet_03v3_stat",
+    "pfet_03v3_stat",
+    "nfet_06v0_nvt_stat",
+    "pfet_06v0_stat",
+    "efuse",
+    "fets_mm",
+    "res_statistical_par",
+    "res_statistical",
+    "bjt_statistical",
+    "bjt_mc",
+    "mimcap_statistical"
+   ]
+  },
+  "libs.tech/ngspice/sm141064_mim.ngspice": {
+   "corners": [
+    "cap_mim_new"
+   ],
+   "devices": {
+    "cap_mim_1f0_m2m3_noshield": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "cap_mim_1f0_m2m3_noshield_model"
+     ],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "cap_mim_1f0_m3m4_noshield": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "cap_mim_1f0_m3m4_noshield_model"
+     ],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "cap_mim_1f0_m4m5_noshield": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "cap_mim_1f0_m4m5_noshield_model"
+     ],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "cap_mim_1f0_m5m6_noshield": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "cap_mim_1f0_m5m6_noshield_model"
+     ],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "cap_mim_1f5_m2m3_noshield": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "cap_mim_1f5_m2m3_noshield_model"
+     ],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "cap_mim_1f5_m3m4_noshield": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "cap_mim_1f5_m3m4_noshield_model"
+     ],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "cap_mim_1f5_m4m5_noshield": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "cap_mim_1f5_m4m5_noshield_model"
+     ],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "cap_mim_1f5_m5m6_noshield": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "cap_mim_1f5_m5m6_noshield_model"
+     ],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "cap_mim_2f0_m2m3_noshield": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "cap_mim_2f0_m2m3_noshield_model"
+     ],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 1
+     }
+    },
+    "cap_mim_2f0_m3m4_noshield": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "cap_mim_2f0_m3m4_noshield_model"
+     ],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 1
+     }
+    },
+    "cap_mim_2f0_m4m5_noshield": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "cap_mim_2f0_m4m5_noshield_model"
+     ],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 1
+     }
+    },
+    "cap_mim_2f0_m5m6_noshield": {
+     "class": "capacitor",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "cap_mim_2f0_m5m6_noshield_model"
+     ],
+     "ports": [
+      "1",
+      "2"
+     ],
+     "roles": {
+      "1": "p",
+      "2": "n"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 1
+     }
+    },
+    "nfet_03v3": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "nfet_03v3"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "nfet_03v3_dss": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "nfet_03v3",
+      "np_junction"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {
+      "d": 2,
+      "r": 2
+     }
+    },
+    "nfet_05v0": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "nfet_06v0"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "nfet_06v0": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "nfet_06v0"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "nfet_06v0_dss": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "nfet_06v0",
+      "np_junction"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {
+      "d": 2,
+      "r": 2
+     }
+    },
+    "nfet_06v0_nvt": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "nfet_06v0_nvt"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "nplus_u_m1": {
+     "class": "diode",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": true,
+     "kind": "subckt",
+     "models": [
+      "np_junction"
+     ],
+     "ports": [
+      "1",
+      "2",
+      "3"
+     ],
+     "roles": {
+      "1": "k",
+      "2": "aux",
+      "3": "a"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 1
+     }
+    },
+    "nplus_u_m2": {
+     "class": "diode",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": true,
+     "kind": "subckt",
+     "models": [
+      "np_junction"
+     ],
+     "ports": [
+      "1",
+      "2",
+      "3"
+     ],
+     "roles": {
+      "1": "k",
+      "2": "aux",
+      "3": "a"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 1
+     }
+    },
+    "pfet_03v3": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "pfet_03v3"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "pfet_03v3_dss": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "pfet_03v3",
+      "pn_junction"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {
+      "d": 2,
+      "r": 2
+     }
+    },
+    "pfet_05v0": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "pfet_06v0"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "pfet_06v0": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "pfet_06v0"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {}
+    },
+    "pfet_06v0_dss": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "pfet_06v0",
+      "pn_junction"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {
+      "d": 2,
+      "r": 2
+     }
+    },
+    "pplus_u_m1": {
+     "class": "diode",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": true,
+     "kind": "subckt",
+     "models": [
+      "pn_junction"
+     ],
+     "ports": [
+      "1",
+      "2",
+      "3"
+     ],
+     "roles": {
+      "1": "a",
+      "2": "aux",
+      "3": "k"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 1
+     }
+    },
+    "pplus_u_m2": {
+     "class": "diode",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": true,
+     "kind": "subckt",
+     "models": [
+      "pn_junction"
+     ],
+     "ports": [
+      "1",
+      "2",
+      "3"
+     ],
+     "roles": {
+      "1": "a",
+      "2": "aux",
+      "3": "k"
+     },
+     "variants": [],
+     "wrapper": {
+      "r": 1
+     }
+    }
+   },
+   "kind": "corner-library",
+   "nominal": "cap_mim_new",
+   "pdk": "gf180mcu",
+   "preamble": [
+    "design.ngspice"
+   ],
+   "sections": [
+    "cap_mim_new"
+   ]
+  },
+  "libs.tech/ngspice/smbb000149.ngspice": {
+   "corners": [
+    "typical",
+    "ss",
+    "ff",
+    "sf",
+    "fs"
+   ],
+   "devices": {
+    "nfet_10v0_asym": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "nfet_10v0_asym_core"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 4,
+      "r": 2
+     }
+    },
+    "pfet_10v0_asym": {
+     "class": "mos",
+     "class_source": "structure",
+     "corners": "all",
+     "helper": false,
+     "kind": "subckt",
+     "models": [
+      "pfet_10v0_asym_core"
+     ],
+     "ports": [
+      "d",
+      "g",
+      "s",
+      "b"
+     ],
+     "roles": {
+      "b": "b",
+      "d": "d",
+      "g": "g",
+      "s": "s"
+     },
+     "variants": [],
+     "wrapper": {
+      "c": 4,
+      "r": 2
+     }
+    }
+   },
+   "kind": "corner-library",
+   "nominal": "typical",
+   "pdk": "gf180mcu",
+   "preamble": [
+    "design.ngspice"
+   ],
+   "sections": [
+    "typical",
+    "ss",
+    "ff",
+    "sf",
+    "fs",
+    "statistical",
+    "noise_corner",
+    "nfet_10v0_asym_t",
+    "pfet_10v0_asym_t"
+   ]
+  }
+ },
+ "files": 8,
+ "pdk": "gf180mcuD"
+}
