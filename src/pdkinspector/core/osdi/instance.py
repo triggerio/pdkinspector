@@ -126,6 +126,7 @@ class OsdiModel:
         self._mem = (C.c_char * max(device.model_size, 1))()
         self.ptr = C.addressof(self._mem)
         self._keep: list[object] = []
+        self.params: dict[str, ParamValue] = {}  # values set so far (canonical names)
         self._dirty = True
         for k, v in (params or {}).items():
             self.set_param(k, v)
@@ -138,6 +139,7 @@ class OsdiModel:
         info = self.device.param(name)
         ptr = self.device.desc.access(None, self.ptr, info.id, abi.ACCESS_FLAG_SET)
         _write_value(ptr or 0, info, value, self._keep)
+        self.params[info.name] = value
         self._dirty = True
 
     def set_params(self, params: Mapping[str, ParamValue]) -> None:

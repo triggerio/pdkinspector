@@ -472,3 +472,19 @@ Recorded as they come up; each entry says what changed and why.
 8. **VACASK small-signal analyses reuse the DC Jacobian** (DISC-002). For `idt()`-based models
    (PSP-NQS) the VACASK AC/noise result is therefore not the model's linearization; the
    comparison reproduces VACASK's method and physics is checked separately (NQS → QS limit).
+
+### Phase 2 (2026-11-07)
+
+9. **OSDI limiting RHS sign.** With `ENABLE_LIM | CALC_*_LIM_RHS` the residual of the unlimited
+   iterate is `f + lim_rhs` (the OSDI limit RHS equals `-J (v_lim - v)`). The opposite sign
+   converges only while no junction is actually limited and diverges for the BJT at
+   `vb >= 1.2 V`. `OsdiInstance.accept_state()` is called after every accepted Newton iterate,
+   and the first evaluation of each Newton run uses `INIT_LIM`.
+10. **Homotopy step cap.** gmin/source stepping stop after `Tolerances.max_homotopy_steps`
+    (300) continuation steps. Without the cap a hopeless solve crept along at the edge of
+    convergence for minutes (169 s in `test_homotopy_fallbacks_reach_same_point`).
+11. **Convergence test** requires small updates *and* small residuals, the latter scaled by the
+    magnitude of the row's contributions (`|G||x| + |f|`), twice in a row; an iteration in which
+    the models reported limiting never counts as converged.
+12. **`OsdiModel.params`** records the parameter values set so far; the VACASK netlist exporter
+    (`core/export/vacask.py`) uses it to write reference netlists from the same `Circuit`.
