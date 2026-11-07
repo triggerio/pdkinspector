@@ -1,0 +1,12 @@
+New project:
+Executable, standalone windows tool which lets you analyze device models of device compact models of semiconductor process design kits (pdks).
+
+First draft of functionality:
+Input: 
+The GUI lets you open a folder in which various compact models can be found, the models might be spread over sub-folders. The number of sub-folder hierarchy levels to be scanned should be 3 in default, in order to avoid accidential scanning of large data-bases. Usually pdks contain transistors (bipolar, mos), passives (various kinds of resistors, capacitances, inductors and transimission lines) and other devices like varactors, substrate taps and so. The focus should be on the transistors, resistors and capacitances at first. Other devices later.
+Output:
+The GUI lets you choose any of the found devices models and lets you analyze it in any regard. Which effects are modelled, which are not. Common performance plots for DC, RF, noise and important design parameters. The information can be exported with a button in whatever format is easiest. 
+
+General:
+- The tool should be fast and independent of any circuit simulator. That said, all information given should be as close as possible to the results a circuit simulator would give, so check the output quality during the development of the tool and document it for reference.
+- Some devices might have various models like VBIC and HICUM for HBT. In that case, the tool should give an option to either show one of the models or both in comparison.

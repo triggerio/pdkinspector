@@ -1,0 +1,438 @@
+# pdkInspector — Implementation Plan
+
+| | |
+|---|---|
+| Status | Draft v0.1 |
+| Date | 2026-11-07 |
+| Related | [SPEC.md](SPEC.md), [VERIFICATION.md](VERIFICATION.md) |
+
+---
+
+## 1. Architecture overview
+
+```
+                 ┌──────────────────────── GUI (PySide6 + pyqtgraph) ────────────────────────┐
+                 │ device tree │ plot tabs │ settings panel │ effects / OP / diagnostics │ export │
+                 └───────┬───────────────────────────┬──────────────────────────────┬─────────┘
+                         │                           │                              │
+                ┌────────▼────────┐        ┌─────────▼─────────┐          ┌─────────▼────────┐
+                │ scan + catalog  │        │ test benches +    │          │ effects engine   │
+                │ (files, devices,│        │ metrics (fT, NF,  │          │ (YAML rules)     │
+                │  corners)       │        │ IP3, Vth, …)      │          └─────────┬────────┘
+                └────────┬────────┘        └─────────┬─────────┘                    │
+                         │                           │                              │
+                ┌────────▼───────────────────────────▼──────────────────────────────▼────────┐
+                │ netlist front-end: lexer → parser → expression evaluator → elaborator      │
+                │ (.lib/.include, .param/.func, .if, subckt, binning, m/nf, model mapping)    │
+                └────────────────────────────────────┬────────────────────────────────────────┘
+                                                     │ flat circuit (elements + parameters)
+                ┌────────────────────────────────────▼────────────────────────────────────────┐
+                │ circuit engine (MNA)                                                        │
+                │  analyses: OP · DC sweep · AC · noise · Taylor · HB (1-tone, 2-tone)         │
+                └────────────────────────────────────┬────────────────────────────────────────┘
+                                                     │ ctypes
+                ┌────────────────────────────────────▼────────────────────────────────────────┐
+                │ OSDI loader → compiled models (*.osdi = DLL): bsim4v8, psp103(_nqs),        │
+                │ vbic_1p3(_4t/_5t), r3_cmc, diode, bjt, mosvar, cap_cmom*, test devices      │
+                └─────────────────────────────────────────────────────────────────────────────┘
+
+  Development only:  tools/refsim  ──docker──▶  IIC-OSIC-TOOLS 2026.10 (ngspice, VACASK, Xyce)
+                                               → golden reference data in tests/golden/
+```
+
+Design rules:
+
+1. **One engine for everything.** Every characteristic is a small circuit (device + wrapper + test
+   bench) solved by the same MNA engine. No per-device formulas. This is what makes linearity, noise,
+   self-heating and wrapper parasitics work without special cases.
+2. **Model code is never re-implemented.** Only OSDI libraries compiled from official Verilog-A.
+3. **The core has no GUI dependency.** The core is a Python package with a CLI, used by the GUI, the tests and the validation report generator alike.
+4. **Every result object carries its provenance:** settings, model hashes, tool version.
+
+## 2. Technology choices
+
+| Concern | Choice | Reason |
+|---------|--------|--------|
+| Language | Python 3.12 (installed via `uv`) | Fast development, numpy/scipy; matrices are small (≤ ~1000 unknowns), so dense linear algebra is fast enough. |
+| Numerics | numpy, scipy (`linalg`, `fft`, `optimize`) | Standard, well tested. |
+| Model ABI | `ctypes` against OSDI | No compiler needed at runtime. If call overhead becomes a bottleneck: move the inner evaluation loop to a small C/Rust extension (see risk R-6). |
+| Model compiler | OpenVAF-Reloaded, Windows build, same version as in the container (`osdi_0.5_20260820`) | Bit-comparable model code on both sides of the validation. |
+| GUI | PySide6 (LGPL) + pyqtgraph (MIT) | Native look, fast interactive plots. |
+| Static export plots | matplotlib | Publication-quality PNG/SVG for HTML reports. |
+| Netlist parsing | Hand-written lexer + recursive-descent / Pratt parser for expressions | SPICE dialects are not context-free enough for generators; error messages with line numbers. |
+| Config / rules | YAML (`ruamel.yaml` or `pyyaml`) | Human-reviewable effect rules and test-bench definitions. |
+| Tests | pytest, hypothesis, pytest-benchmark | Unit, property-based and performance tests. |
+| Quality | ruff (lint + format), mypy (strict for `core/`) | |
+| Packaging | PyInstaller one-folder build, zipped. Nuitka as fallback. | |
+| CI | GitHub Actions, `windows-latest`: lint, type check, tests against stored golden data, build | Docker image is 17 GB; reference data is regenerated locally, not in CI. |
+
+## 3. Repository layout
+
+```
+pdkinspector/
+├─ src/pdkinspector/
+│  ├─ core/
+│  │  ├─ scan/            folder walker, file sniffing, PDK layout detection, cache
+│  │  ├─ netlist/
+│  │  │  ├─ lexer.py      lines, continuation, comments, tokens with source positions
+│  │  │  ├─ expr.py       expression parser + evaluator (+ ngspice function library)
+│  │  │  ├─ parser.py     statements → AST (dialect: ngspice)
+│  │  │  ├─ library.py    .lib/.include resolution, section selection (corners)
+│  │  │  ├─ elaborate.py  parameter scoping, .if, subckt expansion, m/nf, binning
+│  │  │  └─ modelmap.py   netlist model type/level → OSDI model + parameter mapping
+│  │  ├─ catalog/         device discovery, classification, terminal roles, overrides
+│  │  ├─ osdi/
+│  │  │  ├─ abi.py        ctypes structs for the OSDI descriptor (versioned)
+│  │  │  ├─ library.py    load DLL, read descriptors, parameter tables
+│  │  │  └─ instance.py   model/instance memory, setup, eval, load residual/Jacobian/noise
+│  │  ├─ circuit/
+│  │  │  ├─ elements.py   R, C, L, V, I, VCVS, VCCS, port, ideal bias tee
+│  │  │  ├─ mna.py        unknown numbering, node collapsing, assembly of f, q, G, C
+│  │  │  └─ build.py      elaborated netlist + test bench → Circuit
+│  │  ├─ analysis/
+│  │  │  ├─ op.py         Newton + limiting + gmin/source stepping
+│  │  │  ├─ dc.py         sweeps with continuation
+│  │  │  ├─ ac.py         (G + jωC) solves, two-port extraction
+│  │  │  ├─ noise.py      adjoint noise, correlation matrices
+│  │  │  ├─ taylor.py     higher-order derivatives, weakly nonlinear metrics
+│  │  │  └─ hb.py         harmonic balance (APFT / FFT), power continuation
+│  │  ├─ twoport.py       Y/Z/S/H/ABCD conversions, U, MAG/MSG, K, noise parameters
+│  │  ├─ testbench/       mos.py, bjt.py, res.py, cap.py + YAML definitions
+│  │  ├─ metrics/         ft.py, fmax.py, vth.py, early.py, ip3.py, p1db.py, nf.py
+│  │  ├─ effects/         engine.py, rules/{bsim4,psp103,vbic,r3_cmc,diode}.yaml
+│  │  ├─ results.py       result objects with provenance
+│  │  └─ export/          csv.py, image.py, report_html.py, json.py, refnetlist.py
+│  ├─ app/                GUI (PySide6): main window, models, views, workers
+│  └─ cli.py              `pdkinspector scan|list|run|report|selftest`
+├─ models/
+│  ├─ va/                 Verilog-A sources (pinned copies, with licences)
+│  ├─ test_va/            analytic test devices (polynomial, exponential, nonlinear C, …)
+│  └─ build_models.ps1    compile to models/osdi/*.osdi with OpenVAF-Reloaded
+├─ tools/refsim/          reference simulation harness (Docker), netlist templates
+├─ tests/
+│  ├─ unit/  integration/  golden/  fixtures/ (small PDK excerpts, Apache-2.0)
+├─ docs/                  SPEC.md, IMPLEMENTATION_PLAN.md, VERIFICATION.md, validation/
+└─ pyproject.toml
+```
+
+## 4. Key technical designs
+
+### 4.1 OSDI loader
+
+- Read `OSDI_VERSION_MAJOR/MINOR`, `OSDI_NUM_DESCRIPTORS`, `OSDI_DESCRIPTORS` from the DLL. Refuse
+  unknown major versions with a clear message.
+- Build ctypes structures from the OSDI header of the pinned OpenVAF-Reloaded version. Use the
+  ngspice (`src/spicelib/devices/osdi/`) and VACASK sources as reference implementations of the
+  simulator side.
+- Per descriptor, expose: parameter table (names, aliases, units, model vs. instance, type), op-vars,
+  nodes and terminals, Jacobian entry list (resistive/reactive flags), collapsible node pairs, noise
+  sources, state count, instance/model memory sizes and offsets.
+- Model and instance memory are numpy byte buffers. Parameters are written through the descriptor's
+  `access()` function. The Jacobian pointers inside the instance point into a per-instance dense
+  numpy array; assembly scatters it into the global matrix.
+- Call sequence: `setup_model` → `setup_instance(temperature, connected terminals)` → handle collapsed
+  nodes → per Newton iteration `eval(flags)` → `load_residual_resist/react`,
+  `load_jacobian_resist/react`; for noise `load_noise(freq)`.
+- Limiting (`$limit`, pnjlim/fetlim): support `ENABLE_LIM`/`INIT_LIM` and `prev_solve`; feed limited
+  RHS corrections (`load_limit_rhs_*`) into Newton.
+- Error propagation: model `$error`/`$finish`/`$warning` messages surface in diagnostics.
+
+### 4.2 Circuit engine (MNA)
+
+- Unknowns: node voltages, branch currents of voltage sources/inductors, OSDI internal nodes
+  (including thermal and NQS nodes). Typical size: 5–40.
+- Equations in charge form: **f(x) + d/dt q(x) + u(t) = 0**. Resistive part f with Jacobian G,
+  reactive part q with Jacobian C — exactly what OSDI provides.
+- Dense matrices (numpy). LU with partial pivoting. Condition-number check with a diagnostic.
+- Tolerances default tighter than SPICE: reltol 1e-6, vntol 1e-9 V, abstol 1e-15 A (configurable;
+  the validation harness uses identical settings in the reference simulators).
+- gmin: a configurable shunt conductance (default 1e-12 S, like ngspice) applied where ngspice
+  applies it. It can be set to 0 for validation against VACASK.
+
+### 4.3 Operating point and DC sweeps
+
+1. Newton–Raphson with OSDI limiting and step damping (max ΔV per iteration).
+2. On failure: gmin stepping (1e-3 → target), then source stepping (0 → 100 %), then pseudo-transient.
+3. Sweeps: continuation from the previous point with linear extrapolation as the initial guess, with
+   adaptive step halving when Newton fails.
+4. Convergence: residual and update criteria both satisfied.
+
+### 4.4 Small-signal AC and two-ports
+
+- At the operating point, solve (G + jωC)·x = b for each frequency.
+- Two-port Y directly: excite port 1 and port 2 with unit AC voltage while the other is AC-shorted;
+  bias via ideal DC sources (ideal bias tees). Convert Y → Z/S/H/ABCD (`twoport.py`). For the device
+  configurations common-source / common-emitter, the terminals are mapped by the test bench.
+- Derived: |h21|, U (Mason), MAG/MSG, K, fT and fmax extraction (SPEC §4.5).
+
+### 4.5 Noise
+
+- OSDI noise sources (white and flicker; frequency-dependent PSD via `load_noise`) between node pairs.
+  Correlated noise in models (e.g. PSP induced gate noise) is implemented in Verilog-A through
+  internal nodes; it appears correlated at the terminals automatically.
+- Adjoint method: one transposed solve per output per frequency gives transfer functions from all
+  sources.
+- Two-port noise: short-circuit noise current correlation matrix C_Y at the two ports → chain
+  representation C_A → NFmin, Rn, Yopt (Hillbrand–Russer). NF(Ys) for any source admittance.
+
+### 4.6 Weakly nonlinear (Taylor) analysis
+
+- Goal: ∂ⁿI_k/∂V_j… and ∂ⁿQ_k/∂V_j… up to n = 3 at the operating point, w.r.t. controlling terminal
+  voltages, with and without the thermal node frozen.
+- OSDI returns the exact first derivatives (Jacobian). 2nd and 3rd order come from **central finite
+  differences of the Jacobian** (one order of differentiation less than differencing currents) with
+  Richardson extrapolation and automatic step selection. Cross-check: local Chebyshev fit of the
+  Jacobian over a ±5·Vt window.
+- The derivatives are taken of the full circuit response at the device terminals (wrapper included),
+  using the "frozen thermal node" option for RF-relevant numbers.
+- Outputs: gm, gm2, gm3, gds…, cross terms (e.g. ∂³Id/∂Vgs²∂Vds), HD2/HD3/IM3 at a given amplitude,
+  VIP2/VIP3 / A_IIP3 vs. bias.
+
+### 4.7 Harmonic balance
+
+- Unknowns: Fourier coefficients of every circuit unknown at the spectral frequencies.
+- Spectrum: single tone k·f1, k = 0…K. Two tone: m·f1 + n·f2 with |m| + |n| ≤ Q (diamond) plus the
+  single-tone harmonics up to K (hybrid truncation, the same scheme as VACASK, to make comparisons
+  1:1).
+- Two-tone frequency handling by **artificial frequency mapping**: the nonlinear evaluation in the time
+  domain is memoryless (OSDI is evaluated per time point; all dynamics are in q(x) and handled with the
+  true frequencies in the frequency domain). The 2-D spectrum is mapped onto a 1-D harmonic grid for
+  the FFT. This is valid because OSDI models contain no `absdelay`/`idt`. Models that do contain
+  them are detected and rejected for HB.
+- Residual: F(X) = Γ f(Γ⁻¹X) + jΩ Γ q(Γ⁻¹X) + Y_lin X + U = 0. Jacobian assembled from conversion matrices of G(t) and C(t) samples (FFT of the Jacobian samples).
+  Oversampling factor ≥ 4 against aliasing.
+- Sizes: (nodes ≈ 30) × (spectral lines ≈ 25) × 2 ≈ 1500 real unknowns → dense LU ≈ tens of ms. If
+  needed: block-diagonal preconditioned GMRES (scipy).
+- Robustness: initial guess from DC + AC (small-signal) solution; input-power continuation with
+  adaptive steps; reuse of the previous power point.
+- Test-bench layer: source/load impedances (frequency-dependent, at f0 and at harmonics/IM
+  products — default: the same impedance at all frequencies, configurable), bias networks (ideal or
+  RF-choke/DC-block), constant-voltage vs. constant-current bias.
+- Outputs: phasors at all spectral lines → Pout(f), harmonics in dBc, IM products, gain, compression,
+  AM-PM; IIP3/OIP3/IIP2 via slope-checked extrapolation; P1dB.
+
+### 4.8 Netlist front-end
+
+- **Lexer:** joins `+` continuation lines, strips `*` and `$`/`;` comments correctly (not inside
+  expressions), lowercases identifiers, keeps source positions for diagnostics.
+- **Expressions:** Pratt parser; ngspice operator precedence including `? :`, `&&`, `||`, `!`, `**`/`^`
+  semantics as in ngspice; engineering suffixes (`meg`, `mil`, …); unit tails ignored like ngspice.
+- **Library resolution:** `.lib file section` builds a section index per file; corners = sections
+  reachable from the PDK's corner files (e.g. IHP `cornerMOSlv.lib` → `mos_tt/ss/ff/sf/fs`, sky130
+  `sky130.lib.spice` → `tt/ss/ff/sf/fs/ll/hh/hl/lh`).
+- **Elaboration:** lexical parameter scopes (global → library → subcircuit → instance), lazy evaluation
+  with cycle detection, `.if` evaluation per instance, subcircuit expansion with hierarchical names,
+  `m` propagation, binning (select model card by L and W of the instance with ngspice's boundary rules),
+  `.option scale` handling.
+- **Model mapping:** `modelmap.py` holds per model: OSDI file, terminal order, parameter rename table,
+  parameters to drop (with a diagnostic), and version handling (e.g. BSIM4 `version`).
+- **Debug output:** `pdkinspector elaborate <device> --corner tt --emit flat.cir` writes the flat netlist
+  with all parameters resolved. This is used for verification (VER-PARSE-03).
+- **Dialect-neutral from the start (decision D-2):** the ngspice parser produces a dialect-neutral
+  intermediate representation (libraries/sections, parameter scopes, subcircuit masters, model cards
+  and model groups, instances, conditional blocks, expressions as ASTs). Elaboration, binning and model
+  mapping work only on that representation. The Spectre front-end later adds only a lexer, parser
+  and expression-function table. Spectre differences to plan for: case-sensitive names,
+  `simulator lang=spice|spectre` switching inside one file, `inline subckt`, `section`/`library`,
+  `parameters` statements, binned `model` groups (`model name bsim4 { 1: … 2: … }`), `if` statements
+  inside subcircuits, `paramset`, and different default scaling of some instance parameters.
+
+### 4.9 Catalogue and classification
+
+- Candidates: subcircuits not instantiated by other subcircuits of the library + standalone model cards.
+- Class from content: the dominant compact-model instance inside (PSP/BSIM → MOS, VBIC/GP → BJT,
+  R3/`r` → resistor, `c`/MIM/MOM → capacitor). Fallback to name heuristics, then "other".
+- Terminal roles: match the inner device's terminals through the wrapper to the subcircuit pins.
+- Geometry parameters and limits: from the subcircuit parameter list and model bins; PDK-specific
+  overrides in `catalog/pdk_hints/*.yaml`.
+
+### 4.10 Effects engine
+
+Rule format (example):
+
+```yaml
+model: vbic_1p3
+effects:
+  - id: self_heating
+    category: thermal
+    label: Self-heating
+    modelled_if: "rth > 0 and selft != 0"     # elaborated parameter values
+    evidence: [rth, cth, selft]
+    perturb: {set: {rth: 0}, expect_change: [ic_dc_highpower], expect_same: [ic_dc_lowpower]}
+  - id: avalanche
+    category: breakdown
+    modelled_if: "avc1 > 0 and avc2 > 0"
+    evidence: [avc1, avc2]
+    perturb: {set: {avc1: 0}, expect_change: [ib_vcb_high]}
+```
+
+The `perturb` section is executed by the verification suite (VER-EFF-01) and optionally in the GUI
+("prove it" button).
+
+### 4.11 GUI
+
+- Model/view: Qt models wrap the core catalogue and results; core calls run in a `QThreadPool` worker
+  with cancellation tokens.
+- Debounced recomputation (300 ms) on setting changes; results cached by a settings hash.
+- Plot widgets: pyqtgraph with SI-unit axes, cursors, pinned curves, reference overlay.
+- Settings persisted with `QSettings` (recent folders, window layout, defaults).
+
+## 5. Phases
+
+Effort estimates are for one developer working with an AI assistant, full time. Every phase ends
+with a **gate**: its acceptance criteria (with verification IDs from [VERIFICATION.md](VERIFICATION.md))
+must pass before the next phase depends on it.
+
+### Phase 0 — Foundations (≈ 1 week)
+
+| Task | Detail |
+|------|--------|
+| P0-1 | `uv init`, Python 3.12, `pyproject.toml`, ruff, mypy, pytest, pre-commit. |
+| P0-2 | GitHub Actions on `windows-latest`: lint, type check, unit tests. |
+| P0-3 | `tools/refsim`: PowerShell/Python runner that starts `hpretl/iic-osic-tools:2026.10` (`docker run --rm -v <repo>:/work`), runs a netlist in ngspice / VACASK / Xyce, converts output (raw files) to CSV + `meta.json` (simulator versions, PDK `versions.txt`, file hashes, options). |
+| P0-4 | Netlist templates (Jinja2) for reference test benches; first template: diode I–V in ngspice and VACASK. |
+| P0-5 | Obtain or build OpenVAF-Reloaded for Windows at the pinned version; `models/build_models.ps1`. |
+| P0-6 | `LICENSE` file (GPL-3.0-or-later, SPEC D-5), `THIRD_PARTY_LICENSES.md` inventory (model sources, compiler, Python packages), SPDX headers. |
+
+**Gate:** CI green; `refsim` produces golden data for the diode template from both simulators;
+OpenVAF-Reloaded on Windows compiles `resistor.va` and `diode.va`.
+
+### Phase 1 — OSDI feasibility spike (≈ 1.5 weeks) — GO/NO-GO
+
+| Task | Detail |
+|------|--------|
+| P1-1 | ctypes ABI for the pinned OSDI version; descriptor dump tool (`pdkinspector osdi-info file.osdi`). |
+| P1-2 | Compile `resistor, diode, bsim4v8, psp103, psp103_nqs, vbic_1p3(_4t/_5t), r3_cmc` to Windows `.osdi`. |
+| P1-3 | Evaluate a single model instance at given terminal voltages (no circuit): currents, charges, Jacobians, op-vars, noise PSDs. |
+| P1-4 | Reference: same instance and parameters as a VACASK netlist with ideal voltage sources at every terminal (`op` + `dcinc`/`ac` at low f for derivatives). |
+
+**Gate (GO):** VER-OSDI-01…04 pass for PSP103 and VBIC at ≥ 50 bias points each. **NO-GO actions:** if the
+Windows compiler path fails → evaluate WSL-built DLLs via MinGW cross-compilation; if the ABI is unstable →
+pin the OpenVAF version and vendor the header.
+
+### Phase 2 — Circuit engine: OP, DC, AC (≈ 2 weeks)
+
+| Task | Detail |
+|------|--------|
+| P2-1 | Elements R, C, L, V, I, VCVS, VCCS; MNA assembly with OSDI devices, internal nodes, node collapsing. |
+| P2-2 | OP solver with limiting, damping, gmin/source stepping; DC sweeps with continuation. |
+| P2-3 | Temperature handling (global, per instance `dtemp`), `tnom`. |
+| P2-4 | AC analysis and two-port extraction; `twoport.py` conversions. |
+| P2-5 | Programmatic circuit builder API (used by test benches before the parser exists). |
+
+**Gate:** VER-UNIT-LIN-*, VER-UNIT-2P-*, VER-REF-DC/AC for hand-written PSP and VBIC circuits vs. VACASK.
+
+### Phase 3 — Netlist front-end, ngspice dialect (≈ 3 weeks)
+
+| Task | Detail |
+|------|--------|
+| P3-1 | Lexer and expression evaluator incl. ngspice function library; property tests. |
+| P3-2 | Parser: elements, `.subckt`, `.model`, `.param`, `.func`, `.lib`, `.include`, `.if`, `.option`. |
+| P3-3 | Elaborator: scopes, `.if`, subckt expansion, `m`/`nf`, binning, statistics → nominal. |
+| P3-4 | Model mapping incl. VBIC level-9 → VBIC 1.3 parameter table, BSIM4 level 54 → bsim4v8. |
+| P3-5 | Diagnostics model and `elaborate --emit` debug output. |
+| P3-6 | Run the full parse/elaborate over sky130A, gf180mcuD, ihp-sg13g2 in the container mount; fix every diagnostic or document it as unsupported. |
+
+**Gate:** VER-PARSE-01…05.
+
+### Phase 4 — Scanner and catalogue (≈ 1 week)
+
+| Task | Detail |
+|------|--------|
+| P4-1 | Folder walker with depth limit, size limits, cancellation, cache. |
+| P4-2 | PDK layout detection and entry-point proposal. |
+| P4-3 | Device discovery, classification, terminal roles, corner list, overrides. |
+
+**Gate:** VER-CAT-01…03; scan performance NFR-02.
+
+### Phase 5 — Test benches, metrics, first GUI (≈ 3 weeks)
+
+| Task | Detail |
+|------|--------|
+| P5-1 | Test-bench framework (YAML definitions + Python hooks). MOS, BJT, R, C DC/AC test benches from SPEC §4.5. |
+| P5-2 | Metrics: Vth (2 methods), gm/Id, Early voltage, fT, fmax, MAG, Q, voltage/temperature coefficients. |
+| P5-3 | GUI shell: device tree, settings panel, plot tabs, operating-point table, diagnostics, worker threads. |
+| P5-4 | Export: CSV, PNG/SVG, JSON. |
+| P5-5 | Reference overlay mode (loads golden data if present). |
+
+**Gate:** VER-REF-DC/AC for the device matrix (VERIFICATION §5), VER-SELF-01…06, a usable MVP
+(internal release 0.1).
+
+### Phase 6 — Noise (≈ 1.5 weeks)
+
+| Task | Detail |
+|------|--------|
+| P6-1 | Noise analysis (adjoint), source contribution table. |
+| P6-2 | Two-port noise correlation and NFmin/Rn/Yopt; NF(Ys). |
+| P6-3 | Flicker corner, noise test benches for all classes. |
+
+**Gate:** VER-UNIT-NOISE-*, VER-REF-NOISE, VER-SELF-07…09.
+
+### Phase 7 — Linearity (≈ 3.5 weeks)
+
+| Task | Detail |
+|------|--------|
+| P7-1 | Taylor analysis with Richardson-extrapolated FD of Jacobians; frozen-thermal option. |
+| P7-2 | HB single tone: spectrum, APFT/FFT, residual and Jacobian assembly, Newton, power continuation. |
+| P7-3 | HB two tone: hybrid truncation, frequency mapping, IM product bookkeeping. |
+| P7-4 | Linearity test benches (impedances, bias modes) and metrics (HDn, IM3, IIP3/OIP3, IIP2, P1dB, AM-PM). |
+| P7-5 | GUI views for linearity; slope-check indicators. |
+
+**Gate:** VER-UNIT-NL-*, VER-REF-HB, VER-SELF-10…14.
+
+### Phase 8 — Effects inspection (≈ 1.5 weeks)
+
+| Task | Detail |
+|------|--------|
+| P8-1 | Rule engine and rule files for bsim4v8, psp103, vbic_1p3, r3_cmc, diode, bjt. |
+| P8-2 | Effects panel with evidence; "prove it" perturbation action. |
+
+**Gate:** VER-EFF-01…03.
+
+### Phase 9 — Comparison and reports (≈ 1 week)
+
+| Task | Detail |
+|------|--------|
+| P9-1 | Overlays for corners/temperatures/geometries, pinned curves, model-vs-model and PDK-vs-PDK. |
+| P9-2 | HTML device report; reference netlist export (ngspice; VACASK for HB). |
+
+**Gate:** VER-EXP-01…03.
+
+### Phase 10 — Packaging and release 1.0 (≈ 1 week)
+
+| Task | Detail |
+|------|--------|
+| P10-1 | PyInstaller build with bundled `.osdi` files and licences; versioned zip. |
+| P10-2 | `pdkinspector.exe --selftest` (bundled analytic tests + small golden subset). |
+| P10-3 | Clean-machine test in Windows Sandbox. |
+| P10-4 | Generate and publish the validation report (VERIFICATION §7). |
+
+**Gate:** VER-PKG-01…02, full validation report without unexplained failures.
+
+**Total v1: ≈ 20 weeks.** The MVP (phases 0–5) is ≈ 11.5 weeks.
+
+### Phase 11+ — Extensions (backlog, in suggested order)
+
+1. Spectre dialect (D-2), ≈ 3 weeks, verified per VERIFICATION §3.11.
+2. Varactors, diodes, inductors, transmission lines, taps.
+3. Mismatch and Monte Carlo (σ bands on plots).
+4. Measurement data overlay (CSV, Touchstone `.s2p`).
+5. HICUM/L2 (Verilog-A from the CMC release) + HICUM model cards → VBIC-vs-HICUM comparison (D-4: later).
+6. Mextram, BSIM-CMG, BSIM-SOI, BSIM-BULK (`bsimbulk106` already exists in VACASK).
+7. HSPICE dialect.
+8. Runtime compilation of PDK-supplied Verilog-A (bundled OpenVAF-Reloaded).
+
+## 6. Risks
+
+| ID | Risk | Likelihood | Impact | Mitigation |
+|----|------|-----------|--------|------------|
+| R-1 | No usable Windows build of OpenVAF-Reloaded at the pinned version | Medium | High | Phase 0/1 checks it first; fallback: cross-compile in Linux (MinGW target) or build from source on Windows. |
+| R-2 | OSDI ABI changes between versions | Medium | Medium | Pin compiler version; versioned ctypes structs; ABI tests (VER-OSDI-*). |
+| R-3 | sky130/gf180 BSIM4 v4.5 cards behave differently on `bsim4v8` than in ngspice's built-in BSIM4 | Medium | Medium | Measure early (Phase 3 gate) against ngspice built-in; document; if needed implement version switches in the mapping. |
+| R-4 | ngspice dialect corner cases in PDKs (expression semantics, binning edges) | High | Medium | Run the full PDKs through the parser early; compare elaborated parameters and round-trip results (VER-PARSE-*). |
+| R-5 | HB convergence at high drive / strong compression | Medium | Medium | Power continuation, damping, fall back to transient-based initial guess; report non-convergence instead of showing wrong numbers. |
+| R-6 | Python call overhead for HB (many OSDI evaluations) | Medium | Low | Measure in Phase 1; batch evaluations; C/Rust inner loop if NFR-03 is missed. |
+| R-7 | Licensing: `bsim4v8.va`, `diode.va`, `bjt.va` (VACASK) are AGPL-3.0-or-later; PSP licence terms unconfirmed; OpenVAF-Reloaded is GPL-3.0 | Certain (AGPL found) | Medium | Resolved for AGPL by choosing GPL-3.0-or-later (SPEC D-5); ship model sources with releases; licence inventory per release (NFR-09); confirm PSP terms (OQ-6). |
+| R-10 | No Spectre in the reference environment | High | Medium | Dual-dialect comparison (VERIFICATION §3.11); Spectre runs where a licence is available (OQ-7). |
+| R-8 | Effects rules drift from model behaviour | Medium | Medium | Rules are verified by perturbation (VER-EFF). |
+| R-9 | Reference simulators disagree with each other | Medium | Low | Documented in the known-discrepancies log; VACASK (same OSDI) is the primary reference. |
