@@ -44,6 +44,44 @@ def _cmd_osdi_info(ns: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_elaborate(ns: argparse.Namespace) -> int:
+    from pathlib import Path
+
+    from .core.export.ngspice import emit
+    from .core.netlist.elaborate import Elaborator
+    from .core.netlist.expr import evaluate_text
+    from .core.netlist.library import DeckLoader
+
+    loader = DeckLoader(variables=dict(v.split("=", 1) for v in ns.var or []))
+    path = Path(ns.library)
+    if ns.list_sections:
+        for name in loader.parse_file(path.resolve()).sections:
+            print(name)
+        return 0
+    deck = loader.load(
+        path,
+        ns.section,
+        preamble=[Path(p) for p in ns.preamble or []],
+        defines={k: v for k, _, v in (d.partition("=") for d in ns.define or [])},
+    )
+    if ns.subckt is None:
+        for name in deck.toplevel_subckts():
+            print(name)
+        return 0
+    params = {k: float(evaluate_text(v)) for k, _, v in (p.partition("=") for p in ns.param or [])}
+    el = Elaborator(deck, temperature=ns.temp)
+    flat = el.elaborate_subckt(ns.subckt, params)
+    for d in [*deck.diagnostics, *el.diags]:
+        print(d, file=sys.stderr)
+    text = emit(flat, title=f"flat {ns.subckt}", temperature=ns.temp)
+    if ns.emit:
+        Path(ns.emit).write_text(text, encoding="utf-8", newline="\n")
+        print(f"{len(flat.elements)} elements -> {ns.emit}")
+    else:
+        sys.stdout.write(text)
+    return 1 if el.diags.errors() else 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="pdkinspector", description=__doc__)
     ap.add_argument("--version", action="version", version=f"pdkinspector {__version__}")
@@ -53,6 +91,23 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--params", action="store_true", help="list all parameters")
     p.add_argument("--opvars", action="store_true", help="list operating-point variables")
     p.set_defaults(func=_cmd_osdi_info)
+    p = sub.add_parser(
+        "elaborate",
+        help="elaborate a subcircuit of a PDK library into a flat ngspice netlist",
+        description="Without --subckt: list the device candidates. With --list-sections: list "
+        "the .lib sections of the file.",
+    )
+    p.add_argument("library", help="library or deck file")
+    p.add_argument("--section", "-s", help="corner: .lib section to select")
+    p.add_argument("--subckt", "-d", help="subcircuit (device) to elaborate")
+    p.add_argument("--param", "-p", action="append", metavar="NAME=VALUE", help="instance param")
+    p.add_argument("--define", action="append", metavar="NAME=VALUE", help="global .param")
+    p.add_argument("--preamble", action="append", help="file included before the library")
+    p.add_argument("--var", action="append", metavar="NAME=PATH", help="path variable ($NAME)")
+    p.add_argument("--temp", type=float, default=27.0, help="temperature in degC (default 27)")
+    p.add_argument("--emit", metavar="FILE", help="write the flat netlist to FILE")
+    p.add_argument("--list-sections", action="store_true")
+    p.set_defaults(func=_cmd_elaborate)
     return ap
 
 

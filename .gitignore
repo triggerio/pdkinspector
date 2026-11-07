@@ -17,3 +17,6 @@ dist/
 # Reference-simulation work directories
 tools/refsim/work/
 models/osdi/linux_x64/
+
+# PDK model libraries copied out of the reference container (see tools/refsim/fetch_pdks.py)
+.pdk/

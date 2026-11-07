@@ -488,3 +488,33 @@ Recorded as they come up; each entry says what changed and why.
     the models reported limiting never counts as converged.
 12. **`OsdiModel.params`** records the parameter values set so far; the VACASK netlist exporter
     (`core/export/vacask.py`) uses it to write reference netlists from the same `Circuit`.
+
+### Phase 3 (2026-11-07)
+
+13. **Expression semantics are ngspice's numparam, not C.** Determined by 1530 probes
+    (`tools/refsim/ngspice_expr_golden.py`): comparisons share one precedence level; `!` binds
+    tighter than `**` but prefix `-` looser; `**`/`^` use the magnitude of the base; `%` is
+    `x - y*trunc(x/y)`; arithmetic is IEEE and only a non-finite *final* value is an error;
+    statistical functions return the nominal value. Documented quirks that are not reproduced:
+    DISC-004.
+14. **Elaboration semantics measured with `listing expand`:** dynamic parameter scopes, instance
+    parameters over body `.param` over header defaults, the automatic `m` rule, models local to a
+    subcircuit per instance, hierarchical names `x1.x2.dev`. See DISC-007 and the module
+    docstring of `core/netlist/elaborate.py`.
+15. **`.include` inside a subcircuit** (IHP puts its model cards there) is inlined at load time
+    into a copy of the subcircuit; the cached parse result is never modified.
+16. **Bin selection** is *not* a half-open interval test: ±1 nm tolerance, last match wins (DISC-007).
+    Verified at 328 geometries around every bin edge of `nfet_01v8` and `pfet_01v8`.
+17. **Flat netlists are verified by ngspice itself.** `core/export/ngspice.py` writes a numeric
+    netlist; ngspice simulating it reproduces the hierarchical original to 1e-9 (in practice
+    1e-16) for 35 devices of all four PDKs (sky130, gf180mcu, IHP incl. PSP via OSDI and VBIC).
+    The tests regenerate the flat netlist and compare it with the committed text, so an
+    unchanged output inherits the proof without Docker.
+18. **Mapping to OSDI** (`core/netlist/modelmap.py`): BSIM4 level 14/54 → `bsim4v8`, PSP103(NQS),
+    mosvar, cap_cmom*, r3_cmc → their libraries, VBIC level 9 → `vbic_1p3_{3,4,5}t` by node
+    count, level-1 BJT → `bjt`, diodes → `diode`; `nmos/pmos/npn/pnp` → `type=±1`, `m` →
+    `$mfactor`, case-insensitive parameter names, model-card parameters that only exist as
+    instance parameters are reported (`unmapped-*` warnings), never dropped silently.
+19. **Test data for CI without Docker or PDK:** a 1.9 MB Apache-2.0 excerpt of sky130
+    (`tests/fixtures/sky130`) for the bin tests; full-PDK tests use `.pdk/` (copied from the
+    container by `tools/refsim/fetch_pdks.py`, git-ignored) and are skipped when it is missing.

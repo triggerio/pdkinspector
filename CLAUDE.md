@@ -11,6 +11,10 @@ changes made during implementation), `docs/VERIFICATION.md`. Phase gates are har
   (Docker image `pdkinspector/osdi-build:2026.10`, built from `tools/osdi-build` on demand)
 - `uv run python -m tools.refsim.osdi_single [case]` / `-m tools.refsim.ngspice_diode` —
   regenerate golden data in the IIC-OSIC-TOOLS container
+- Netlist front-end: `uv run python -m tools.refsim.fetch_pdks` copies the PDK models to `.pdk/`
+  (git-ignored; tests that need it skip without); golden data: `tools.refsim.ngspice_expr_golden`,
+  `.ngspice_roundtrip [case ...]`, `.ngspice_bins_golden`; `uv run python -m tools.parse_pdks`
+  surveys all PDKs; `uv run pdkinspector elaborate LIB -s SECTION -d SUBCKT -p w=1u --emit f.cir`
 
 ## Rules that are easy to get wrong
 
@@ -23,3 +27,7 @@ changes made during implementation), `docs/VERIFICATION.md`. Phase gates are har
 - Every unexplained difference goes into `docs/validation/discrepancies.md` (DISC-nnn).
 - Do not run downloaded executables on the host; use the tools inside the Docker image.
 - On Windows, write text files with `encoding="utf-8"` (the default code page corrupts ω, §, …).
+- ngspice semantics of the front-end are *measured*, not assumed (DISC-004, DISC-007): precedence,
+  `m` rule, scopes, bin edges. Before changing `core/netlist/` re-run the golden comparisons.
+- Backslash escapes (newline, word boundary) inside Python source passed through shell heredocs
+  get eaten; make such edits with the Edit/Write tools.

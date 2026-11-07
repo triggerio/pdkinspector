@@ -1,0 +1,4 @@
+flat sky_diode_pw2nd
+d0 n p sky130_fd_pr__diode_pw2nd_05v5 area=1000000000000.0 pj=1000000.0 m=1.0
+.model sky130_fd_pr__diode_pw2nd_05v5 d level=3.0 tlevc=1.0 area=1000000000000.0 cj=1.339749237e-15 mj=0.44 pb=0.729 cjsw=3.6735420399999994e-17 mjsw=0.0009 php=0.2 cta=0.000792 ctp=1e-05 tpb=0.0012287 tphp=0.0 js=2.75e-15 jsw=6e-16 n=1.2928 rs=981.0 ik=1300.0 ikr=0.0 bv=11.7 ibv=0.00106 trs=0.0 eg=1.05 xti=2.0 tref=30.0 tcv=0.0 gap1=0.000473 gap2=1110.0 ttt1=0.0 ttt2=0.0 tm1=0.0 tm2=0.0 lm=0.0 lp=0.0 wm=0.0 wp=0.0 xm=0.0 xoi=10000.0 xom=10000.0 xp=0.0 xw=0.0
+.temp 27.0

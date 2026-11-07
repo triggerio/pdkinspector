@@ -4,3 +4,4 @@
 *.npz binary
 *.raw binary
 *.png binary
+tests/fixtures/** -text

@@ -1,0 +1,1573 @@
+{
+ "sky130A/libs.tech/ngspice/sky130.lib.spice": [
+  {
+   "section": "tt",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "sf",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "ff",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "ss",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "fs",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "ll",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "hh",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "hl",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "lh",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "sf_ll",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "sf_hh",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "sf_hl",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "sf_lh",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "ff_ll",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "ff_hh",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "ff_hl",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "ff_lh",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "ss_ll",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "ss_hh",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "ss_hl",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "ss_lh",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "fs_ll",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "fs_hh",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "fs_hl",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "fs_lh",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "tt_mm",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "sf_mm",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "ff_mm",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "ss_mm",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "fs_mm",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "ll_mm",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "hh_mm",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "hl_mm",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "lh_mm",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "sf_ll_mm",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "sf_hh_mm",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "sf_hl_mm",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "sf_lh_mm",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "ff_ll_mm",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "ff_hh_mm",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "ff_hl_mm",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "ff_lh_mm",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "ss_ll_mm",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "ss_hh_mm",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "ss_hl_mm",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "ss_lh_mm",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "fs_ll_mm",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "fs_hh_mm",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "fs_hl_mm",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "fs_lh_mm",
+   "subckts": 157,
+   "elements": 825,
+   "files": 170,
+   "diagnostics": {
+    "behavioral-element": 32,
+    "unknown-subckt": 1,
+    "no-bin": 2
+   }
+  },
+  {
+   "section": "mc",
+   "subckts": 160,
+   "elements": 823,
+   "files": 123,
+   "diagnostics": {
+    "behavioral-element": 33,
+    "unknown-subckt": 1,
+    "no-bin": 12
+   }
+  }
+ ],
+ "gf180mcuD/libs.tech/ngspice/sm141064.ngspice": [
+  {
+   "section": "typical",
+   "subckts": 11,
+   "elements": 27,
+   "files": 3,
+   "diagnostics": {
+    "behavioral-element": 4
+   }
+  },
+  {
+   "section": "ff",
+   "subckts": 11,
+   "elements": 27,
+   "files": 3,
+   "diagnostics": {
+    "behavioral-element": 4
+   }
+  },
+  {
+   "section": "ss",
+   "subckts": 11,
+   "elements": 27,
+   "files": 3,
+   "diagnostics": {
+    "behavioral-element": 4
+   }
+  },
+  {
+   "section": "fs",
+   "subckts": 11,
+   "elements": 27,
+   "files": 3,
+   "diagnostics": {
+    "behavioral-element": 4
+   }
+  },
+  {
+   "section": "sf",
+   "subckts": 11,
+   "elements": 27,
+   "files": 3,
+   "diagnostics": {
+    "behavioral-element": 4
+   }
+  },
+  {
+   "section": "bjt_typical",
+   "subckts": 10,
+   "elements": 10,
+   "files": 3,
+   "diagnostics": {}
+  },
+  {
+   "section": "bjt_ss",
+   "subckts": 10,
+   "elements": 10,
+   "files": 3,
+   "diagnostics": {}
+  },
+  {
+   "section": "bjt_ff",
+   "subckts": 10,
+   "elements": 10,
+   "files": 3,
+   "diagnostics": {}
+  },
+  {
+   "section": "diode_typical",
+   "subckts": 0,
+   "elements": 0,
+   "files": 3,
+   "diagnostics": {}
+  },
+  {
+   "section": "diode_ss",
+   "subckts": 0,
+   "elements": 0,
+   "files": 3,
+   "diagnostics": {}
+  },
+  {
+   "section": "diode_ff",
+   "subckts": 0,
+   "elements": 0,
+   "files": 3,
+   "diagnostics": {}
+  },
+  {
+   "section": "res_typical",
+   "subckts": 23,
+   "elements": 79,
+   "files": 3,
+   "diagnostics": {
+    "behavioral-element": 22
+   }
+  },
+  {
+   "section": "res_ss",
+   "subckts": 23,
+   "elements": 79,
+   "files": 3,
+   "diagnostics": {
+    "behavioral-element": 22
+   }
+  },
+  {
+   "section": "res_ff",
+   "subckts": 23,
+   "elements": 79,
+   "files": 3,
+   "diagnostics": {
+    "behavioral-element": 22
+   }
+  },
+  {
+   "section": "mimcap_typical",
+   "subckts": 12,
+   "elements": 16,
+   "files": 3,
+   "diagnostics": {}
+  },
+  {
+   "section": "mimcap_ss",
+   "subckts": 12,
+   "elements": 16,
+   "files": 3,
+   "diagnostics": {}
+  },
+  {
+   "section": "mimcap_ff",
+   "subckts": 12,
+   "elements": 16,
+   "files": 3,
+   "diagnostics": {}
+  },
+  {
+   "section": "moscap_typical",
+   "subckts": 8,
+   "elements": 8,
+   "files": 3,
+   "diagnostics": {
+    "behavioral-element": 8
+   }
+  },
+  {
+   "section": "moscap_ff",
+   "subckts": 8,
+   "elements": 8,
+   "files": 3,
+   "diagnostics": {
+    "behavioral-element": 8
+   }
+  },
+  {
+   "section": "moscap_ss",
+   "subckts": 8,
+   "elements": 8,
+   "files": 3,
+   "diagnostics": {
+    "behavioral-element": 8
+   }
+  },
+  {
+   "section": "statistical",
+   "subckts": 11,
+   "elements": 27,
+   "files": 3,
+   "diagnostics": {
+    "behavioral-element": 4
+   }
+  },
+  {
+   "section": "cap_mim",
+   "subckts": 26,
+   "elements": 47,
+   "files": 4,
+   "diagnostics": {
+    "behavioral-element": 4
+   }
+  },
+  {
+   "section": "res_statistical",
+   "subckts": 23,
+   "elements": 79,
+   "files": 3,
+   "diagnostics": {
+    "behavioral-element": 22
+   }
+  },
+  {
+   "section": "bjt_statistical",
+   "subckts": 10,
+   "elements": 10,
+   "files": 3,
+   "diagnostics": {}
+  },
+  {
+   "section": "mimcap_statistical",
+   "subckts": 12,
+   "elements": 16,
+   "files": 3,
+   "diagnostics": {}
+  }
+ ],
+ "gf180mcuD/libs.tech/ngspice/sm141064_mim.ngspice": [
+  {
+   "section": "cap_mim_new",
+   "subckts": 23,
+   "elements": 43,
+   "files": 5,
+   "diagnostics": {
+    "behavioral-element": 4
+   }
+  }
+ ],
+ "gf180mcuD/libs.tech/ngspice/smbb000149.ngspice": [
+  {
+   "section": "typical",
+   "subckts": 2,
+   "elements": 14,
+   "files": 3,
+   "diagnostics": {}
+  },
+  {
+   "section": "ss",
+   "subckts": 2,
+   "elements": 14,
+   "files": 3,
+   "diagnostics": {}
+  },
+  {
+   "section": "ff",
+   "subckts": 2,
+   "elements": 14,
+   "files": 3,
+   "diagnostics": {}
+  },
+  {
+   "section": "sf",
+   "subckts": 2,
+   "elements": 14,
+   "files": 3,
+   "diagnostics": {}
+  },
+  {
+   "section": "fs",
+   "subckts": 2,
+   "elements": 14,
+   "files": 3,
+   "diagnostics": {}
+  },
+  {
+   "section": "statistical",
+   "subckts": 13,
+   "elements": 41,
+   "files": 5,
+   "diagnostics": {
+    "behavioral-element": 4
+   }
+  }
+ ],
+ "ihp-sg13g2/libs.tech/ngspice/models/cornerMOSlv.lib": [
+  {
+   "section": "mos_tt",
+   "subckts": 4,
+   "elements": 4,
+   "files": 3,
+   "diagnostics": {}
+  },
+  {
+   "section": "mos_tt_mismatch",
+   "subckts": 4,
+   "elements": 4,
+   "files": 4,
+   "diagnostics": {}
+  },
+  {
+   "section": "mos_tt_stat",
+   "subckts": 4,
+   "elements": 4,
+   "files": 4,
+   "diagnostics": {}
+  },
+  {
+   "section": "mos_ss",
+   "subckts": 4,
+   "elements": 4,
+   "files": 3,
+   "diagnostics": {}
+  },
+  {
+   "section": "mos_ss_mismatch",
+   "subckts": 4,
+   "elements": 4,
+   "files": 4,
+   "diagnostics": {}
+  },
+  {
+   "section": "mos_ff",
+   "subckts": 4,
+   "elements": 4,
+   "files": 3,
+   "diagnostics": {}
+  },
+  {
+   "section": "mos_ff_mismatch",
+   "subckts": 4,
+   "elements": 4,
+   "files": 4,
+   "diagnostics": {}
+  },
+  {
+   "section": "mos_sf",
+   "subckts": 4,
+   "elements": 4,
+   "files": 3,
+   "diagnostics": {}
+  },
+  {
+   "section": "mos_sf_mismatch",
+   "subckts": 4,
+   "elements": 4,
+   "files": 4,
+   "diagnostics": {}
+  },
+  {
+   "section": "mos_fs",
+   "subckts": 4,
+   "elements": 4,
+   "files": 3,
+   "diagnostics": {}
+  },
+  {
+   "section": "mos_fs_mismatch",
+   "subckts": 4,
+   "elements": 4,
+   "files": 4,
+   "diagnostics": {}
+  }
+ ],
+ "ihp-sg13g2/libs.tech/ngspice/models/cornerMOShv.lib": [
+  {
+   "section": "mos_tt",
+   "subckts": 3,
+   "elements": 13,
+   "files": 4,
+   "diagnostics": {
+    "behavioral-element": 1
+   }
+  },
+  {
+   "section": "mos_tt_mismatch",
+   "subckts": 3,
+   "elements": 13,
+   "files": 5,
+   "diagnostics": {
+    "behavioral-element": 1
+   }
+  },
+  {
+   "section": "mos_tt_stat",
+   "subckts": 3,
+   "elements": 13,
+   "files": 5,
+   "diagnostics": {
+    "behavioral-element": 1
+   }
+  },
+  {
+   "section": "mos_ss",
+   "subckts": 3,
+   "elements": 13,
+   "files": 4,
+   "diagnostics": {
+    "behavioral-element": 1
+   }
+  },
+  {
+   "section": "mos_ss_mismatch",
+   "subckts": 3,
+   "elements": 13,
+   "files": 5,
+   "diagnostics": {
+    "behavioral-element": 1
+   }
+  },
+  {
+   "section": "mos_ff",
+   "subckts": 3,
+   "elements": 13,
+   "files": 4,
+   "diagnostics": {
+    "behavioral-element": 1
+   }
+  },
+  {
+   "section": "mos_ff_mismatch",
+   "subckts": 3,
+   "elements": 13,
+   "files": 5,
+   "diagnostics": {
+    "behavioral-element": 1
+   }
+  },
+  {
+   "section": "mos_sf",
+   "subckts": 3,
+   "elements": 13,
+   "files": 4,
+   "diagnostics": {
+    "behavioral-element": 1
+   }
+  },
+  {
+   "section": "mos_sf_mismatch",
+   "subckts": 3,
+   "elements": 13,
+   "files": 5,
+   "diagnostics": {
+    "behavioral-element": 1
+   }
+  },
+  {
+   "section": "mos_fs",
+   "subckts": 3,
+   "elements": 13,
+   "files": 4,
+   "diagnostics": {
+    "behavioral-element": 1
+   }
+  },
+  {
+   "section": "mos_fs_mismatch",
+   "subckts": 3,
+   "elements": 13,
+   "files": 5,
+   "diagnostics": {
+    "behavioral-element": 1
+   }
+  }
+ ],
+ "ihp-sg13g2/libs.tech/ngspice/models/cornerHBT.lib": [
+  {
+   "section": "hbt_typ",
+   "subckts": 7,
+   "elements": 25,
+   "files": 2,
+   "diagnostics": {}
+  },
+  {
+   "section": "hbt_typ_mismatch",
+   "subckts": 7,
+   "elements": 25,
+   "files": 2,
+   "diagnostics": {}
+  },
+  {
+   "section": "hbt_typ_stat",
+   "subckts": 7,
+   "elements": 25,
+   "files": 3,
+   "diagnostics": {}
+  },
+  {
+   "section": "hbt_bcs",
+   "subckts": 7,
+   "elements": 25,
+   "files": 2,
+   "diagnostics": {}
+  },
+  {
+   "section": "hbt_bcs_mismatch",
+   "subckts": 7,
+   "elements": 25,
+   "files": 2,
+   "diagnostics": {}
+  },
+  {
+   "section": "hbt_wcs",
+   "subckts": 7,
+   "elements": 25,
+   "files": 2,
+   "diagnostics": {}
+  },
+  {
+   "section": "hbt_wcs_mismatch",
+   "subckts": 7,
+   "elements": 25,
+   "files": 2,
+   "diagnostics": {}
+  }
+ ],
+ "ihp-sg13g2/libs.tech/ngspice/models/cornerRES.lib": [
+  {
+   "section": "res_typ",
+   "subckts": 6,
+   "elements": 6,
+   "files": 2,
+   "diagnostics": {
+    "bad-param-value": 1
+   }
+  },
+  {
+   "section": "res_typ_mismatch",
+   "subckts": 6,
+   "elements": 6,
+   "files": 2,
+   "diagnostics": {
+    "bad-param-value": 1
+   }
+  },
+  {
+   "section": "res_stat",
+   "subckts": 6,
+   "elements": 6,
+   "files": 3,
+   "diagnostics": {
+    "bad-param-value": 1
+   }
+  },
+  {
+   "section": "res_bcs",
+   "subckts": 6,
+   "elements": 6,
+   "files": 2,
+   "diagnostics": {
+    "bad-param-value": 1
+   }
+  },
+  {
+   "section": "res_bcs_mismatch",
+   "subckts": 6,
+   "elements": 6,
+   "files": 2,
+   "diagnostics": {
+    "bad-param-value": 1
+   }
+  },
+  {
+   "section": "res_wcs",
+   "subckts": 6,
+   "elements": 6,
+   "files": 2,
+   "diagnostics": {
+    "bad-param-value": 1
+   }
+  },
+  {
+   "section": "res_wcs_mismatch",
+   "subckts": 6,
+   "elements": 6,
+   "files": 2,
+   "diagnostics": {
+    "bad-param-value": 1
+   }
+  },
+  {
+   "section": "res_stat_mismatch",
+   "subckts": 6,
+   "elements": 6,
+   "files": 3,
+   "diagnostics": {
+    "bad-param-value": 1
+   }
+  }
+ ],
+ "ihp-sg13g2/libs.tech/ngspice/models/cornerCAP.lib": [
+  {
+   "section": "cap_typ",
+   "subckts": 5,
+   "elements": 17,
+   "files": 4,
+   "diagnostics": {}
+  },
+  {
+   "section": "cap_typ_mismatch",
+   "subckts": 5,
+   "elements": 17,
+   "files": 4,
+   "diagnostics": {}
+  },
+  {
+   "section": "cap_typ_stat",
+   "subckts": 5,
+   "elements": 17,
+   "files": 5,
+   "diagnostics": {}
+  },
+  {
+   "section": "cap_bcs",
+   "subckts": 5,
+   "elements": 17,
+   "files": 4,
+   "diagnostics": {}
+  },
+  {
+   "section": "cap_bcs_mismatch",
+   "subckts": 5,
+   "elements": 17,
+   "files": 4,
+   "diagnostics": {}
+  },
+  {
+   "section": "cap_wcs",
+   "subckts": 5,
+   "elements": 17,
+   "files": 4,
+   "diagnostics": {}
+  },
+  {
+   "section": "cap_wcs_mismatch",
+   "subckts": 5,
+   "elements": 17,
+   "files": 4,
+   "diagnostics": {}
+  }
+ ],
+ "ihp-sg13g2/libs.tech/ngspice/models/cornerDIO.lib": [
+  {
+   "section": "dio_tt",
+   "subckts": 8,
+   "elements": 34,
+   "files": 4,
+   "diagnostics": {}
+  },
+  {
+   "section": "dio_tt_stat",
+   "subckts": 8,
+   "elements": 34,
+   "files": 5,
+   "diagnostics": {}
+  },
+  {
+   "section": "dio_ss",
+   "subckts": 8,
+   "elements": 34,
+   "files": 4,
+   "diagnostics": {}
+  },
+  {
+   "section": "dio_ff",
+   "subckts": 8,
+   "elements": 34,
+   "files": 4,
+   "diagnostics": {}
+  }
+ ],
+ "ihp-sg13g2/libs.tech/ngspice/models/cornerMOSCAP.lib": [
+  {
+   "section": "moscap_tt",
+   "subckts": 2,
+   "elements": 2,
+   "files": 3,
+   "diagnostics": {}
+  },
+  {
+   "section": "moscap_tt_mismatch",
+   "subckts": 2,
+   "elements": 2,
+   "files": 4,
+   "diagnostics": {}
+  },
+  {
+   "section": "moscap_tt_stat",
+   "subckts": 2,
+   "elements": 2,
+   "files": 4,
+   "diagnostics": {}
+  }
+ ],
+ "ihp-sg13cmos5l/libs.tech/ngspice/models/cornerMOSlv.lib": [
+  {
+   "section": "mos_tt",
+   "subckts": 4,
+   "elements": 4,
+   "files": 3,
+   "diagnostics": {}
+  },
+  {
+   "section": "mos_tt_mismatch",
+   "subckts": 4,
+   "elements": 4,
+   "files": 4,
+   "diagnostics": {}
+  },
+  {
+   "section": "mos_tt_stat",
+   "subckts": 4,
+   "elements": 4,
+   "files": 4,
+   "diagnostics": {}
+  },
+  {
+   "section": "mos_ss",
+   "subckts": 4,
+   "elements": 4,
+   "files": 3,
+   "diagnostics": {}
+  },
+  {
+   "section": "mos_ss_mismatch",
+   "subckts": 4,
+   "elements": 4,
+   "files": 4,
+   "diagnostics": {}
+  },
+  {
+   "section": "mos_ff",
+   "subckts": 4,
+   "elements": 4,
+   "files": 3,
+   "diagnostics": {}
+  },
+  {
+   "section": "mos_ff_mismatch",
+   "subckts": 4,
+   "elements": 4,
+   "files": 4,
+   "diagnostics": {}
+  },
+  {
+   "section": "mos_sf",
+   "subckts": 4,
+   "elements": 4,
+   "files": 3,
+   "diagnostics": {}
+  },
+  {
+   "section": "mos_sf_mismatch",
+   "subckts": 4,
+   "elements": 4,
+   "files": 4,
+   "diagnostics": {}
+  },
+  {
+   "section": "mos_fs",
+   "subckts": 4,
+   "elements": 4,
+   "files": 3,
+   "diagnostics": {}
+  },
+  {
+   "section": "mos_fs_mismatch",
+   "subckts": 4,
+   "elements": 4,
+   "files": 4,
+   "diagnostics": {}
+  }
+ ],
+ "ihp-sg13cmos5l/libs.tech/ngspice/models/cornerMOShv.lib": [
+  {
+   "section": "mos_tt",
+   "subckts": 3,
+   "elements": 13,
+   "files": 4,
+   "diagnostics": {
+    "behavioral-element": 1
+   }
+  },
+  {
+   "section": "mos_tt_mismatch",
+   "subckts": 3,
+   "elements": 13,
+   "files": 5,
+   "diagnostics": {
+    "behavioral-element": 1
+   }
+  },
+  {
+   "section": "mos_tt_stat",
+   "subckts": 3,
+   "elements": 13,
+   "files": 5,
+   "diagnostics": {
+    "behavioral-element": 1
+   }
+  },
+  {
+   "section": "mos_ss",
+   "subckts": 3,
+   "elements": 13,
+   "files": 4,
+   "diagnostics": {
+    "behavioral-element": 1
+   }
+  },
+  {
+   "section": "mos_ss_mismatch",
+   "subckts": 3,
+   "elements": 13,
+   "files": 5,
+   "diagnostics": {
+    "behavioral-element": 1
+   }
+  },
+  {
+   "section": "mos_ff",
+   "subckts": 3,
+   "elements": 13,
+   "files": 4,
+   "diagnostics": {
+    "behavioral-element": 1
+   }
+  },
+  {
+   "section": "mos_ff_mismatch",
+   "subckts": 3,
+   "elements": 13,
+   "files": 5,
+   "diagnostics": {
+    "behavioral-element": 1
+   }
+  },
+  {
+   "section": "mos_sf",
+   "subckts": 3,
+   "elements": 13,
+   "files": 4,
+   "diagnostics": {
+    "behavioral-element": 1
+   }
+  },
+  {
+   "section": "mos_sf_mismatch",
+   "subckts": 3,
+   "elements": 13,
+   "files": 5,
+   "diagnostics": {
+    "behavioral-element": 1
+   }
+  },
+  {
+   "section": "mos_fs",
+   "subckts": 3,
+   "elements": 13,
+   "files": 4,
+   "diagnostics": {
+    "behavioral-element": 1
+   }
+  },
+  {
+   "section": "mos_fs_mismatch",
+   "subckts": 3,
+   "elements": 13,
+   "files": 5,
+   "diagnostics": {
+    "behavioral-element": 1
+   }
+  }
+ ],
+ "ihp-sg13cmos5l/libs.tech/ngspice/models/cornerRES.lib": [
+  {
+   "section": "res_typ",
+   "subckts": 6,
+   "elements": 6,
+   "files": 2,
+   "diagnostics": {
+    "bad-param-value": 1
+   }
+  },
+  {
+   "section": "res_typ_mismatch",
+   "subckts": 6,
+   "elements": 6,
+   "files": 2,
+   "diagnostics": {
+    "bad-param-value": 1
+   }
+  },
+  {
+   "section": "res_stat",
+   "subckts": 6,
+   "elements": 6,
+   "files": 3,
+   "diagnostics": {
+    "bad-param-value": 1
+   }
+  },
+  {
+   "section": "res_bcs",
+   "subckts": 6,
+   "elements": 6,
+   "files": 2,
+   "diagnostics": {
+    "bad-param-value": 1
+   }
+  },
+  {
+   "section": "res_bcs_mismatch",
+   "subckts": 6,
+   "elements": 6,
+   "files": 2,
+   "diagnostics": {
+    "bad-param-value": 1
+   }
+  },
+  {
+   "section": "res_wcs",
+   "subckts": 6,
+   "elements": 6,
+   "files": 2,
+   "diagnostics": {
+    "bad-param-value": 1
+   }
+  },
+  {
+   "section": "res_wcs_mismatch",
+   "subckts": 6,
+   "elements": 6,
+   "files": 2,
+   "diagnostics": {
+    "bad-param-value": 1
+   }
+  },
+  {
+   "section": "res_stat_mismatch",
+   "subckts": 6,
+   "elements": 6,
+   "files": 3,
+   "diagnostics": {
+    "bad-param-value": 1
+   }
+  }
+ ],
+ "ihp-sg13cmos5l/libs.tech/ngspice/models/cornerCAP.lib": [
+  {
+   "section": "cap_typ",
+   "subckts": 2,
+   "elements": 2,
+   "files": 3,
+   "diagnostics": {}
+  },
+  {
+   "section": "cap_typ_mismatch",
+   "subckts": 2,
+   "elements": 2,
+   "files": 3,
+   "diagnostics": {}
+  },
+  {
+   "section": "cap_typ_stat",
+   "subckts": 2,
+   "elements": 2,
+   "files": 3,
+   "diagnostics": {}
+  },
+  {
+   "section": "cap_bcs",
+   "subckts": 2,
+   "elements": 2,
+   "files": 3,
+   "diagnostics": {}
+  },
+  {
+   "section": "cap_bcs_mismatch",
+   "subckts": 2,
+   "elements": 2,
+   "files": 3,
+   "diagnostics": {}
+  },
+  {
+   "section": "cap_wcs",
+   "subckts": 2,
+   "elements": 2,
+   "files": 3,
+   "diagnostics": {}
+  },
+  {
+   "section": "cap_wcs_mismatch",
+   "subckts": 2,
+   "elements": 2,
+   "files": 3,
+   "diagnostics": {}
+  }
+ ],
+ "ihp-sg13cmos5l/libs.tech/ngspice/models/cornerDIO.lib": [
+  {
+   "section": "dio_tt",
+   "subckts": 6,
+   "elements": 14,
+   "files": 3,
+   "diagnostics": {}
+  }
+ ],
+ "ihp-sg13cmos5l/libs.tech/ngspice/models/cornerMOSCAP.lib": [
+  {
+   "section": "moscap_tt",
+   "subckts": 2,
+   "elements": 2,
+   "files": 3,
+   "diagnostics": {}
+  },
+  {
+   "section": "moscap_tt_mismatch",
+   "subckts": 2,
+   "elements": 2,
+   "files": 4,
+   "diagnostics": {}
+  },
+  {
+   "section": "moscap_tt_stat",
+   "subckts": 2,
+   "elements": 2,
+   "files": 4,
+   "diagnostics": {}
+  }
+ ]
+}
