@@ -1,0 +1,6 @@
+# Keep LF everywhere: scripts and Verilog-A sources are used inside Linux containers.
+* text=auto eol=lf
+*.osdi binary
+*.npz binary
+*.raw binary
+*.png binary
