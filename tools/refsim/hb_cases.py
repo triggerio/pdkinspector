@@ -190,7 +190,13 @@ def main(argv: list[str]) -> int:
     versions = tool_versions()
     meta_path = GOLDEN / "meta.json"
     meta = json.loads(meta_path.read_text("utf-8")) if meta_path.exists() else {}
-    for name in argv or [c.name for c in CASES]:
+    exports = {c[0] for c in EXPORT_CASES}
+    for name in argv or [c.name for c in CASES] + sorted(exports):
+        if name in exports:
+            print(f"{name} (exported deck) ...", end=" ", flush=True)
+            generate_export(name)
+            print("ok")
+            continue
         print(f"{name} ...", end=" ", flush=True)
         m = generate(name)
         m["tools"] = versions
@@ -198,6 +204,83 @@ def main(argv: list[str]) -> int:
         meta_path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8", newline="\n")
         print(f"ok ({m['runtime_s']} s)")
     return 0
+
+
+# --- the exported reference netlist of the HB benches (VER-EXP-02 for HB) -----------------------
+EXPORT_CASES: list[tuple[str, str, str, dict[str, float]]] = [
+    # (case name, bench id, target, instance parameters); drive level: EXPORT_LEVEL[bench]
+    ("export_bjt_im3", "bjt.im3", "sky130_npn_05v5", {}),
+    ("export_bjt_hb_vbic", "bjt.hb", "ihp_npn13g2", {"selft": 0.0}),
+    ("export_mos_hb", "mos.hb", "sky130_nfet_fixture", {}),
+]
+#: a moderate level: at the highest default level the truncated spectra of the two solvers differ
+#: by aliasing of the strongly nonlinear residual (percent in the rectified DC current)
+EXPORT_LEVEL = {"bjt.im3": -45.0, "bjt.hb": -45.0, "mos.hb": -35.0}
+
+
+def export_dut(target_name: str, params: dict[str, float]) -> DeviceUnderTest:
+    import dataclasses
+
+    target = TARGET_BY_NAME[target_name]
+    if params:
+        target = dataclasses.replace(target, params={**target.params, **params})
+    return build(target)
+
+
+def export_engine(bench_id: str, dut: DeviceUnderTest) -> tuple[HbSolution, Rig, tuple[float, ...]]:
+    """Engine solution of the bench rig at its highest drive level, as the exported deck states."""
+    from pdkinspector.core.testbench import get_bench
+
+    bench = get_bench(bench_id)
+    resolved, vdd = bench.resolve_settings(dut, None)
+    ctx = Context(dut, resolved, vdd, polarity(dut))
+    rig = bench.rig(ctx)  # type: ignore[attr-defined]
+    f1 = float(resolved["freq"])
+    if bench_id.endswith(".im3"):
+        order = int(resolved["order"])
+        tones, spec = (f1, f1 + float(resolved["spacing"])), None
+        spec = HbSpec(tones, (order, order), "diamond")
+    else:
+        tones = (f1,)
+        spec = HbSpec(tones, (int(resolved["nharm"]),), "box")
+    amp = rig.drive_amplitude(EXPORT_LEVEL[bench_id])
+    drives = [Drive(rig.drive, i, amp, TONE_PHASE) for i in range(len(tones))]
+    (sol,) = HarmonicBalance(rig.system, spec, rig.x0).solve(drives)
+    return sol, rig, tones
+
+
+def generate_export(name: str) -> None:
+    from pdkinspector.core.export.reference import reference_netlist
+
+    _, bench_id, target, params = next(c for c in EXPORT_CASES if c[0] == name)
+    dut = export_dut(target, params)
+    text = reference_netlist(bench_id, dut, simulator="vacask", level_db=EXPORT_LEVEL[bench_id])
+    wd = WORK / name
+    wd.mkdir(parents=True, exist_ok=True)
+    (wd / "circuit.sim").write_text(text, encoding="utf-8", newline="\n")
+    # the exported deck loads the compiled models by file name: put the Linux builds next to it
+    import shutil
+
+    for f in (REPO / "models" / "osdi" / "linux_x64").glob("*.osdi"):
+        shutil.copy(f, wd / f.name)
+    res = run_in_container("vacask circuit.sim", wd)
+    out = res.stdout + res.stderr
+    if res.returncode != 0 or "aborted" in out or not (wd / "hb1.raw").exists():
+        raise RuntimeError(f"{name}: vacask failed\n{out[-3000:]}")
+    plot = read_raw(wd / "hb1.raw")[0]
+    arrays = {"freq": np.asarray(plot["frequency"]).real}
+    _, rig, _ = export_engine(bench_id, dut)
+    for n in rig.system.unknown_names:
+        if ":" not in n:
+            try:
+                arrays[n] = np.asarray(plot[vacask_name(n)])
+            except KeyError:
+                continue
+    GOLDEN.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(GOLDEN / f"{name}.npz", **arrays)
+    (GOLDEN / f"{name}.sim").write_text(text, encoding="utf-8", newline="\n")
+    for f in wd.glob("*.osdi"):
+        f.unlink()
 
 
 if __name__ == "__main__":

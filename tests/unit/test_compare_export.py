@@ -190,3 +190,20 @@ def test_standard_benches_exist_for_every_class() -> None:
 
     for cls, ids in STANDARD_BENCHES.items():
         assert ids and all(i in REGISTRY for i in ids), cls
+
+
+def test_vacask_hb_reference_deck(session) -> None:  # type: ignore[no-untyped-def]
+    dut = session.instantiate(NFET, PARAMS)
+    text = reference_netlist("mos.im3", dut, simulator="vacask", level_db=-40.0)
+    lines = text.splitlines()
+    assert lines[0] == dut.device.name  # VACASK: first line is the title
+    assert any(line.startswith("// pdkInspector") for line in lines)
+    assert any('type="sine"' in line and "freq=1000000000.0" in line for line in lines)
+    assert any("freq=1001000000.0" in line for line in lines)  # second tone, series chain
+    hb = next(line for line in lines if line.strip().startswith("analysis hb1 hb"))
+    assert 'truncate="diamond"' in hb and "immax=5" in hb
+    assert 'load "bsim4v8.osdi"' in text  # file names only, the user places the OSDI files
+    single = reference_netlist("mos.hb", dut, simulator="vacask")
+    assert 'truncate="box"' in single
+    with pytest.raises(ReferenceExportError):
+        reference_netlist("mos.id_vgs", dut, simulator="vacask")

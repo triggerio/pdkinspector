@@ -208,6 +208,7 @@ def reference_netlist(
     settings: dict[str, Any] | None = None,
     *,
     simulator: str = "ngspice",
+    level_db: float | None = None,
 ) -> str:
     """A ready-to-run deck that reproduces the data of ``bench_id`` (FR-EXP-05).
 
@@ -217,11 +218,14 @@ def reference_netlist(
     """
     from ... import __version__
 
+    if simulator == "vacask":
+        return vacask_hb_netlist(bench_id, dut, settings, level_db)
     if simulator != "ngspice":
-        raise ReferenceExportError(f"reference netlists are written for ngspice, not {simulator!r}")
+        raise ReferenceExportError(f"unknown simulator {simulator!r} (ngspice, vacask)")
     if bench_id not in SUPPORTED_BENCHES:
         raise ReferenceExportError(
-            f"no reference netlist for {bench_id}; supported: {', '.join(SUPPORTED_BENCHES)}"
+            f"no reference netlist for {bench_id}; supported: "
+            f"{', '.join(SUPPORTED_BENCHES + HB_BENCHES)} (HB with simulator='vacask')"
         )
     pl = plan_bench(bench_id, dut, settings)
     body = ngspice_deck(f"{dut.device.name} / {bench_id}", dut, pl)
@@ -238,4 +242,74 @@ def reference_netlist(
     for f in prov.get("model_files", []):  # type: ignore[attr-defined]
         header.append(f"* model file sha256 {f['sha256'][:16]}  {Path(str(f['path'])).name}")
     title, _, rest = body.partition("\n")  # the first line of a SPICE deck is its title
+    return title + "\n" + "\n".join(header) + "\n" + rest
+
+
+#: harmonic-balance benches: reproduced in VACASK ``hb`` (ngspice has no multi-tone HB)
+HB_BENCHES = ("mos.hb", "mos.im3", "bjt.hb", "bjt.im3")
+#: HB residuals have a rounding floor (1 uF blocking capacitor at GHz: ~3e-12 A); tighter
+#: tolerances than these do not converge in VACASK (see docs/validation/phase7.md)
+VACASK_HB_OPTIONS = {"gmin": 1e-12, "reltol": 1e-7, "vntol": 1e-8, "abstol": 1e-10}
+
+
+def vacask_hb_netlist(
+    bench_id: str,
+    dut: DeviceUnderTest,
+    settings: dict[str, Any] | None = None,
+    level_db: float | None = None,
+) -> str:
+    """VACASK deck of the HB test rig of ``bench_id`` at one drive level (default: the highest).
+
+    One tone for ``*.hb``, two for ``*.im3`` (a series chain of sine sources, diamond truncation
+    of the bench's order). The ``load`` lines name the compiled OSDI files; put the Linux builds
+    (``models/osdi/linux_x64``) next to the netlist.
+    """
+    from ... import __version__
+    from ..testbench.framework import Context
+    from ..testbench.linearity import _Hb
+    from .vacask import fmt, to_vacask
+
+    if bench_id not in HB_BENCHES:
+        raise ReferenceExportError(
+            f"no VACASK reference for {bench_id}; supported: {', '.join(HB_BENCHES)}"
+        )
+    bench = get_bench(bench_id)
+    assert isinstance(bench, _Hb)
+    resolved, vdd = bench.resolve_settings(dut, settings)
+    ctx = Context(dut, resolved, vdd, polarity(dut))
+    rig = bench.rig(ctx)
+    levels = ctx.values("drive_db")
+    level = float(levels[-1] if level_db is None else level_db)
+    f1 = float(resolved["freq"])
+    tones: tuple[float, ...]
+    if bench_id.endswith(".im3"):
+        order = int(resolved["order"])
+        tones = (f1, f1 + float(resolved["spacing"]))
+        harm = f'[{order}, {order}] immax={order} truncate="diamond"'
+    else:
+        tones = (f1,)
+        harm = f'[{int(resolved["nharm"])}] truncate="box"'
+    amp = rig.drive_amplitude(level)
+    control = [
+        'options rawfile="binary"',
+        "save default",
+        f"analysis hb1 hb freq=[{', '.join(fmt(f) for f in tones)}] nharm={harm} samplefac=8",
+    ]
+    text = to_vacask(
+        rig.system.circuit,
+        lambda m: m.device.library.path.name,
+        control,
+        options=dict(VACASK_HB_OPTIONS),
+        sines={rig.drive: [(amp, f) for f in tones]},
+    )
+    title, _, rest = text.partition("\n")
+    header = [
+        f"// pdkInspector {__version__}: VACASK reference of bench {bench_id}",
+        f"// device {dut.device.name}, corner {dut.corner}, {dut.temperature:g} degC, "
+        f"instance {dut.params}",
+        f"// drive level {level:g} {rig.input_unit} per tone = {amp:.6g} V peak EMF, "
+        f"source resistance {rig.rs:g} ohm",
+        "// sine sources are A*sin(wt): the cosine phasor of the engine has phase -90 degrees",
+        "// run: vacask this_file.sim  (OSDI files next to it); phasors are in hb1.raw",
+    ]
     return title + "\n" + "\n".join(header) + "\n" + rest

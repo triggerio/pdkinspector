@@ -16,9 +16,13 @@ export menu entries, CLI `report` and `reference`.
 
 ## Limits
 
-* The reference export covers DC sweeps, Y parameters and noise; no deck for the linearity
-  benches yet (VACASK `hb` is the intended target and also the missing VER-REF-HB), the capacitance
-  and C-V/R-V benches, or `mos.op`.
+* The ngspice export covers DC sweeps, Y parameters and noise. The HB benches (`mos|bjt.hb`,
+  `.im3`) are exported for VACASK `hb` (`simulator="vacask"`, one drive level, series chain of sine
+  sources, diamond/box truncation as in the bench); `tools.refsim.hb_cases` ran these exported decks
+  in the container and `test_exported_vacask_deck_reproduces_the_engine` compares the engine with
+  them at a moderate level (at the highest default levels the truncated spectra of the two solvers
+  differ by aliasing, up to 0.3 % in the rectified DC current). No deck for the Taylor benches, the
+  capacitance and C-V/R-V benches, or `mos.op`.
 * ngspice needs OSDI support for the PSP/VBIC/R3 models (the `osdi` lines are in the netlist).
 * The GUI compare tab, report and reference export were only exercised offscreen.
 * Model alternatives are the two pairs above; VBIC vs. HICUM needs HICUM sources.
