@@ -162,6 +162,78 @@
    "device": "npn13g2",
    "temperature": 27.0,
    "deck_sha256": "9d3beeb30b177753e2399bb8a8a8e3335ce8b7a53a64c05fe65677ccdfd8d5d4"
+  },
+  "sky_res_noise": {
+   "bench": "res.noise",
+   "device": "sky130_fd_pr__res_generic_po",
+   "temperature": 27.0,
+   "deck_sha256": "73f8fc3860abe041692a83dad98c579687fe5be3d44ac64837a0a028eecebfef"
+  },
+  "ihp_rsil_noise": {
+   "bench": "res.noise",
+   "device": "rsil",
+   "temperature": 27.0,
+   "deck_sha256": "bb22ae56538353e1b4b6707a8f97b9c4e41ba7782d49627000c749001b5f9dca"
+  },
+  "sky_pfet_nf": {
+   "bench": "mos.nf",
+   "device": "sky130_fd_pr__pfet_01v8",
+   "temperature": 27.0,
+   "deck_sha256": "cbcbc1541e2f6a4b17ca6c9badc4496dcb4c9f9a3f8c6eb9a386ec324ab342e8"
+  },
+  "sky_npn_nf": {
+   "bench": "bjt.nf",
+   "device": "sky130_fd_pr__npn_05v5_w1p00l1p00",
+   "temperature": 27.0,
+   "deck_sha256": "78a2709d6491d51a97ca49a8e2ac599f59bf6197f8a925ef9db3462024791d8e"
+  },
+  "sky_npn_noise": {
+   "bench": "bjt.noise",
+   "device": "sky130_fd_pr__npn_05v5_w1p00l1p00",
+   "temperature": 27.0,
+   "deck_sha256": "ea2479ef4695ec15a2e3d49578a93180595df7746b4d474d66e5f461bb9c9c03"
+  },
+  "gf_nfet_nf": {
+   "bench": "mos.nf",
+   "device": "nfet_03v3",
+   "temperature": 27.0,
+   "deck_sha256": "0a2aacf0aadc98a255f73aafc56082127624a199d0a87aa24fb7f13422e0595d"
+  },
+  "ihp_nmos_nf": {
+   "bench": "mos.nf",
+   "device": "sg13_lv_nmos",
+   "temperature": 27.0,
+   "deck_sha256": "3ff15e5ad95c69a086d53adcec0eda940963c7879fdda137b5c40811a038c99c"
+  },
+  "ihp_nmos_noise": {
+   "bench": "mos.noise",
+   "device": "sg13_lv_nmos",
+   "temperature": 27.0,
+   "deck_sha256": "2f1beb78db745dcf023ff0f29b70761c7cdd5159ae44f564de130e83157e07a6"
+  },
+  "ihp_npn_nf": {
+   "bench": "bjt.nf",
+   "device": "npn13g2",
+   "temperature": 27.0,
+   "deck_sha256": "eb30a97399a3e859db24c183bca792465a207a74dcbcbc92c2173c76a9dd74c2"
+  },
+  "sky_nfet_noise": {
+   "bench": "mos.noise",
+   "device": "sky130_fd_pr__nfet_01v8",
+   "temperature": 27.0,
+   "deck_sha256": "71f2213e1e66f140a55317b97b39aa380fe93d1b7aa735ad75d7cc55d6408b6a"
+  },
+  "sky_nfet_nf": {
+   "bench": "mos.nf",
+   "device": "sky130_fd_pr__nfet_01v8",
+   "temperature": 27.0,
+   "deck_sha256": "0892184df91f7c9e7a57a0a51e7107d578c4fd8baedb12a12a349098d1dd4578"
+  },
+  "ihp_npn_nf_isothermal": {
+   "bench": "bjt.nf",
+   "device": "npn13g2",
+   "temperature": 27.0,
+   "deck_sha256": "e85d582aea87e7661e09ffd2b8e3a43c72fa457b2240aee82e5c328eefcf337f"
   }
  }
 }

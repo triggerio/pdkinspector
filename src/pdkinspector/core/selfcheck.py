@@ -94,13 +94,33 @@ def check_ac_vs_dc(
     )
 
 
-def check_scaling_m(dut: DeviceUnderTest, bias: dict[str, float], limit: float = 1e-6) -> Check:
-    """VER-SELF-04: ``m = 2`` doubles the terminal currents."""
-    one = terminal_currents(dut.at(params={"m": 1.0}), bias)
-    two = terminal_currents(dut.at(params={"m": 2.0}), bias)
+def _noise_matrix(dut: DeviceUnderTest, bias: dict[str, float], freq: float) -> np.ndarray:
+    from .analysis.noise import port_noise_currents
+
+    roles = _all_roles(dut)
+    ckt, sources = dut.circuit(bias)
+    system = ckt.compile()
+    op = solve_op(system)
+    pn = port_noise_currents(system, op.x, [freq], [sources[r] for r in roles])
+    return np.asarray(pn.CY[0])
+
+
+def check_scaling_m(
+    dut: DeviceUnderTest, bias: dict[str, float], limit: float = 1e-6, noise_freq: float = 1e6
+) -> Check:
+    """VER-SELF-04: ``m = 2`` doubles the terminal currents and the noise PSDs."""
+    d1, d2 = dut.at(params={"m": 1.0}), dut.at(params={"m": 2.0})
+    one = terminal_currents(d1, bias)
+    two = terminal_currents(d2, bias)
     big = max(abs(v) for v in one.values()) or 1.0
     value = max(abs(two[r] - 2 * one[r]) for r in one) / (2 * big)
-    return Check("VER-SELF-04", value <= limit, value, limit, "m = 2 doubles the currents")
+    n1, n2 = _noise_matrix(d1, bias, noise_freq), _noise_matrix(d2, bias, noise_freq)
+    nbig = float(np.abs(n2).max())
+    if nbig > 0:
+        value = max(value, float(np.abs(n2 - 2 * n1).max()) / nbig)
+    return Check(
+        "VER-SELF-04", value <= limit, value, limit, "m = 2 doubles the currents and noise PSDs"
+    )
 
 
 def check_mos_symmetry(
@@ -164,3 +184,56 @@ def standard_checks(
     else:
         attempt(check_passive, dut, bias)
     return out
+
+
+def check_twiss(
+    dut: DeviceUnderTest,
+    bias: dict[str, float],
+    freq: float = 1e8,
+    limit: float = 1e-3,
+) -> Check:
+    """VER-SELF-07: for a passive device at temperature T the short-circuit noise correlation is
+    ``C_Y = 2kT (Y + Y^H)`` (one-sided). Relative deviation from the largest entry. Excess noise
+    (flicker, shot noise of a biased junction) shows up as a deviation by design."""
+    from .analysis.noise import K_BOLTZMANN, port_noise_currents
+
+    roles = _all_roles(dut)
+    ckt, sources = dut.circuit(bias)
+    system = ckt.compile()
+    op = solve_op(system)
+    pn = port_noise_currents(system, op.x, [freq], [sources[r] for r in roles])
+    Y = pn.Y[0]
+    expect = 2 * K_BOLTZMANN * (dut.temperature + 273.15) * (Y + Y.conj().T)
+    big = float(np.abs(expect).max()) or 1.0
+    value = float(np.abs(pn.CY[0] - expect).max()) / big
+    return Check("VER-SELF-07", value <= limit, value, limit, "noise equals the thermal noise of Y")
+
+
+def check_nf_consistency(par, limit_db: float = 0.01) -> Check:  # type: ignore[no-untyped-def]
+    """VER-SELF-08: NF(Ys) >= NFmin on a grid of source admittances, equality at Yopt, and the
+    brute-force minimum over the grid is not below NFmin."""
+    worst = 0.0
+    gs = np.logspace(-4, -1, 31)
+    bs = np.linspace(-0.05, 0.05, 41)
+    ys = (gs[:, None] + 1j * bs[None, :]).ravel()
+    for k in range(len(par.freqs)):
+        sel = type(par)(
+            par.freqs[k : k + 1],
+            par.Rn[k : k + 1],
+            par.Yopt[k : k + 1],
+            par.Fmin[k : k + 1],
+            par.Gu[k : k + 1],
+            par.Ycor[k : k + 1],
+            par.CA[k : k + 1],
+        )
+        nf_grid = sel.nf_db(ys)
+        below = float(np.max(par.nfmin_db[k] - nf_grid))  # > 0 would violate NF >= NFmin
+        at_opt = float(abs(sel.nf_db(par.Yopt[k : k + 1])[0] - par.nfmin_db[k]))
+        worst = max(worst, below, at_opt)
+    return Check(
+        "VER-SELF-08",
+        worst <= limit_db,
+        worst,
+        limit_db,
+        "NF(Ys) >= NFmin with equality at Yopt (dB)",
+    )

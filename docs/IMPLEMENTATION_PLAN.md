@@ -565,3 +565,24 @@ Recorded as they come up; each entry says what changed and why.
     (a new request cancels the previous), 300 ms debounce, results cached per
     (device, corner, temperature, parameters, settings). Reference overlay reads
     `tests/golden/bench` (development aid). Offscreen smoke tests in `tests/gui`.
+
+### Phase 6 (2026-11-07)
+
+30. **Noise engine** (`core/analysis/noise.py`): noise sources are the OSDI sources (`load_noise`
+    at the frequency, one-sided A²/Hz, nodes mapped through the instance's unknown map) plus 4kT/R
+    of the linear resistors (temperature coefficients included). `output_noise` uses the adjoint
+    (one transposed solve per frequency, contribution of every source from the adjoint vector);
+    `port_noise_currents` returns Y and the short-circuit noise correlation `C_Y` of voltage-source
+    ports with the per-source shares; `noise_parameters` converts to the ABCD form with
+    `T = [[0, -1/Y21], [1, -Y11/Y21]]` and returns NFmin, Rn, Yopt, Ycor, Gu, F(Ys).
+    `exclude=("flicker",)` leaves sources out; `t0` is the source temperature of F (290 K default).
+31. **Benches:** `mos.noise|nf|nf_id`, `bjt.noise|nf|nf_ic`, `res.noise`, `cap.noise`,
+    `diode.noise` (`testbench/noise.py`). Current noise is the short-circuit noise at the driven
+    port; input-referred voltage noise divides by |Y21|; the flicker corner is the log-interpolated
+    crossing of flicker and all other contributions; gamma_eff = S_white / (4kT |Re Y21|).
+32. **Self-checks:** VER-SELF-07 (Twiss/Bosma, runs with res/cap noise), VER-SELF-08 (NF ≥ NFmin on
+    a grid, equality at Yopt, runs with the NF benches), VER-SELF-04 extended to noise PSDs.
+33. **ngspice reference for noise** (`ngspice_bench`, `sp ... 1` plus `.noise`): `sp` gives Y, Cy,
+    NF, NFmin, Rn, Sopt (two ports required, hence `p`/`n` for passives); a current probe
+    (F source into 1 kΩ, `noisy=0`) gives the flicker-complete drain/collector noise from `.noise`.
+    Conventions and quirks of ngspice are in DISC-010…013.

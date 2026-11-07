@@ -41,7 +41,18 @@ def deck(case: RefCase, dut: DeviceUnderTest, pl: Plan) -> str:
     first = (pl.sweeps[0].bias if pl.sweeps else pl.ac[0].bias) if (pl.sweeps or pl.ac) else {}
     names = dut.source_plan(first)
     lines = [emit(dut.flat, title=f"bench {case.name}", temperature=dut.temperature).rstrip("\n")]
-    lines += [f"{n} {port} 0 dc {v!r} ac 0" for n, _, port, v in names]
+    noise_run = next((r for r in pl.ac if r.noise), None)
+
+    def portspec(role: str) -> str:
+        if noise_run is None or role not in noise_run.ports:
+            return ""
+        return f" portnum {noise_run.ports.index(role) + 1} z0 50"
+
+    lines += [f"{n} {port} 0 dc {v!r} ac 0{portspec(role)}" for n, role, port, v in names]
+    if noise_run is not None:
+        sense = next(n for n, role, _, _ in names if role == noise_run.sense)
+        # current-noise probe for .noise: the current through the sense source, mirrored into 1 kohm
+        lines += [f"fnz 0 nzo {sense} 1", "rnz nzo 0 1k noisy=0"]
     ctl = [".control", "set numdgt=17", "set wr_vecnames"]
     lines.append(".options reltol=1e-9 vntol=1e-12 abstol=1e-15 itl1=500 itl2=500")
     src_of = {role: n for n, role, _, _ in reversed(names)}  # first source of every role
@@ -61,6 +72,18 @@ def deck(case: RefCase, dut: DeviceUnderTest, pl: Plan) -> str:
         set_dc(run.bias)
         f = run.freqs
         ppd = round((len(f) - 1) / math.log10(f[-1] / f[0]))
+        if run.noise:
+            n = len(run.ports)
+            for nm, role, _, _ in names:
+                ctl.append(f"alter {nm} acmag = {1 if role == run.ports[0] else 0}")
+            ctl.append(f"noise v(nzo) {src_of[run.ports[0]]} dec {ppd} {f[0]!r} {f[-1]!r} 1")
+            ctl.append("setplot noise1")
+            ctl.append(f"wrdata nz_{k}.txt onoise_spectrum")
+            for nm, _, _, _ in names:
+                ctl.append(f"alter {nm} acmag = 0")
+            ctl.append(f"sp dec {ppd} {f[0]!r} {f[-1]!r} 1")
+            ctl.append(f"wrdata sp_{k}.txt " + " ".join(noise_vectors(n)))
+            continue
         for j, port in enumerate(run.ports):
             for n, _, _, _ in names:
                 ctl.append(f"alter {n} acmag = {1 if n == src_of[port] else 0}")
@@ -68,6 +91,14 @@ def deck(case: RefCase, dut: DeviceUnderTest, pl: Plan) -> str:
             ctl.append(f"wrdata ac_{k}_{j}.txt " + " ".join(f"i({src_of[r]})" for r in run.ports))
     ctl += [".endc", ".end"]
     return "\n".join(lines + ctl) + "\n"
+
+
+def noise_vectors(n: int) -> list[str]:
+    """Vectors written by ngspice's ``sp ... 1``: Y, noise correlation Cy, and for two-ports
+    NF [dB], NFmin [dB], Rn [ohm], Sopt (reflection coefficient, z0 = 50 ohm)."""
+    ij = [(i, j) for i in range(1, n + 1) for j in range(1, n + 1)]
+    out = [f"Y_{i}_{j}" for i, j in ij] + [f"Cy_{i}_{j}" for i, j in ij]
+    return out + (["NF", "NFmin", "Rn", "SOpt"] if n == 2 else [])
 
 
 def _table(path: Path) -> np.ndarray:
@@ -110,6 +141,19 @@ def run(cases: list[RefCase]) -> dict[str, dict[str, object]]:
                 arrays[f"{sw.key}|i_{r}"] = -t[:, 2 * n + 1]  # current into the device
             arrays[f"{sw.key}|values"] = t[:, 0]
         for k, ac in enumerate(pl.ac):
+            if ac.noise:
+                t = _table(d / f"sp_{k}.txt")
+                if len(t) != len(ac.freqs):
+                    raise RuntimeError(f"{case.name}: sp run gave {len(t)} points")
+                names_ = noise_vectors(len(ac.ports))
+                for idx, nm in enumerate(names_):
+                    arrays[f"{ac.key}|{nm}"] = t[:, 3 * idx + 1] + 1j * t[:, 3 * idx + 2]
+                arrays[f"{ac.key}|freq"] = t[:, 0]
+                nz = _table(d / f"nz_{k}.txt")
+                if len(nz) != len(ac.freqs):
+                    raise RuntimeError(f"{case.name}: .noise run gave {len(nz)} points")
+                arrays[f"{ac.key}|onoise"] = nz[:, 1]  # V/sqrt(Hz) across 1 kohm
+                continue
             y = np.zeros((len(ac.freqs), len(ac.ports), len(ac.ports)), dtype=complex)
             for j in range(len(ac.ports)):
                 t = _table(d / f"ac_{k}_{j}.txt")

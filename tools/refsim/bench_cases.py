@@ -77,6 +77,9 @@ def _pdk(name: str, bench: str, entry: str, section: str, device: str, params: d
 
 N15 = {"l": 0.15, "w": 1.0}
 P15 = {"l": 0.15, "w": 3.0}
+NF_FREQ = {"start": 1e7, "stop": 1e11, "points": 41, "log": True}  # 10 points/decade
+NOISE_F = {"vgs": 1.0, "vds": 0.9, "freq": {"start": 1.0, "stop": 1e10, "points": 51, "log": True}}
+NF_MOS = {"vgs": 1.0, "vds": 0.9, "freq": NF_FREQ}
 BJT_AC = {"vbe": 0.8, "vce": 1.5, "freq": AC_FREQ}
 
 CASES: list[RefCase] = [
@@ -112,6 +115,19 @@ CASES: list[RefCase] = [
     _pdk("ihp_npn_mag_isothermal", "bjt.mag", IHP_HBT, "hbt_typ", "npn13g2", {"selft": 0.0}, BJT_AC),
     _pdk("ihp_rsil_z", "res.z_vs_f", IHP_RES, "res_typ", "rsil", {}, {"freq": {"start": 1e6, "stop": 1e11, "points": 51, "log": True}}),
     _pdk("ihp_rfcmim_q", "cap.q_vs_f", IHP_CAP, "cap_typ", "cap_rfcmim", {}, {"freq": {"start": 1e6, "stop": 1e11, "points": 51, "log": True}}),
+    # --- noise (VER-REF-NOISE) ----------------------------------------------------------------
+    _fx("sky_nfet_nf", "mos.nf", NFET, {"l": 0.5, "w": 10.0}, NF_MOS),
+    _fx("sky_nfet_noise", "mos.noise", NFET, {"l": 0.5, "w": 10.0}, NOISE_F),
+    _fx("sky_pfet_nf", "mos.nf", PFET, {"l": 0.5, "w": 20.0}, NF_MOS),
+    _pdk("sky_npn_nf", "bjt.nf", SKY, "tt", NPN, {}, {"vbe": 0.75, "vce": 2.0, "freq": NF_FREQ}),
+    _pdk("sky_npn_noise", "bjt.noise", SKY, "tt", NPN, {}, {"vbe": 0.75, "vce": 2.0, "freq": NOISE_F["freq"]}),
+    _pdk("gf_nfet_nf", "mos.nf", GF, "typical", "nfet_03v3", {"l": 0.5e-6, "w": 10e-6}, {"vgs": 1.2, "vds": 1.65, "freq": NF_FREQ}, pre=(GF_PRE,)),
+    _pdk("ihp_nmos_nf", "mos.nf", IHP_LV, "mos_tt", "sg13_lv_nmos", {"l": 0.13e-6, "w": 1e-6, "ng": 4.0}, {"vgs": 0.7, "vds": 0.6, "freq": NF_FREQ}, osdi=True),
+    _pdk("ihp_nmos_noise", "mos.noise", IHP_LV, "mos_tt", "sg13_lv_nmos", {"l": 0.13e-6, "w": 1e-6}, {"vgs": 0.7, "vds": 0.6, "freq": NOISE_F["freq"]}, osdi=True),
+    _pdk("ihp_npn_nf", "bjt.nf", IHP_HBT, "hbt_typ", "npn13g2", {}, {"vbe": 0.85, "vce": 1.5, "freq": NF_FREQ}),
+    _pdk("ihp_npn_nf_isothermal", "bjt.nf", IHP_HBT, "hbt_typ", "npn13g2", {"selft": 0.0}, {"vbe": 0.85, "vce": 1.5, "freq": NF_FREQ}),
+    _pdk("sky_res_noise", "res.noise", SKY, "tt", "sky130_fd_pr__res_generic_po", {"l": 10.0, "w": 1.0}, {"freq": NOISE_F["freq"]}),
+    _pdk("ihp_rsil_noise", "res.noise", IHP_RES, "res_typ", "rsil", {}, {"freq": NOISE_F["freq"]}),
 ]  # fmt: skip
 CASE_BY_NAME = {c.name: c for c in CASES}
 
@@ -169,6 +185,8 @@ class AcRun:
     bias: dict[str, float]
     ports: tuple[str, ...]
     freqs: tuple[float, ...]
+    sense: str = ""  # role whose current noise ngspice's .noise measures through an F source
+    noise: bool = False  # ngspice ``sp`` with noise: Y, noise correlation, NF, NFmin, Rn, Sopt
 
 
 @dataclass(frozen=True)
@@ -220,6 +238,16 @@ def plan(case: RefCase, dut: DeviceUnderTest) -> Plan:
     elif b == "bjt.mag":
         bias = {"c": pol * s["vce"], "b": pol * s["vbe"], "e": 0.0, "s": pol * s["vbs"]}
         ac.append(AcRun("y", bias, ("b", "c"), _t(_values(s["freq"]))))
+    elif b in ("mos.noise", "mos.nf"):
+        bias = {"d": pol * s["vds"], "g": pol * s["vgs"], "s": 0.0, "b": pol * s["vbs"]}
+        ac.append(AcRun("noise", bias, ("g", "d"), _t(_values(s["freq"])), "d", True))
+    elif b in ("bjt.noise", "bjt.nf"):
+        bias = {"c": pol * s["vce"], "b": pol * s["vbe"], "e": 0.0, "s": pol * s["vbs"]}
+        ac.append(AcRun("noise", bias, ("b", "c"), _t(_values(s["freq"])), "c", True))
+    elif b in ("res.noise", "cap.noise"):
+        bias = {"p": float(s["v"]), "n": 0.0, "b": float(s["vb"])}
+        # ngspice's sp needs two ports; with n as port 2 at 0 V, entry (1, 1) is the one-port quantity
+        ac.append(AcRun("noise", bias, ("p", "n"), _t(_values(s["freq"])), "p", True))
     elif b in ("res.z_vs_f", "cap.q_vs_f"):
         bias = {"p": float(s["v"]), "n": 0.0, "b": float(s["vb"])}
         ac.append(AcRun("y", bias, ("p",), _t(_values(s["freq"]))))

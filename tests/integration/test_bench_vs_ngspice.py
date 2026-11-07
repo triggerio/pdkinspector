@@ -25,7 +25,8 @@ from ..conftest import GOLDEN
 
 GOLD = GOLDEN / "bench"
 META = json.loads((GOLD / "meta.json").read_text(encoding="utf-8"))
-NAMES = sorted(META["cases"])
+NOISE = {"mos.noise", "mos.nf", "bjt.noise", "bjt.nf", "res.noise", "cap.noise"}  # see test_noise_*
+NAMES = sorted(n for n in META["cases"] if CASE_BY_NAME[n].bench not in NOISE)
 needs_pdk = pytest.mark.skipif(not PDK_DIR.exists(), reason="PDK copy .pdk/ not present")
 
 SAME = {"dc_rel": 1e-4, "dc_abs": 1e-14, "y_rel": 1e-3}
@@ -181,5 +182,5 @@ def test_golden_set_covers_dc_ac_and_all_pdks() -> None:
     }  # fmt: skip
     temps = {c.temperature for c in CASE_BY_NAME.values()}
     assert {-40.0, 27.0, 125.0} <= temps
-    assert set(NAMES) == set(CASE_BY_NAME)
+    assert set(NAMES) == {n for n, c in CASE_BY_NAME.items() if c.bench not in NOISE}
     _ = plan

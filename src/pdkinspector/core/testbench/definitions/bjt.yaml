@@ -85,3 +85,39 @@ benches:
       vbs: 0.0
       freq: {start: 1.0e6, stop: 1.0e12, points: 121, log: true}
       z0: 50.0
+
+  - id: bjt.noise
+    title: Noise (collector current)
+    category: noise
+    description: >
+      Short-circuit collector noise current (one-sided ASD), the input-referred base voltage noise,
+      the contribution of every noise source and the flicker corner.
+    settings:
+      vbe: 0.85
+      vce: "vdd"
+      vbs: 0.0
+      freq: {start: 1.0, stop: 1.0e10, points: 101, log: true}
+      f_white: 1.0e6
+
+  - id: bjt.nf
+    title: Noise figure and noise parameters
+    category: noise
+    description: NFmin, Rn, Gamma_opt and NF(z0) versus frequency (source at 290 K).
+    settings:
+      vbe: 0.85
+      vce: "vdd"
+      vbs: 0.0
+      freq: {start: 1.0e6, stop: 1.0e11, points: 51, log: true}
+      z0: 50.0
+      f_ref: 1.0e9
+
+  - id: bjt.nf_ic
+    title: NFmin and Rn versus Ic
+    category: noise
+    description: NFmin, NF(z0), Rn and |Gamma_opt| at one frequency along a Vbe sweep.
+    settings:
+      vbe: {start: 0.7, stop: 0.95, points: 15}
+      vce: "vdd"
+      vbs: 0.0
+      freq: 1.0e9
+      z0: 50.0

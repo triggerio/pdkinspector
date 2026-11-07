@@ -83,3 +83,38 @@ Format: VERIFICATION.md §8. Newest last.
 | Observation | DC: 7e-5 (27 °C) and up to 2.3 % at −40 °C and high injection (Ic = 1.7 mA); the 2 % gate is exceeded only there. AC: with self-heating the low-frequency Y differs by up to 15 % of the largest entry below about 100 MHz, above 300 MHz both agree to 1e-2; with `selft = 0` the whole 1 MHz … 1 THz range agrees to 1.6e-6. |
 | Root cause | The thermal network (rth/cth) is the difference: the built-in VBIC treats the self-heating feedback of the small-signal response differently from the compiled model below the thermal pole. pdkInspector's low-frequency Y equals the DC derivative including self-heating (VER-SELF-03 passes at 3e-10) and equals VACASK on the same model (phase 2), so the OSDI result is the self-consistent one. The 2.3 % at −40 °C is the temperature scaling of the VBIC parameters (also visible as 3.2e-3 at lower current in the phase-3 DC comparison). |
 | Decision | Accepted. Gate for `ihp_npn_beta_m40c`: 3 % (documented, was 2 %); `ihp_npn_mag` is compared above 300 MHz, the isothermal variant over the full range. |
+
+## DISC-010 — ngspice has no BSIM4 `TNOIMOD = 1`
+
+| | |
+|---|---|
+| Cases | `sky_nfet_nf`, `sky_nfet_noise`, `sky_pfet_nf` (sky130 sets `tnoimod = 1`, `fnoimod = 1`) |
+| Observation | The channel thermal noise differs by a factor of 6.5 (S_id 5.4e-23 A²/Hz in ngspice vs. 8.3e-24 A²/Hz here at Vgs = 1.0 V, Vds = 0.9 V, W/L = 10/0.5 µm). Flicker noise agrees to 0.9 % where it dominates (f ≤ 1 kHz). gf180mcu (`tnoimod = 0`, `fnoimod = 1`) agrees: Cy to 8e-4 of the largest entry, NFmin to 1e-7 dB, Rn to 0.3 %. |
+| Root cause | ngspice prints "TNOIMOD=1 is not supported" (also with `version = 4.8`) and uses the `tnoimod = 0` formula; the OSDI model implements the holistic model. VACASK runs the same OSDI code (VER-OSDI-04 matches per source). |
+| Decision | The three sky130 cases are compared in the flicker region only (3 %); thermal-noise correctness of `bsim4v8` with `tnoimod = 1` rests on VER-OSDI-04 (same code as VACASK) and on the gf180mcu agreement for the common code path. |
+
+## DISC-011 — BJT flicker noise: ngspice built-in vs. `bjt.va`
+
+| | |
+|---|---|
+| Cases | `sky_npn_noise` (sky130 `npn_05v5`, `kf = 6.2e-11`, `af = 1.52`) |
+| Observation | White noise (shot, thermal) agrees to 2e-4. Flicker noise of the OSDI model is 12 % lower at 1 Hz (ratio 0.879, approaching 1 as thermal noise takes over). |
+| Root cause | Not isolated; the two implementations use `kf·I_b^af/f` with slightly different base-current definitions. |
+| Decision | Accepted (gate 15 % for different model code). The tool follows the OSDI model. |
+
+## DISC-012 — built-in VBIC (ngspice): noise of `rbp`
+
+| | |
+|---|---|
+| Cases | `ihp_npn_nf`, `ihp_npn_nf_isothermal` (IHP `npn13g2`) |
+| Observation | At 10 MHz ngspice's output noise is 1.98e-8 V/√Hz, the OSDI model gives 1.78e-8 (−10 %, −20 % in power). Per-source comparison: transport shot noise, `rbx`, `rbi`, `re` agree to 0.2 %; ngspice's `rbp` contributes as much as `rbx` (8.8e-9 V/√Hz) while the OSDI model gives 8e-14 V/√Hz, as expected for a resistor in the base of the (off) parasitic transistor. The difference is the same with `selft = 0`. |
+| Root cause | The parasitic base resistance `rbp` couples to the output in ngspice's built-in VBIC noise although it carries no bias current. Believed to be an ngspice defect; not investigated further. |
+| Decision | Accepted; IHP VBIC noise is gated at 30 % (Cy), 0.2 dB (NFmin), 35 % (Rn), 1.3 dB (NF at 50 ohm) up to 10 GHz. DISC-009 (self-heating) adds to the Y-parameter part below the thermal pole. |
+
+## DISC-013 — ngspice `.noise` of resistors; ngspice reference conventions
+
+| | |
+|---|---|
+| Observation | (1) For resistor models `.noise` through a current probe gives a value that differs by a constant factor (1.43 for sky130 `res_generic_po`, 25 for IHP `rsil`) from the `sp`-noise result, which equals 4kT·Re(Y) to 1e-7 (the Twiss/Bosma theorem). (2) ngspice's `sp` noise of built-in models contains no flicker noise (`.noise` does; OSDI models do in both). (3) ngspice defines NF, NFmin and Rn with the *circuit temperature* (300.15 K) as source temperature, the IEEE definition uses 290 K. |
+| Decision | (1) Resistor references use `sp` only. (2) The `sp` comparison excludes flicker sources for built-in models; flicker is compared via `.noise`. (3) `noise_parameters(..., t0=300.15)` in the reference tests; the tool's default is 290 K. |
+

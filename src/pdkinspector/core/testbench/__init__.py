@@ -8,5 +8,6 @@ from .framework import REGISTRY, TestBench, benches_for, get_bench
 # importing the modules registers their benches
 from . import active as _active  # noqa: F401  isort: skip
 from . import passive as _passive  # noqa: F401  isort: skip
+from . import noise as _noise  # noqa: F401  isort: skip
 
 __all__ = ["REGISTRY", "TestBench", "benches_for", "get_bench"]

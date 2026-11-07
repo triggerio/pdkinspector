@@ -31,6 +31,16 @@ benches:
       freq: {start: 1.0e6, stop: 1.0e11, points: 101, log: true}
       v: 0.1
       vb: 0.0
+  - id: res.noise
+    title: Noise
+    category: noise
+    description: >
+      Short-circuit current noise of the one-port, its sources, and the excess over the thermal
+      noise 4kT Re(Y) of the same admittance (1 = purely thermal).
+    settings:
+      freq: {start: 1.0, stop: 1.0e10, points: 81, log: true}
+      v: 0.0
+      vb: 0.0
 ---
 class: capacitor
 benches:
@@ -65,6 +75,14 @@ benches:
       freq: {start: 1.0e6, stop: 1.0e11, points: 101, log: true}
       v: 0.0
       vb: 0.0
+  - id: cap.noise
+    title: Noise
+    category: noise
+    description: Short-circuit current noise of the one-port and the excess over 4kT Re(Y).
+    settings:
+      freq: {start: 1.0, stop: 1.0e10, points: 81, log: true}
+      v: 0.0
+      vb: 0.0
 ---
 class: diode
 benches:
@@ -82,3 +100,13 @@ benches:
     settings:
       v: {start: -1.0, stop: 0.6, points: 41}
       freq: 1.0e6
+
+  - id: diode.noise
+    title: Noise
+    category: noise
+    description: >
+      Short-circuit current noise at a forward bias voltage and its ratio to the full shot noise
+      2qI.
+    settings:
+      freq: {start: 1.0, stop: 1.0e10, points: 81, log: true}
+      v: 0.7

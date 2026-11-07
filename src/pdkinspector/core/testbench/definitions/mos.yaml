@@ -91,3 +91,41 @@ benches:
       vbs: 0.0
       freq: {start: 1.0e6, stop: 1.0e12, points: 121, log: true}
       z0: 50.0
+
+  - id: mos.noise
+    title: Noise (drain current)
+    category: noise
+    description: >
+      Short-circuit drain noise current (one-sided ASD), the input-referred gate voltage noise
+      (divided by |Y21|), the contribution of every noise source and the flicker corner.
+    settings:
+      vgs: "0.6*vdd"
+      vds: "0.6*vdd"
+      vbs: 0.0
+      freq: {start: 1.0, stop: 1.0e10, points: 101, log: true}
+      f_white: 1.0e6
+
+  - id: mos.nf
+    title: Noise figure and noise parameters
+    category: noise
+    description: >
+      NFmin, Rn, Gamma_opt and the noise figure for a source impedance z0 versus frequency
+      (Hillbrand-Russer from the noise correlation matrix of the Y-parameters; source at 290 K).
+    settings:
+      vgs: "0.6*vdd"
+      vds: "0.6*vdd"
+      vbs: 0.0
+      freq: {start: 1.0e6, stop: 1.0e11, points: 51, log: true}
+      z0: 50.0
+      f_ref: 1.0e9
+
+  - id: mos.nf_id
+    title: NFmin and Rn versus Id
+    category: noise
+    description: NFmin, NF(z0), Rn and |Gamma_opt| at one frequency along a Vgs sweep.
+    settings:
+      vgs: {start: 0.3, stop: "vdd", points: 15}
+      vds: "0.6*vdd"
+      vbs: 0.0
+      freq: 1.0e9
+      z0: 50.0

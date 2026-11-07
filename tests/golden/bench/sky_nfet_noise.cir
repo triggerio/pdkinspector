@@ -1,0 +1,33 @@
+bench sky_nfet_noise
+msky130_fd_pr__nfet_01v8 d g s b sky130_fd_pr__nfet_01v8__model_6 l=5e-07 w=9.999999999999999e-06 nf=1.0 ad=0.0 as=0.0 pd=0.0 ps=0.0 nrd=0.0 nrs=0.0 sa=0.0 sb=0.0 sd=0.0 m=1.0
+.model sky130_fd_pr__nfet_01v8__model_6 nmos lmin=2.5e-07 lmax=5e-07 wmin=7e-06 wmax=0.0001 level=54.0 version=4.5 binunit=2.0 mobmod=0.0 capmod=2.0 igcmod=0.0 igbmod=0.0 geomod=0.0 diomod=1.0 rdsmod=0.0 rbodymod=1.0 rgatemod=0.0 permod=1.0 acnqsmod=0.0 trnqsmod=0.0 fnoimod=1.0 tnoimod=1.0 tempmod=0.0 toxe=4.148e-09 toxm=4.148e-09 dtox=0.0 epsrox=3.9 xj=1.5e-07 ngate=1e+23 ndep=1.7e+17 nsd=1e+20 rsh=1.0 rshg=0.1 wint=2.1859e-08 lint=1.1932e-08 vth0=0.5254411003 lvth0=1.570679116e-09 wvth0=6.566827542e-07 pvth0=-1.569992447e-13 k1=0.5733572999 lk1=-8.891569812e-09 wk1=-2.346183834e-06 pk1=8.887682595e-13 k2=-0.04124433183 lk2=2.51804228e-09 wk2=7.188101962e-07 pk2=-2.516941442e-13 k3=2.0 k3b=0.54 w0=0.0 dvt0=0.0 dvt1=0.53 dvt2=-0.032 dvt0w=-3.58 dvt1w=1670600.0 dvt2w=0.068 dsub=0.2608544335 ldsub=-5.232627283e-09 wdsub=-8.540599614e-08 pdsub=5.230339683e-13 minv=0.0 voffl=5.8197729e-09 lpe0=1.0325e-07 lpeb=-7.082e-08 vbm=-3.0 dvtp0=0.0 dvtp1=0.0 phin=0.0 cdsc=0.0 cdscb=0.0 cdscd=0.0054 cit=0.0 voff=-0.1000421031 lvoff=2.594596381e-10 wvoff=-1.874716975e-07 pvoff=-2.593462075e-14 nfactor=2.753747772 lnfactor=-7.213529842e-10 wnfactor=1.941378547e-07 pnfactor=7.210376231e-14 eta0=-0.03611397891 weta0=3.659797201e-06 etab=-0.000553829175 letab=1.859865862e-11 wetab=5.311487409e-09 petab=-1.859052765e-15 u0=0.02991463485 lu0=1.946544869e-10 wu0=-5.531066347e-09 pu0=-1.945693879e-14 ua=-9.104153604e-10 lua=1.695603236e-17 wua=-1.53554935e-15 pua=-1.694861952e-21 ub=1.754640735e-18 lub=-1.064246927e-26 wub=1.49047461e-24 pub=1.063781659e-30 uc=7.380749713e-11 luc=-5.924295007e-20 wuc=5.062814353e-17 puc=5.921705023e-24 ud=0.0 up=0.0 lp=1.0 eu=1.67 vtl=0.0 xn=3.0 vsat=79100.68385 lvsat=-0.0007722104313 wvsat=0.08989229878 pvsat=7.718728363e-08 a0=1.207060381 wa0=2.037770596e-06 ags=0.4506321897 lags=3.963926782e-08 wags=1.330306265e-05 pags=-3.962193833e-12 a1=0.0 a2=0.42385546 b0=0.0 b1=0.0 keta=0.001079528043 lketa=3.771231919e-10 wketa=-1.206320433e-07 pketa=-3.769583212e-14 dwg=0.0 dwb=0.0 pclm=0.5524057554 lpclm=4.014281679e-09 wpclm=6.74129619e-07 ppclm=-4.012526715e-13 pdiblc1=0.2847083853 lpdiblc1=2.840836336e-08 wpdiblc1=1.052455833e-05 ppdiblc1=-2.839594379e-12 pdiblc2=0.004856343117 lpdiblc2=2.852550623e-11 wpdiblc2=-4.383054714e-09 ppdiblc2=-2.851303545e-15 pdiblcb=-0.0385317487 lpdiblcb=6.442952699e-09 wpdiblcb=1.352583289e-06 ppdiblcb=-6.440135969e-13 drout=0.598495027 ldrout=-1.614757321e-08 wdrout=-3.847819773e-06 pdrout=1.614051381e-12 pscbe1=834072956.0 lpscbe1=-7.705121978 wpscbe1=-3405.805999 ppscbe1=0.0007701753453 pscbe2=1e-12 pvag=0.0 delta=0.01 fprout=0.0 pdits=0.0 pditsl=0.0 pditsd=0.0 lambda=0.0 lc=5e-09 rdsw=65.968 rsw=0.0 rdw=0.0 rdswmin=0.0 rdwmin=0.0 rswmin=0.0 prwb=0.0 prwg=0.021507 wr=1.0 alpha0=-6.438818033e-07 lalpha0=1.082416053e-13 walpha0=6.735871957e-11 palpha0=-1.081942843e-17 alpha1=0.85 beta0=13.51261868 lbeta0=-1.053422766e-08 wbeta0=3.472294548e-05 pbeta0=1.052962231e-12 agidl=0.0 bgidl=2300000000.0 cgidl=0.5 egidl=0.8 toxref=4.148e-09 dlcig=0.0 aigbacc=1.0 bigbacc=0.0 cigbacc=0.0 nigbacc=0.0 aigbinv=0.35 bigbinv=0.03 cigbinv=0.006 eigbinv=1.1 nigbinv=0.0 aigc=0.43 bigc=0.054 cigc=0.075 aigsd=0.43 bigsd=0.054 cigsd=0.075 nigc=0.0 poxedge=1.0 pigcd=1.0 ntox=1.0 vfbsdoff=0.0 dlc=9.87908e-09 dwc=0.0 xpart=0.0 cgso=2.449068e-10 cgdo=2.449068e-10 cgbo=1e-13 cgdl=0.0 cgsl=0.0 clc=1e-07 cle=0.6 cf=1.4067e-12 ckappas=0.6 vfbcv=-1.0 acde=0.4 moin=6.9 noff=3.4037 voffcv=-0.17287 xrcrg1=12.0 xrcrg2=1.0 rbpb=50.0 rbpd=50.0 rbps=50.0 rbdb=50.0 rbsb=50.0 gbmin=1e-12 ef=0.84 noia=2.5e+42 noib=0.0 noic=0.0 em=41000000.0 ntnoi=1.0 lintnoi=-1e-07 af=1.0 kf=0.0 tnoia=15000000.0 tnoib=9900000.0 rnoia=0.94 rnoib=0.26 xl=0.0 xw=0.0 dmcg=0.0 dmdg=0.0 dmcgt=0.0 xgw=0.0 xgl=0.0 ngcon=1.0 jss=0.00275 jsws=6e-10 ijthsfwd=0.1 ijthsrev=0.1 bvs=11.7 xjbvs=1.0 pbs=0.729 cjs=0.001339749237 mjs=0.44 pbsws=0.2 cjsws=3.67354204e-11 mjsws=0.0009 pbswgs=0.95578 cjswgs=2.38232788e-10 mjswgs=0.8 tnom=30.0 kt1=-0.328521674 lkt1=4.803878418e-10 wkt1=4.539688434e-07 pkt1=-4.801778259e-14 kt2=-0.04748635604 lkt2=1.247759616e-10 wkt2=1.037317342e-07 pkt2=-1.24721412e-14 at=117680.1617 lat=0.0008860214216 wat=-0.2738963741 pat=-8.856340708e-08 ute=-1.698659221 lute=-1.798263502e-08 wute=-1.623367921e-06 pute=1.797477337e-12 ua1=4.605278602e-10 lua1=-1.088335838e-17 wua1=2.480129244e-15 pua1=1.08786004e-21 ub1=-4.886624463e-19 lub1=-1.391607233e-26 wub1=-7.661404497e-24 pub1=1.39099885e-30 uc1=4.720982253e-11 luc1=-3.343445632e-18 wuc1=-1.076907545e-15 puc1=3.341983944e-22 kt1l=0.0 prt=0.0 tvoff=0.0 njs=1.2928 tpb=0.0012287 tcj=0.000792 tpbsw=0.0 tcjsw=1e-05 tpbswg=0.0 tcjswg=0.0 xtis=2.0 tvfbsdoff=0.0 ll=0.0 wl=0.0 lln=1.0 wln=1.0 lw=0.0 ww=0.0 lwn=1.0 wwn=1.0 lwl=0.0 wwl=0.0 llc=0.0 wlc=0.0 lwc=0.0 wwc=0.0 lwlc=0.0 wwlc=0.0 saref=1.25e-06 sbref=1.24e-06 kvth0=9.8e-09 lkvth0=0.0 wkvth0=2e-07 pkvth0=0.0 llodvth=0.0 wlodvth=1.0 wlod=0.0 stk2=0.0 lodk2=1.0 lodeta0=1.0 ku0=-2.7e-08 lku0=0.0 wku0=0.0 pku0=0.0 tku0=0.0 llodku0=0.0 wlodku0=1.0 kvsat=0.2 steta0=0.0
+.temp 27.0
+v_d d 0 dc 0.9 ac 0 portnum 2 z0 50
+v_g g 0 dc 1.0 ac 0 portnum 1 z0 50
+v_s s 0 dc 0.0 ac 0
+v_b b 0 dc 0.0 ac 0
+fnz 0 nzo v_d 1
+rnz nzo 0 1k noisy=0
+.options reltol=1e-9 vntol=1e-12 abstol=1e-15 itl1=500 itl2=500
+.control
+set numdgt=17
+set wr_vecnames
+alter v_d dc = 0.9
+alter v_g dc = 1.0
+alter v_s dc = 0.0
+alter v_b dc = 0.0
+alter v_d acmag = 0
+alter v_g acmag = 1
+alter v_s acmag = 0
+alter v_b acmag = 0
+noise v(nzo) v_g dec 5 1.0 10000000000.0 1
+setplot noise1
+wrdata nz_0.txt onoise_spectrum
+alter v_d acmag = 0
+alter v_g acmag = 0
+alter v_s acmag = 0
+alter v_b acmag = 0
+sp dec 5 1.0 10000000000.0 1
+wrdata sp_0.txt Y_1_1 Y_1_2 Y_2_1 Y_2_2 Cy_1_1 Cy_1_2 Cy_2_1 Cy_2_2 NF NFmin Rn SOpt
+.endc
+.end

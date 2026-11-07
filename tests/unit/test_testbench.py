@@ -76,7 +76,7 @@ def test_every_specified_bench_has_an_implementation() -> None:
 def test_benches_for_a_class_keep_declaration_order() -> None:
     ids = [b.id for b in benches_for("mos")]
     assert ids[:3] == ["mos.op", "mos.id_vgs", "mos.id_vds"]
-    assert [b.id for b in benches_for("diode")] == ["diode.iv", "diode.cv"]
+    assert [b.id for b in benches_for("diode")] == ["diode.iv", "diode.cv", "diode.noise"]
     assert benches_for("other") == []
 
 
@@ -342,3 +342,58 @@ def test_geometry_presets_stay_inside_the_limits(session) -> None:  # type: igno
         assert g.w_min <= p["w"] * 1e-6 * 1.0000001 <= g.w_max
     assert presets["minimum"]["l"] < presets["large"]["l"]
     assert Path(".").exists()
+
+
+# --- noise benches -----------------------------------------------------------------------------
+def no_failed_checks(result) -> None:  # type: ignore[no-untyped-def]
+    assert not result.failed_checks, [str(c) for c in result.failed_checks]
+
+
+def test_bjt_noise_is_shot_noise_with_gamma_one_half(session) -> None:  # type: ignore[no-untyped-def]
+    """Ideal BJT: S_ic = 2qIc and gm = qIc/kT, so S_ic / (4kT gm) = 1/2 (white region)."""
+    r = run(session, "bjt_gp", "bjt.noise")
+    assert r.scalars["gamma_eff"].value == pytest.approx(0.5, rel=2e-2)
+    assert {c.group for c in r.curves} >= {"Ic noise current", "contributions"}
+    no_failed_checks(r)
+
+
+def test_bjt_noise_figure_benches(session) -> None:  # type: ignore[no-untyped-def]
+    r = run(session, "bjt_gp", "bjt.nf")
+    assert r.scalars["NFmin_ref"].value > 0
+    assert r.scalars["NF50_ref"].value >= r.scalars["NFmin_ref"].value
+    no_failed_checks(r)  # VER-SELF-08: NF >= NFmin, equality at Yopt
+    s = run(session, "bjt_gp", "bjt.nf_ic")
+    assert s.curve("NFmin").y.min() == pytest.approx(s.scalars["NFmin_best"].value)
+
+
+def test_mos_noise_and_flicker_corner(session) -> None:  # type: ignore[no-untyped-def]
+    r = run(session, NFET, "mos.noise", {"l": 0.5, "w": 10.0})
+    asd = r.curve("Id noise")
+    assert asd.y[0] > asd.y[-1]  # 1/f noise at low frequency
+    fc = r.scalars["flicker_corner"].value
+    assert 1.0 < fc < 1e11
+    vn = r.curve("Vg noise (input-referred)")
+    assert vn.y.min() > 0
+    no_failed_checks(r)
+
+
+def test_mos_noise_figure_benches(session) -> None:  # type: ignore[no-untyped-def]
+    r = run(session, NFET, "mos.nf", {"l": 0.5, "w": 10.0})
+    assert np.all(r.curve("NFmin").y <= r.curve("NF(50 ohm)").y + 1e-9)
+    assert r.scalars["Rn_ref"].value > 0
+    no_failed_checks(r)
+    s = run(session, NFET, "mos.nf_id", {"l": 0.5, "w": 10.0})
+    assert len(s.curve("NFmin").x) == len(s.curve("Rn").x)
+
+
+def test_passive_noise_is_thermal(session) -> None:  # type: ignore[no-untyped-def]
+    r = run(session, "res_rc", "res.noise")
+    assert r.scalars["excess_lowest"].value == pytest.approx(1.0, abs=1e-6)
+    no_failed_checks(r)  # VER-SELF-07 (Twiss)
+    c = run(session, "cap_rs", "cap.noise")
+    no_failed_checks(c)
+
+
+def test_diode_noise_is_full_shot_noise(session) -> None:  # type: ignore[no-untyped-def]
+    r = run(session, "dio_a", "diode.noise")
+    assert r.scalars["shot_factor_high_f"].value == pytest.approx(1.0, rel=1e-3)
