@@ -192,7 +192,7 @@ def generate(name: str) -> dict[str, object]:
         if old.is_file():
             old.unlink()
     text, circuit, an = netlist(name, wd)
-    (wd / "circuit.sim").write_text(text)
+    (wd / "circuit.sim").write_text(text, encoding="utf-8", newline="\n")
     t0 = time.time()
     res = run_in_container("vacask circuit.sim", wd)
     if res.returncode != 0 or "aborted" in res.stdout or "failed" in res.stdout.lower():
@@ -211,7 +211,7 @@ def generate(name: str) -> dict[str, object]:
     out = GOLDEN / name
     out.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(out / "vacask.npz", v=V, i=cur, y=Y)
-    (out / "circuit.sim").write_text(text)
+    (out / "circuit.sim").write_text(text, encoding="utf-8", newline="\n")
     return {
         "case": name,
         "nodes": nodes,
@@ -228,7 +228,9 @@ def main(argv: list[str]) -> int:
         print(f"{name} ...", end=" ", flush=True)
         meta = generate(name)
         meta["tools"] = versions
-        (GOLDEN / name / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")
+        (GOLDEN / name / "meta.json").write_text(
+            json.dumps(meta, indent=2) + "\n", encoding="utf-8", newline="\n"
+        )
         print(f"ok ({meta['runtime_s']} s)")
     return 0
 
