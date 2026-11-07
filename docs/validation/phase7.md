@@ -31,3 +31,28 @@ the previous solution with the amplitude ratio for follow-up levels. Now sky130 
 1.1 s, `bjt.im3` 2.6 s; IHP npn13g2: 0.9 s and 2.9 s; all self-checks pass
 (`test_linear_start_and_amplitude_predictor_need_few_iterations`). The "~40 s" statement above
 is obsolete. NFR-03 (25-point two-tone sweep < 10 s) still has to be measured (VER-PKG-02).
+
+## VER-REF-HB closed (2026-11-08): engine vs. VACASK `hb`
+
+`tools/refsim/hb_cases.py` writes the linearity rigs (bias choke, source resistance, blocking
+capacitor, output short) as VACASK netlists (`vsource type="sine"`, `analysis hb`, two tones as a
+series chain of sources, `to_vacask(sines=…)`) and stores the phasors of every circuit node and
+branch current in `tests/golden/hb` (netlists included). Cases: sky130 nfet fixture (BSIM4) one and
+two tone, sky130 npn (SPICE BJT) one and two tone, IHP npn13g2 (VBIC 5T, `selft = 0`) one tone;
+3 drive levels (2 for the two-tone cases) from -50 to -20 dBm; box (7/8 harmonics) and diamond
+(order 5) truncation. `tests/integration/test_hb_vs_vacask.py` solves the same rigs with the
+engine and compares every line up to order `max - 2` (relative to `max(|ref|, floor)`, floor =
+1e-6 V / 1e-8 A and -60 dBc of the largest line of the kind):
+
+| line | worst observed | tolerance |
+|---|---|---|
+| DC | 1.6e-6 | 1e-5 |
+| fundamentals | 3.3e-4 | 1e-3 |
+| orders 2 … max-2 | 6e-3 (npn two-tone, -38 dBm, order 3) | 1e-2 |
+
+The two highest orders of a truncation differ by aliasing (VACASK picks the best 2n-1 points of
+an oversampled pool, the engine uses a regular tone-phase grid) and are not compared. Notes:
+VACASK does not converge with the DC/AC reference tolerances (1e-10/1e-12/1e-14): the HB residual
+has a rounding floor of ~3e-12 A from the 1 µF blocking capacitor at GHz, so the HB references use
+`reltol 1e-7, vntol 1e-8, abstol 1e-10`. Xyce `.HB` (built-in models) is not part of this
+reference; the gate item is closed with VACASK (same OSDI models) only.

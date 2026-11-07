@@ -1,0 +1,144 @@
+{
+  "nfet_1tone": {
+    "case": "nfet_1tone",
+    "levels_dbm": [
+      -50.0,
+      -35.0,
+      -20.0
+    ],
+    "tones": [
+      1000000000.0
+    ],
+    "harmonics": [
+      7
+    ],
+    "truncation": "box",
+    "options": {
+      "gmin": 1e-12,
+      "reltol": 1e-07,
+      "vntol": 1e-08,
+      "abstol": 1e-10
+    },
+    "runtime_s": 1.4,
+    "tools": {
+      "vacask": "This is vacask fb8cc20.",
+      "ngspice": "ngspice-47",
+      "xyce": "Xyce Release 7.10-opensource",
+      "openvaf": "OpenVAF-Reloaded osdi_0.5_20260820-26-gdd05b5e-dirty"
+    }
+  },
+  "nfet_2tone": {
+    "case": "nfet_2tone",
+    "levels_dbm": [
+      -45.0,
+      -30.0
+    ],
+    "tones": [
+      1000000000.0,
+      1001000000.0
+    ],
+    "harmonics": [
+      5,
+      5
+    ],
+    "truncation": "diamond",
+    "options": {
+      "gmin": 1e-12,
+      "reltol": 1e-07,
+      "vntol": 1e-08,
+      "abstol": 1e-10
+    },
+    "runtime_s": 1.4,
+    "tools": {
+      "vacask": "This is vacask fb8cc20.",
+      "ngspice": "ngspice-47",
+      "xyce": "Xyce Release 7.10-opensource",
+      "openvaf": "OpenVAF-Reloaded osdi_0.5_20260820-26-gdd05b5e-dirty"
+    }
+  },
+  "npn_1tone": {
+    "case": "npn_1tone",
+    "levels_dbm": [
+      -50.0,
+      -40.0,
+      -30.0
+    ],
+    "tones": [
+      1000000000.0
+    ],
+    "harmonics": [
+      8
+    ],
+    "truncation": "box",
+    "options": {
+      "gmin": 1e-12,
+      "reltol": 1e-07,
+      "vntol": 1e-08,
+      "abstol": 1e-10
+    },
+    "runtime_s": 1.3,
+    "tools": {
+      "vacask": "This is vacask fb8cc20.",
+      "ngspice": "ngspice-47",
+      "xyce": "Xyce Release 7.10-opensource",
+      "openvaf": "OpenVAF-Reloaded osdi_0.5_20260820-26-gdd05b5e-dirty"
+    }
+  },
+  "npn_2tone": {
+    "case": "npn_2tone",
+    "levels_dbm": [
+      -50.0,
+      -38.0
+    ],
+    "tones": [
+      1000000000.0,
+      1001000000.0
+    ],
+    "harmonics": [
+      5,
+      5
+    ],
+    "truncation": "diamond",
+    "options": {
+      "gmin": 1e-12,
+      "reltol": 1e-07,
+      "vntol": 1e-08,
+      "abstol": 1e-10
+    },
+    "runtime_s": 1.3,
+    "tools": {
+      "vacask": "This is vacask fb8cc20.",
+      "ngspice": "ngspice-47",
+      "xyce": "Xyce Release 7.10-opensource",
+      "openvaf": "OpenVAF-Reloaded osdi_0.5_20260820-26-gdd05b5e-dirty"
+    }
+  },
+  "vbic_1tone": {
+    "case": "vbic_1tone",
+    "levels_dbm": [
+      -50.0,
+      -40.0,
+      -30.0
+    ],
+    "tones": [
+      1000000000.0
+    ],
+    "harmonics": [
+      8
+    ],
+    "truncation": "box",
+    "options": {
+      "gmin": 1e-12,
+      "reltol": 1e-07,
+      "vntol": 1e-08,
+      "abstol": 1e-10
+    },
+    "runtime_s": 1.3,
+    "tools": {
+      "vacask": "This is vacask fb8cc20.",
+      "ngspice": "ngspice-47",
+      "xyce": "Xyce Release 7.10-opensource",
+      "openvaf": "OpenVAF-Reloaded osdi_0.5_20260820-26-gdd05b5e-dirty"
+    }
+  }
+}

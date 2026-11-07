@@ -49,8 +49,14 @@ def to_vacask(
     osdi_file: Callable[[OsdiModel], str],
     control: Sequence[str],
     options: dict[str, ParamValue] | None = None,
+    sines: dict[str, list[tuple[float, float]]] | None = None,
 ) -> str:
-    """Netlist text. ``osdi_file(model)`` returns the path written into ``load``."""
+    """Netlist text. ``osdi_file(model)`` returns the path written into ``load``.
+
+    ``sines`` turns voltage sources into sine sources for harmonic balance: ``{name: [(ampl,
+    freq), ...]}``; several tones become a series chain of sources (the DC value stays with the
+    first). The sine is ``ampl * sin(2 pi f t)``, i.e. the cosine phasor ``-j * ampl``.
+    """
     lines = [circuit.title or "pdkinspector circuit", "ground 0"]
     builtins = set()
     for el in circuit.elements.values():
@@ -93,6 +99,18 @@ def to_vacask(
             lines.append(f"{name} ({nodes}) capacitor c={fmt(el.c)}")
         elif isinstance(el, Inductor):
             lines.append(f"{name} ({nodes}) inductor l={fmt(el.l)}")
+        elif isinstance(el, VSource) and sines and el.name.lower() in {s.lower() for s in sines}:
+            tones = next(v for k, v in sines.items() if k.lower() == el.name.lower())
+            mids = [f"{name}_m{i}" for i in range(len(tones) - 1)]
+            chain = [el.nodes[0], *mids, el.nodes[1]]
+            for i, (ampl, freq) in enumerate(tones):
+                dc = el.dc if i == 0 else 0.0
+                nm = name if i == 0 else f"{name}_t{i}"
+                pair = f"{_node(chain[i])} {_node(chain[i + 1])}"
+                lines.append(
+                    f'{nm} ({pair}) vsource dc={fmt(dc)} type="sine" sinedc={fmt(dc)} '
+                    f"ampl={fmt(ampl)} freq={fmt(freq)}"
+                )
         elif isinstance(el, (VSource, ISource)):
             kind = "vsource" if isinstance(el, VSource) else "isource"
             mag, ph = abs(el.ac), math.degrees(cmath.phase(el.ac)) if el.ac else 0.0
