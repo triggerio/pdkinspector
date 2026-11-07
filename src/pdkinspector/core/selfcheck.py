@@ -1,0 +1,166 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Internal consistency checks (method D, VER-SELF-01…06).
+
+They need no reference simulator and run at runtime: a failing check puts a warning on the plot.
+Each function returns a :class:`~.results.Check`; ``limit`` is the pass criterion of the item.
+
+* VER-SELF-01 KCL: the terminal currents of the device sum to zero.
+* VER-SELF-02 charge conservation: rows and columns of the admittance matrix (conductance and
+  capacitance) of all terminals sum to zero.
+* VER-SELF-03 AC at low frequency equals the DC derivative.
+* VER-SELF-04 scaling: ``m = 2`` doubles currents and admittances.
+* VER-SELF-05 MOS symmetry: swapping drain and source reverses the drain current.
+* VER-SELF-06 passives: reciprocity ``Y12 = Y21`` and passivity ``eig(Y + Y^H) >= 0``.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+
+import numpy as np
+
+from .analysis.ac import port_admittance
+from .analysis.op import solve_op
+from .results import Check
+from .session import DeviceUnderTest
+
+
+def _all_roles(dut: DeviceUnderTest) -> list[str]:
+    return [r for r in dut.roles if r not in dut.OPEN_ROLES]
+
+
+def terminal_currents(dut: DeviceUnderTest, bias: dict[str, float]) -> dict[str, float]:
+    """DC terminal currents *into* the device at every role (ideal voltage sources)."""
+    ckt, sources = dut.circuit(bias)
+    system = ckt.compile()
+    op = solve_op(system)
+    return {r: -float(op.x[system.branch(s)]) for r, s in sources.items()}
+
+
+def check_kcl(dut: DeviceUnderTest, bias: dict[str, float], limit: float = 1e-9) -> Check:
+    """VER-SELF-01: sum of terminal currents relative to the largest one."""
+    cur = terminal_currents(dut, bias)
+    big = max(abs(c) for c in cur.values()) or 1.0
+    value = abs(sum(cur.values())) / big
+    return Check("VER-SELF-01", value <= limit, value, limit, "terminal currents sum to zero")
+
+
+def admittance_matrix(
+    dut: DeviceUnderTest, bias: dict[str, float], freq: float, roles: Sequence[str] | None = None
+) -> tuple[np.ndarray, list[str]]:
+    """Y at ``freq`` over ``roles`` (default: every driven terminal)."""
+    roles = list(roles or _all_roles(dut))
+    ckt, sources = dut.circuit(bias)
+    system = ckt.compile()
+    op = solve_op(system)
+    Y = port_admittance(system, op.x, [freq], [sources[r] for r in roles])[0]
+    return Y, roles
+
+
+def check_charge_conservation(
+    dut: DeviceUnderTest, bias: dict[str, float], freq: float = 1e6, limit: float = 1e-6
+) -> Check:
+    """VER-SELF-02: rows and columns of Y (all terminals) sum to zero, relative to max |Y|."""
+    Y, _ = admittance_matrix(dut, bias, freq)
+    big = float(np.abs(Y).max()) or 1.0
+    value = max(float(np.abs(Y.sum(axis=0)).max()), float(np.abs(Y.sum(axis=1)).max())) / big
+    return Check("VER-SELF-02", value <= limit, value, limit, "rows/columns of Y sum to zero")
+
+
+def check_ac_vs_dc(
+    dut: DeviceUnderTest,
+    bias: dict[str, float],
+    out_role: str,
+    in_role: str,
+    step: float = 1e-3,
+    limit: float = 1e-4,
+) -> Check:
+    """VER-SELF-03: ``Re Y_out,in`` at 1 Hz equals ``dI_out/dV_in`` from DC central differences
+    (Richardson-extrapolated with two step sizes)."""
+    Y, _ = admittance_matrix(dut, bias, 1.0, [in_role, out_role])
+    y_ac = float(Y[1, 0].real)
+
+    def deriv(h: float) -> float:
+        lo = terminal_currents(dut, {**bias, in_role: bias.get(in_role, 0.0) - h})[out_role]
+        hi = terminal_currents(dut, {**bias, in_role: bias.get(in_role, 0.0) + h})[out_role]
+        return (hi - lo) / (2 * h)
+
+    d1, d2 = deriv(step), deriv(step / 2)
+    dc = (4 * d2 - d1) / 3  # Richardson
+    scale = max(abs(dc), abs(y_ac), 1e-30)
+    value = abs(y_ac - dc) / scale
+    return Check(
+        "VER-SELF-03", value <= limit, value, limit, f"low-f Y({out_role},{in_role}) vs. DC"
+    )
+
+
+def check_scaling_m(dut: DeviceUnderTest, bias: dict[str, float], limit: float = 1e-6) -> Check:
+    """VER-SELF-04: ``m = 2`` doubles the terminal currents."""
+    one = terminal_currents(dut.at(params={"m": 1.0}), bias)
+    two = terminal_currents(dut.at(params={"m": 2.0}), bias)
+    big = max(abs(v) for v in one.values()) or 1.0
+    value = max(abs(two[r] - 2 * one[r]) for r in one) / (2 * big)
+    return Check("VER-SELF-04", value <= limit, value, limit, "m = 2 doubles the currents")
+
+
+def check_mos_symmetry(
+    dut: DeviceUnderTest, vg: float, vx: float, polarity: float = 1.0, limit: float = 1e-3
+) -> Check:
+    """VER-SELF-05: ``Id(Vd, Vg, Vs, Vb) = -Id(Vs, Vg, Vd, Vb)``: applying the drain and source
+    voltages the other way round reverses the drain current. Only meaningful for symmetric
+    devices (equal ``ad``/``as`` and parasitics); an asymmetric layout fails by design."""
+    p = polarity
+    a = terminal_currents(dut, {"d": p * vx, "g": p * vg, "s": 0.0, "b": 0.0})
+    b = terminal_currents(dut, {"d": 0.0, "g": p * vg, "s": p * vx, "b": 0.0})
+    big = max(abs(a["d"]), abs(b["d"]), 1e-30)
+    value = abs(a["d"] + b["d"]) / big
+    return Check(
+        "VER-SELF-05", value <= limit, value, limit, "drain/source exchange reverses the current"
+    )
+
+
+def check_passive(
+    dut: DeviceUnderTest,
+    bias: dict[str, float],
+    freqs: Sequence[float] = (1e3, 1e6, 1e9),
+    limit: float = 1e-6,
+) -> Check:
+    """VER-SELF-06: reciprocity ``Y12 = Y21`` (relative to max |Y|) and passivity: the smallest
+    eigenvalue of ``Y + Y^H`` is not below ``-limit * max|Y|``."""
+    worst = 0.0
+    for f in freqs:
+        Y, _ = admittance_matrix(dut, bias, f)
+        big = float(np.abs(Y).max()) or 1.0
+        recip = float(np.abs(Y - Y.T).max()) / big
+        eig = float(np.linalg.eigvalsh(Y + Y.conj().T).min()) / big
+        worst = max(worst, recip, max(-eig, 0.0))
+    return Check("VER-SELF-06", worst <= limit, worst, limit, "reciprocal and passive")
+
+
+def standard_checks(
+    dut: DeviceUnderTest,
+    bias: dict[str, float],
+    *,
+    pair: tuple[str, str] | None = None,
+    active: bool = True,
+) -> list[Check]:
+    """The checks that run with a bench: KCL, charge conservation, AC vs. DC for ``pair``
+    (output role, input role) and ``m`` scaling for active devices; reciprocity/passivity for
+    passives. A check that cannot run (e.g. no convergence) is reported as failed."""
+    out: list[Check] = []
+
+    def attempt(fn, *args, **kw):  # type: ignore[no-untyped-def]
+        try:
+            out.append(fn(*args, **kw))
+        except Exception as exc:
+            out.append(Check(getattr(fn, "__name__", "check"), False, float("nan"), 0.0, str(exc)))
+
+    attempt(check_kcl, dut, bias)
+    attempt(check_charge_conservation, dut, bias)
+    if active:
+        if pair is not None:
+            attempt(check_ac_vs_dc, dut, bias, *pair)
+        attempt(check_scaling_m, dut, bias)
+    else:
+        attempt(check_passive, dut, bias)
+    return out

@@ -281,6 +281,22 @@ class Elaborator:
         self._run_frame(frame, flat, 0)
         return flat
 
+    def elaborate_instance(
+        self,
+        letter: str,
+        model: str,
+        nodes: tuple[str, ...],
+        params: Mapping[str, float] | None = None,
+    ) -> FlatNetlist:
+        """Flatten one device of a stand-alone model card: ``<letter>1 nodes... model params``."""
+        flat = FlatNetlist(scale=self.scale, diagnostics=self.diags, ports=nodes)
+        text = tuple((k.lower(), repr(float(v))) for k, v in (params or {}).items())
+        inst = Instance(f"{letter}1", (*nodes, model.lower()), text, SourceLoc("<instance>", 0))
+        frame = _Frame(self.global_scope, (), {}, None)
+        frame.instances = [inst]
+        self._run_frame(frame, flat, 0)
+        return flat
+
     def default_params(self, name: str) -> dict[str, tuple[str, Value | None, bool]]:
         """Instance parameters of subcircuit ``name`` with their defaults.
 

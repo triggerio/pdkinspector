@@ -1,0 +1,84 @@
+# Resistor, capacitor and diode benches. A passive is driven at its first terminal (role p / a); the
+# second terminal and the bulk are at 0 V unless stated.
+class: resistor
+benches:
+  - id: res.r_vs_v
+    title: R versus V
+    category: dc
+    description: >
+      Resistance V/I versus voltage across the device; R0 and the voltage coefficients
+      R = R0 (1 + VC1 V + VC2 V^2) from a quadratic fit.
+    settings:
+      v: {start: -1.0, stop: 1.0, points: 41}
+      vb: 0.0
+
+  - id: res.r_vs_t
+    title: R versus temperature
+    category: dc
+    description: >
+      Resistance versus temperature at a small voltage; R = R0 (1 + TC1 dT + TC2 dT^2) with
+      dT = T - Tref.
+    settings:
+      temperature: {start: -40.0, stop: 125.0, points: 12}
+      tref: 27.0
+      v: 0.1
+
+  - id: res.z_vs_f
+    title: Impedance versus frequency
+    category: rf
+    description: "|Z|, phase, Re/Im and Q = Im(Z)/Re(Z) of the one-port versus frequency."
+    settings:
+      freq: {start: 1.0e6, stop: 1.0e11, points: 101, log: true}
+      v: 0.1
+      vb: 0.0
+---
+class: capacitor
+benches:
+  - id: cap.c_vs_v
+    title: C versus V
+    category: ac
+    description: >
+      Capacitance Im(Y)/w at a low frequency and DC leakage versus bias voltage; C0 and the voltage
+      coefficients C = C0 (1 + VC1 V + VC2 V^2).
+    settings:
+      v: {start: -1.0, stop: 1.0, points: 41}
+      freq: 1.0e6
+      vb: 0.0
+
+  - id: cap.c_vs_t
+    title: C versus temperature
+    category: ac
+    description: Capacitance versus temperature, C = C0 (1 + TC1 dT + TC2 dT^2).
+    settings:
+      temperature: {start: -40.0, stop: 125.0, points: 12}
+      tref: 27.0
+      freq: 1.0e6
+      v: 0.0
+
+  - id: cap.q_vs_f
+    title: Q and ESR versus frequency
+    category: rf
+    description: >
+      Quality factor Q = Im(Y)/Re(Y), effective capacitance and equivalent series resistance
+      ESR = Re(1/Y) versus frequency.
+    settings:
+      freq: {start: 1.0e6, stop: 1.0e11, points: 101, log: true}
+      v: 0.0
+      vb: 0.0
+---
+class: diode
+benches:
+  - id: diode.iv
+    title: I-V
+    category: dc
+    description: Diode current versus forward voltage (anode at the swept voltage).
+    settings:
+      v: {start: -1.0, stop: 1.0, points: 81}
+
+  - id: diode.cv
+    title: C-V
+    category: ac
+    description: Junction capacitance Im(Y)/w at a low frequency versus voltage.
+    settings:
+      v: {start: -1.0, stop: 0.6, points: 41}
+      freq: 1.0e6

@@ -1,0 +1,32 @@
+bench ihp_rfcmim_q
+cic1 plus bn c=1e-18 m=1.0
+cic2 minus bn c=1e-18 m=1.0
+lskin plus 2 l=1.6722734e-12 m=1.0
+rskin plus 2 r=0.20375912000000002 m=1.0
+lmim 2 3 l=6.591300308847586e-12 m=1.0
+rmim 3 4 r=0.552298442 m=1.0
+cmim 4 5 cmim_core l=7.0 w=7.0 scale=1.0 m=1.0
+cox 5 51 c=2.30978703e-15 m=1.0
+csub 51 bn c=5.399304661270001e-14 m=1.0
+rsub 51 bn r=594.7089417899999 m=1.0
+lfeed 5 minus l=5.3057837088475866e-12 m=1.0
+rdummy 5 bn r=1000000000.0 m=1.0
+.model cmim_core c tc1=3.6e-06 tc2=2e-09 tnom=27.0 cj=1.5e-15 cjsw=4e-17
+.temp 27.0
+v_p plus 0 dc 0.0 ac 0
+v_n minus 0 dc 0.0 ac 0
+v_b bn 0 dc 0.0 ac 0
+.options reltol=1e-9 vntol=1e-12 abstol=1e-15 itl1=500 itl2=500
+.control
+set numdgt=17
+set wr_vecnames
+alter v_p dc = 0.0
+alter v_n dc = 0.0
+alter v_b dc = 0.0
+alter v_p acmag = 1
+alter v_n acmag = 0
+alter v_b acmag = 0
+ac dec 10 1000000.0 100000000000.0
+wrdata ac_0_0.txt i(v_p)
+.endc
+.end

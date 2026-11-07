@@ -119,7 +119,8 @@ def mason_u(Y: npt.ArrayLike) -> Array:
     Y = _c(Y)
     num = np.abs(Y[..., 1, 0] - Y[..., 0, 1]) ** 2
     den = 4 * (Y[..., 0, 0].real * Y[..., 1, 1].real - Y[..., 0, 1].real * Y[..., 1, 0].real)
-    return np.asarray(num / den)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return np.asarray(num / den)  # inf for a unilateral two-port
 
 
 def rollett_k(Y: npt.ArrayLike) -> Array:

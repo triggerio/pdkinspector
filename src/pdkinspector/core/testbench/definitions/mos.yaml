@@ -1,0 +1,93 @@
+# MOSFET test benches (SPEC 4.5). Voltages are magnitudes referred to the source; PMOS is driven
+# with negative voltages and reported as magnitudes. `vdd` is the nominal supply guess of the device
+# (override with the setting `vdd`).
+class: mos
+benches:
+  - id: mos.op
+    title: Operating point
+    category: dc
+    description: >
+      Terminal currents and the model's own operating-point variables (gm, gds, capacitances, vth, ...)
+      at one bias point.
+    settings:
+      vgs: "0.6*vdd"
+      vds: "0.6*vdd"
+      vbs: 0.0
+
+  - id: mos.id_vgs
+    title: Id-Vgs
+    category: dc
+    description: >
+      Drain current and gm versus gate voltage for several Vds. Vth by the constant-current method
+      (Id = Icrit*W/L) for every Vds and by the maximum-gm method at Vds = vds_vth.
+    settings:
+      vgs: {start: 0.0, stop: "vdd", points: 61}
+      vds: [0.05, "0.5*vdd", "vdd"]
+      vbs: 0.0
+      icrit: 1.0e-7
+      vds_vth: 0.05
+
+  - id: mos.id_vds
+    title: Id-Vds
+    category: dc
+    description: Drain current and output conductance versus drain voltage for several Vgs.
+    settings:
+      vds: {start: 0.0, stop: "vdd", points: 61}
+      vgs: ["0.5*vdd", "0.75*vdd", "vdd"]
+      vbs: 0.0
+
+  - id: mos.gm_id
+    title: gm/Id
+    category: dc
+    description: gm/Id versus the normalised current Id/(W/L) at fixed Vds (design chart).
+    settings:
+      vgs: {start: 0.0, stop: "vdd", points: 81}
+      vds: "0.5*vdd"
+      vbs: 0.0
+
+  - id: mos.gain
+    title: Intrinsic gain
+    category: dc
+    description: Small-signal gm, gds and the intrinsic gain gm/gds versus Vgs at fixed Vds.
+    settings:
+      vgs: {start: 0.0, stop: "vdd", points: 61}
+      vds: "0.5*vdd"
+      vbs: 0.0
+      freq: 1.0e3
+
+  - id: mos.cap
+    title: Capacitances
+    category: ac
+    description: >
+      Cgg, Cgs, Cgd, Cdd, Cdb versus Vgs from the imaginary part of the 4-port Y matrix at a low
+      frequency (C_ij = -Im(Y_ij)/w off-diagonal, +Im(Y_ii)/w on the diagonal).
+    settings:
+      vgs: {start: 0.0, stop: "vdd", points: 61}
+      vds: "0.5*vdd"
+      vbs: 0.0
+      freq: 1.0e6
+
+  - id: mos.ft
+    title: fT and fmax versus Id
+    category: rf
+    description: >
+      fT from |h21| and fmax from Mason's U (extrapolated at -20 dB/decade) at several bias points
+      along a Vgs sweep; source and bulk are AC grounded.
+    settings:
+      vgs: {start: "0.3*vdd", stop: "vdd", points: 15}
+      vds: "0.5*vdd"
+      vbs: 0.0
+      freq: {start: 1.0e6, stop: 1.0e12, points: 61, log: true}
+      method: extrapolate
+
+  - id: mos.mag
+    title: Gain versus frequency
+    category: rf
+    description: >
+      |h21|, Mason's U, MAG/MSG and Rollett's K versus frequency at one bias point.
+    settings:
+      vgs: "0.7*vdd"
+      vds: "0.5*vdd"
+      vbs: 0.0
+      freq: {start: 1.0e6, stop: 1.0e12, points: 121, log: true}
+      z0: 50.0

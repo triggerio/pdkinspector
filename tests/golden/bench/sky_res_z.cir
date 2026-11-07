@@ -1,0 +1,18 @@
+bench sky_res_z
+r0 t1 t2 sky130_fd_pr__res_generic_po w=1e-06 l=9.999999999999999e-06 m=1.0
+.model sky130_fd_pr__res_generic_po r tc1r=0.0008916 tc2r=8.443e-07 rsh=48.2 dw=2.8e-08 tnom=30.0
+.temp 27.0
+v_p t1 0 dc 0.1 ac 0
+v_n t2 0 dc 0.0 ac 0
+.options reltol=1e-9 vntol=1e-12 abstol=1e-15 itl1=500 itl2=500
+.control
+set numdgt=17
+set wr_vecnames
+alter v_p dc = 0.1
+alter v_n dc = 0.0
+alter v_p acmag = 1
+alter v_n acmag = 0
+ac dec 10 1000000.0 100000000000.0
+wrdata ac_0_0.txt i(v_p)
+.endc
+.end

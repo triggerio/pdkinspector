@@ -541,3 +541,27 @@ Recorded as they come up; each entry says what changed and why.
     (class, roles, hidden), and the elaborator's `default_params` for parameters.
 23. **Stand-alone model cards** (no subcircuit uses them) are devices of their own with bins
     collapsed to the base name (sky130 `res_generic_*`, `mc*` metal capacitors, gf180 diodes).
+
+### Phase 5 (2026-11-07)
+
+24. **Session / DUT** (`core/session.py`): `Session(entry, corner)` elaborates a catalogue device
+    for given instance parameters and temperature into a `DeviceUnderTest` that builds the MNA
+    circuit for a bias plan. Terminal polarity is handled by magnitudes (PMOS/PNP are driven
+    negative); the thermal node `t` is left open. Provenance records sha256 of the model files and
+    of the OSDI libraries, the polarity and the temperature.
+25. **Benches** are YAML specs (`testbench/definitions/*.yaml`, defaults and units) plus Python
+    hooks registered by decorator; settings may contain expressions in `vdd`. 24 benches for
+    MOS, BJT, R, C and diode. Metrics (`core/metrics`) follow the definitions in the spec
+    (Vth by constant current / max gm, Early voltage, ft by extrapolation with a validity flag).
+26. **Self-checks VER-SELF-01…06** (`core/selfcheck.py`) run with the operating-point and
+    passive benches; failures are shown as warnings, never hidden.
+27. **Reference tolerances:** same model code 1e-4·|I|+1e-14 (Y: 1e-3 of the largest entry);
+    different model code 2 %. Documented exceptions: DISC-008 (BJT excess phase, 8 %) and
+    DISC-009 (IHP VBIC self-heating: 15 % low-frequency Y; DC at −40 °C 3 %).
+28. **ngspice reference decks** use `.options reltol=1e-9 vntol=1e-12 abstol=1e-15 itl1=500
+    itl2=500`; the default reltol produced false 5e-4 PSP deviations.
+29. **GUI** (`app/`, PySide6 + pyqtgraph; optional extra `gui`): the core never imports it. All
+    heavy work runs in a `QThreadPool` task with progress and cancel; one bench run at a time
+    (a new request cancels the previous), 300 ms debounce, results cached per
+    (device, corner, temperature, parameters, settings). Reference overlay reads
+    `tests/golden/bench` (development aid). Offscreen smoke tests in `tests/gui`.

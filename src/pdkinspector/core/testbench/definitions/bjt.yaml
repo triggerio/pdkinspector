@@ -1,0 +1,87 @@
+# BJT / HBT test benches (SPEC 4.5). Voltages are magnitudes referred to the emitter; PNP is driven
+# with negative voltages and reported as magnitudes. The thermal node (5-terminal models) is left
+# open so that self-heating is active.
+class: bjt
+benches:
+  - id: bjt.op
+    title: Operating point
+    category: dc
+    description: Terminal currents and the model's operating-point variables at one bias point.
+    settings:
+      vbe: 0.85
+      vce: "vdd"
+      vbs: 0.0
+
+  - id: bjt.gummel
+    title: Gummel plot
+    category: dc
+    description: Collector and base current versus Vbe at fixed Vcb (default Vcb = 0, i.e. Vce = Vbe).
+    settings:
+      vbe: {start: 0.4, stop: 1.0, points: 61}
+      vcb: 0.0
+      vbs: 0.0
+
+  - id: bjt.beta
+    title: Current gain
+    category: dc
+    description: DC current gain Ic/Ib versus Ic (Gummel sweep at fixed Vce).
+    settings:
+      vbe: {start: 0.5, stop: 1.0, points: 61}
+      vce: "vdd"
+      vbs: 0.0
+
+  - id: bjt.ic_vce
+    title: Ic-Vce
+    category: dc
+    description: >
+      Collector current versus Vce for constant base current (bias mode "current") or constant
+      Vbe (bias mode "voltage").
+    settings:
+      mode: current
+      vce: {start: 0.0, stop: "vdd", points: 61}
+      ib: [1.0e-6, 2.0e-6, 4.0e-6]
+      vbe: [0.8, 0.85, 0.9]
+      vbs: 0.0
+
+  - id: bjt.early
+    title: Early voltage
+    category: dc
+    description: >
+      Ic(Vce) at constant Vbe in the forward-active region; Early voltage VA = intercept/slope of a
+      straight-line fit over the upper half of the sweep.
+    settings:
+      vce: {start: 0.0, stop: "vdd", points: 41}
+      vbe: 0.85
+      vbs: 0.0
+
+  - id: bjt.cap
+    title: Junction capacitances
+    category: ac
+    description: Cbe and Cbc versus Vbe from Im(Y) at a low frequency.
+    settings:
+      vbe: {start: 0.3, stop: 0.95, points: 41}
+      vce: "vdd"
+      vbs: 0.0
+      freq: 1.0e6
+
+  - id: bjt.ft
+    title: fT and fmax versus Ic
+    category: rf
+    description: fT and fmax versus collector current along a Vbe sweep at fixed Vce.
+    settings:
+      vbe: {start: 0.6, stop: 1.0, points: 17}
+      vce: "vdd"
+      vbs: 0.0
+      freq: {start: 1.0e6, stop: 1.0e12, points: 61, log: true}
+      method: extrapolate
+
+  - id: bjt.mag
+    title: Gain versus frequency
+    category: rf
+    description: "|h21|, Mason's U, MAG/MSG and Rollett's K versus frequency at one bias point."
+    settings:
+      vbe: 0.85
+      vce: "vdd"
+      vbs: 0.0
+      freq: {start: 1.0e6, stop: 1.0e12, points: 121, log: true}
+      z0: 50.0

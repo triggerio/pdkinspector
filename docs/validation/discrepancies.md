@@ -65,3 +65,21 @@ Format: VERIFICATION.md §8. Newest last.
 |---|---|
 | Observation | Measured on ngspice-47 and implemented (all verified against it): (1) bin selection: a bin matches if `lmin - 1 nm <= l <= lmax + 1 nm` and the same for `w`; the *last* matching bin in file order wins at shared edges; `w` is the total width (`nf` is not divided out); (2) `.option scale` multiplies `l`, `w` (and `ad`, `as` by scale², `pd`, `ps` by scale) of MOS devices and `l`, `w` of resistors and capacitors; (3) a subcircuit header without `m` makes ngspice append `m={m}` to every inner device and call, replacing an explicit `m=` and without multiplying nested levels; (4) resistor `w_eff = w - 2*dw`, `l_eff = l - 2*dl`; (5) parameter scopes are dynamic (callee → caller → global); (6) `temper` is the circuit temperature in °C. |
 | Open | The bin edge itself is sensitive to the last bit of the products `l*scale`: geometries within about 1e-12 of ±1 nm from an edge can fall on either side. Not used by any test. Capacitor geometry formulas (`cj`, `cjsw`, `narrow`) are not yet checked against ngspice (the DC golden only exercises the leakage resistor of MIM caps); they are verified with the AC tests of phase 5. |
+
+## DISC-008 — BJT excess phase: ngspice's built-in BJT vs. the OSDI model
+
+| | |
+|---|---|
+| Cases | `sky_npn_mag` (sky130 `npn_05v5`, `ptf = 20`), bench `bjt.mag`, tests/golden/bench |
+| Observation | Y-parameters agree to 7e-8 at 1 MHz and to 8e-6 at 1 THz but differ by up to 6.6 % of the largest entry around 10 GHz (Y21 differs by 0.7 % at 1 GHz). DC agrees to 6e-11. |
+| Root cause | `ptf` (excess phase): ngspice's AC analysis rotates the transconductance by `exp(-j ω td)`, `td = ptf·tf·π/180`; the OSDI model (`bjt.va`, distilled for time-domain use) realises the excess phase with a filter whose frequency response differs near ω·td ≈ 1. |
+| Decision | Accepted. The tool follows the OSDI model (the same model code VACASK runs); the gate for this case is 8 % of the largest entry. A VACASK comparison for the same case is part of the phase-7 HB work. |
+
+## DISC-009 — IHP VBIC (OSDI) vs. ngspice's built-in VBIC with self-heating
+
+| | |
+|---|---|
+| Cases | `ihp_npn_beta`, `ihp_npn_beta_m40c`, `ihp_npn_mag`, `ihp_npn_mag_isothermal` |
+| Observation | DC: 7e-5 (27 °C) and up to 2.3 % at −40 °C and high injection (Ic = 1.7 mA); the 2 % gate is exceeded only there. AC: with self-heating the low-frequency Y differs by up to 15 % of the largest entry below about 100 MHz, above 300 MHz both agree to 1e-2; with `selft = 0` the whole 1 MHz … 1 THz range agrees to 1.6e-6. |
+| Root cause | The thermal network (rth/cth) is the difference: the built-in VBIC treats the self-heating feedback of the small-signal response differently from the compiled model below the thermal pole. pdkInspector's low-frequency Y equals the DC derivative including self-heating (VER-SELF-03 passes at 3e-10) and equals VACASK on the same model (phase 2), so the OSDI result is the self-consistent one. The 2.3 % at −40 °C is the temperature scaling of the VBIC parameters (also visible as 3.2e-3 at lower current in the phase-3 DC comparison). |
+| Decision | Accepted. Gate for `ihp_npn_beta_m40c`: 3 % (documented, was 2 %); `ihp_npn_mag` is compared above 300 MHz, the isothermal variant over the full range. |

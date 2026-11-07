@@ -1,0 +1,685 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Main window (FR-GUI-01): device tree, plot tabs, settings, operating point and diagnostics."""
+
+from __future__ import annotations
+
+import json
+import logging
+import traceback
+from pathlib import Path
+from typing import Any
+
+import yaml
+from PySide6.QtCore import QSettings, Qt, QThreadPool, QTimer
+from PySide6.QtGui import QAction, QCloseEvent, QDragEnterEvent, QDropEvent, QKeySequence
+from PySide6.QtWidgets import (
+    QApplication,
+    QComboBox,
+    QDockWidget,
+    QDoubleSpinBox,
+    QFileDialog,
+    QFormLayout,
+    QGroupBox,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QMainWindow,
+    QMessageBox,
+    QPlainTextEdit,
+    QProgressBar,
+    QPushButton,
+    QSplitter,
+    QTableWidget,
+    QTableWidgetItem,
+    QTabWidget,
+    QTreeWidget,
+    QTreeWidgetItem,
+    QVBoxLayout,
+    QWidget,
+)
+
+from .. import __version__
+from ..core.catalog.catalog import Device
+from ..core.export.data import write_csv, write_json
+from ..core.export.image import save_plot
+from ..core.netlist.expr import evaluate_text
+from ..core.paths import default_osdi_dir, default_reference_dir
+from ..core.reference import ReferenceStore
+from ..core.results import BenchResult
+from ..core.scan.layouts import EntryPoint, detect_entries
+from ..core.scan.scanner import CancelToken, ScanCache, ScanLimits, default_cache_path, scan_folder
+from ..core.session import Session, SessionError
+from ..core.testbench import benches_for, get_bench
+from .plots import BenchTab
+from .workers import Task, TaskRunner
+
+CLASS_LABELS = {
+    "mos": "MOSFET",
+    "bjt": "BJT / HBT",
+    "resistor": "Resistor",
+    "capacitor": "Capacitor",
+    "diode": "Diode",
+    "other": "Other",
+}
+GEOMETRY_PARAMS = ("l", "w", "nf", "m")
+DEBOUNCE_MS = 300
+
+
+class _LogHandler(logging.Handler):
+    def __init__(self, sink: QPlainTextEdit) -> None:
+        super().__init__(logging.INFO)
+        self.sink = sink
+
+    def emit(self, record: logging.LogRecord) -> None:
+        self.sink.appendPlainText(f"{record.levelname}: {record.getMessage()}")
+
+
+class MainWindow(QMainWindow):
+    def __init__(
+        self,
+        osdi_dir: str | Path | None = None,
+        reference_dir: str | Path | None = None,
+        settings: QSettings | None = None,
+    ) -> None:
+        super().__init__()
+        self.setWindowTitle(f"pdkInspector {__version__}")
+        self.resize(1500, 900)
+        self.setAcceptDrops(True)
+        self.osdi_dir = Path(osdi_dir) if osdi_dir else default_osdi_dir()
+        self.reference = ReferenceStore(reference_dir or default_reference_dir())
+        self.qsettings = settings or QSettings("pdkInspector", "pdkInspector")
+        self.pool = QThreadPool.globalInstance()
+        self.sessions: dict[str, Session] = {}  # entry file -> session of its nominal corner
+        self.session: Session | None = None
+        self.device: Device | None = None
+        self.entry_of_device: dict[str, str] = {}
+        self.tabs_by_bench: dict[str, BenchTab] = {}
+        self.bench_texts: dict[str, str] = {}
+        self.active: list[TaskRunner] = []
+        self.run_token: CancelToken | None = None
+        self.results: dict[tuple[str, str], BenchResult] = {}
+        self.debounce = QTimer(self)
+        self.debounce.setSingleShot(True)
+        self.debounce.setInterval(DEBOUNCE_MS)
+        self.debounce.timeout.connect(self.run_current)
+        self._build_ui()
+        self.log_handler = _LogHandler(self.log)
+        logging.getLogger("pdkinspector").addHandler(self.log_handler)
+
+    # --- construction -------------------------------------------------------------------------
+    def _build_ui(self) -> None:
+        self.tree = QTreeWidget()
+        self.tree.setHeaderLabels(["Device"])
+        self.tree.itemSelectionChanged.connect(self._device_selected)
+        left = QWidget()
+        lv = QVBoxLayout(left)
+        row = QHBoxLayout()
+        open_btn = QPushButton("Open PDK folder...")
+        open_btn.clicked.connect(self.choose_folder)
+        row.addWidget(open_btn)
+        lv.addLayout(row)
+        self.folder_label = QLabel("no folder")
+        self.folder_label.setWordWrap(True)
+        lv.addWidget(self.folder_label)
+        lv.addWidget(self.tree, 1)
+
+        self.tab_widget = QTabWidget()
+        self.tab_widget.currentChanged.connect(lambda _: self._bench_tab_changed())
+
+        right = QWidget()
+        rv = QVBoxLayout(right)
+        box = QGroupBox("Device")
+        form = QFormLayout(box)
+        self.device_label = QLabel("-")
+        self.corner_box = QComboBox()
+        self.corner_box.currentTextChanged.connect(self._corner_changed)
+        self.temp_box = QDoubleSpinBox()
+        self.temp_box.setRange(-100.0, 300.0)
+        self.temp_box.setValue(27.0)
+        self.temp_box.setSuffix(" °C")
+        self.temp_box.valueChanged.connect(self.schedule_run)
+        self.preset_box = QComboBox()
+        self.preset_box.addItems(["default", "minimum", "typical", "large"])
+        self.preset_box.currentTextChanged.connect(self._preset_changed)
+        form.addRow("Device", self.device_label)
+        form.addRow("Corner", self.corner_box)
+        form.addRow("Temperature", self.temp_box)
+        form.addRow("Geometry", self.preset_box)
+        self.param_form = QFormLayout()
+        self.param_edits: dict[str, QLineEdit] = {}
+        form.addRow(self.param_form)
+        rv.addWidget(box)
+        bench_box = QGroupBox("Test bench settings (YAML, expressions in vdd allowed)")
+        bv = QVBoxLayout(bench_box)
+        self.settings_edit = QPlainTextEdit()
+        self.settings_edit.textChanged.connect(self._settings_edited)
+        self.settings_error = QLabel("")
+        self.settings_error.setStyleSheet("color: #b00020;")
+        reset = QPushButton("Reset to defaults")
+        reset.clicked.connect(self._reset_bench_settings)
+        bv.addWidget(self.settings_edit, 1)
+        bv.addWidget(self.settings_error)
+        bv.addWidget(reset)
+        rv.addWidget(bench_box, 1)
+        run_row = QHBoxLayout()
+        self.run_btn = QPushButton("Run")
+        self.run_btn.clicked.connect(self.run_current)
+        self.cancel_btn = QPushButton("Cancel")
+        self.cancel_btn.clicked.connect(self.cancel)
+        self.cancel_btn.setEnabled(False)
+        run_row.addWidget(self.run_btn)
+        run_row.addWidget(self.cancel_btn)
+        rv.addLayout(run_row)
+        self.overlay_btn = QPushButton("Reference overlay")
+        self.overlay_btn.setCheckable(True)
+        self.overlay_btn.setEnabled(len(self.reference) > 0)
+        self.overlay_btn.toggled.connect(lambda _: self._redraw_current())
+        rv.addWidget(self.overlay_btn)
+
+        split = QSplitter()
+        split.addWidget(left)
+        split.addWidget(self.tab_widget)
+        split.addWidget(right)
+        split.setStretchFactor(1, 1)
+        split.setSizes([280, 900, 340])
+        self.setCentralWidget(split)
+
+        self.op_table = QTableWidget(0, 2)
+        self.op_table.setHorizontalHeaderLabels(["Quantity", "Value"])
+        self.checks_view = QPlainTextEdit()
+        self.checks_view.setReadOnly(True)
+        self.log = QPlainTextEdit()
+        self.log.setReadOnly(True)
+        bottom = QTabWidget()
+        bottom.addTab(self.op_table, "Operating point")
+        bottom.addTab(self.checks_view, "Checks and diagnostics")
+        bottom.addTab(self.log, "Log")
+        dock = QDockWidget("Details", self)
+        dock.setWidget(bottom)
+        self.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, dock)
+
+        self.progress = QProgressBar()
+        self.progress.setMaximumWidth(220)
+        self.progress.setRange(0, 100)
+        self.progress.setVisible(False)
+        self.statusBar().addPermanentWidget(self.progress)
+        self._build_menu()
+
+    def _build_menu(self) -> None:
+        file_menu = self.menuBar().addMenu("&File")
+        act = QAction("&Open PDK folder...", self)
+        act.setShortcut(QKeySequence.StandardKey.Open)
+        act.triggered.connect(self.choose_folder)
+        file_menu.addAction(act)
+        self.recent_menu = file_menu.addMenu("Open &recent")
+        self._refresh_recent()
+        file_menu.addSeparator()
+        for text, fn in (
+            ("Export data as &CSV...", self.export_csv),
+            ("Export plot as &PNG...", lambda: self.export_plot("png")),
+            ("Export plot as &SVG...", lambda: self.export_plot("svg")),
+            ("Export result as &JSON...", self.export_json),
+            ("Copy plot to clipboard", self.copy_plot),
+        ):
+            a = QAction(text, self)
+            a.triggered.connect(fn)
+            file_menu.addAction(a)
+        file_menu.addSeparator()
+        quit_act = QAction("&Quit", self)
+        quit_act.setShortcut(QKeySequence.StandardKey.Quit)
+        quit_act.triggered.connect(self.close)
+        file_menu.addAction(quit_act)
+        view = self.menuBar().addMenu("&View")
+        self.helpers_act = QAction("Show internal helper subcircuits", self, checkable=True)
+        self.helpers_act.toggled.connect(lambda _: self._fill_tree())
+        view.addAction(self.helpers_act)
+
+    # --- recent folders -----------------------------------------------------------------------
+    def _recent(self) -> list[str]:
+        v = self.qsettings.value("recent", [])
+        return [str(x) for x in (v if isinstance(v, list) else [v] if v else [])]
+
+    def _refresh_recent(self) -> None:
+        self.recent_menu.clear()
+        for path in self._recent():
+            a = QAction(path, self)
+            a.triggered.connect(lambda _=False, p=path: self.open_folder(p))
+            self.recent_menu.addAction(a)
+
+    def _remember(self, path: str) -> None:
+        recent = [p for p in self._recent() if p != path]
+        self.qsettings.setValue("recent", [path, *recent][:8])
+        self._refresh_recent()
+
+    # --- tasks ---------------------------------------------------------------------------------
+    def start(
+        self, task: Task, done: Any, *, token: CancelToken | None = None, busy: str = ""
+    ) -> None:
+        runner = TaskRunner(task, token)
+        self.active.append(runner)
+        self.cancel_btn.setEnabled(True)
+        self.progress.setVisible(True)
+        self.progress.setValue(0)
+        if busy:
+            self.statusBar().showMessage(busy)
+        runner.signals.progress.connect(self._progress)
+
+        def finish() -> None:
+            if runner in self.active:
+                self.active.remove(runner)
+            if not self.active:
+                self.cancel_btn.setEnabled(False)
+                self.progress.setVisible(False)
+
+        def ok(result: Any) -> None:
+            finish()
+            try:
+                done(result)
+            except Exception as exc:
+                failed(f"{exc}\n{traceback.format_exc()}")
+
+        def failed(msg: str) -> None:
+            finish()
+            self.log.appendPlainText(msg)
+            self.statusBar().showMessage(msg.splitlines()[0], 8000)
+            if self.current_tab() is not None:
+                self.current_tab().show_message(msg.splitlines()[0], error=True)  # type: ignore[union-attr]
+
+        runner.signals.finished.connect(ok)
+        runner.signals.failed.connect(failed)
+
+        def cancelled() -> None:
+            finish()
+            self.statusBar().showMessage("cancelled", 3000)
+
+        runner.signals.cancelled.connect(cancelled)
+        self.pool.start(runner)
+
+    def _progress(self, fraction: float, text: str) -> None:
+        self.progress.setValue(int(100 * fraction))
+        if text:
+            self.statusBar().showMessage(text)
+
+    def cancel(self) -> None:
+        for r in list(self.active):
+            r.token.cancel()
+
+    def wait(self, timeout_ms: int = 120_000) -> None:
+        """Block until all tasks have finished and their results are processed (tests)."""
+        self.pool.waitForDone(timeout_ms)
+        for _ in range(5):
+            QApplication.processEvents()
+
+    # --- folder / catalogue -------------------------------------------------------------------
+    def choose_folder(self) -> None:
+        path = QFileDialog.getExistingDirectory(self, "Select the PDK folder")
+        if path:
+            self.open_folder(path)
+
+    def open_folder(self, path: str) -> None:
+        osdi = self.osdi_dir
+
+        def task(progress, token):  # type: ignore[no-untyped-def]
+            progress(0.0, "scanning...")
+            res = scan_folder(
+                path, ScanLimits(), cancel=token, cache=ScanCache(default_cache_path())
+            )
+            entries = [e for e in detect_entries(res) if e.kind == "corner-library"]
+            sessions: dict[str, Session] = {}
+            cache: dict = {}
+            for k, e in enumerate(entries):
+                progress(0.1 + 0.9 * k / max(len(entries), 1), f"reading {e.path.name}...")
+                token_check(token)
+                s = Session(e, osdi_dir=osdi, parse_cache=cache)
+                _ = s.catalog  # build in this thread
+                sessions[str(e.path)] = s
+            return path, res, sessions
+
+        self.folder_label.setText(f"scanning {path} ...")
+        self.start(task, self._folder_loaded, busy="scanning...")
+
+    def _folder_loaded(self, payload: Any) -> None:
+        path, res, sessions = payload
+        self.sessions = sessions
+        self._remember(path)
+        n = sum(len(s.catalog.listed()) for s in sessions.values())
+        self.folder_label.setText(
+            f"{path}\n{len(res.files)} files, {len(sessions)} libraries, {n} devices"
+            + (f", {len(res.skipped)} skipped" if res.skipped else "")
+        )
+        self._fill_tree()
+        self.statusBar().showMessage(f"{n} devices", 5000)
+
+    def _fill_tree(self) -> None:
+        self.tree.clear()
+        self.entry_of_device.clear()
+        groups: dict[str, QTreeWidgetItem] = {}
+        for key, session in self.sessions.items():
+            for dev in session.catalog.listed(show_helpers=self.helpers_act.isChecked()):
+                parent = groups.get(dev.device_class)
+                if parent is None:
+                    parent = QTreeWidgetItem([CLASS_LABELS.get(dev.device_class, dev.device_class)])
+                    groups[dev.device_class] = parent
+                    self.tree.addTopLevelItem(parent)
+                item = QTreeWidgetItem([dev.name])
+                item.setData(0, Qt.ItemDataRole.UserRole, (key, dev.name))
+                roles = " ".join(f"{p}={r}" for p, r in dev.roles.items())
+                item.setToolTip(0, f"{dev.name}\nports: {roles}\n{Path(key).name}")
+                parent.addChild(item)
+        for g in groups.values():
+            g.sortChildren(0, Qt.SortOrder.AscendingOrder)
+        self.tree.sortItems(0, Qt.SortOrder.AscendingOrder)
+        self.tree.expandAll()
+
+    # --- device selection ------------------------------------------------------------------
+    def _device_selected(self) -> None:
+        items = self.tree.selectedItems()
+        data = items[0].data(0, Qt.ItemDataRole.UserRole) if items else None
+        if not data:
+            return
+        key, name = data
+        base = self.sessions[key]
+        self.session = base
+        self.device = base.catalog.devices[name]
+        self.device_label.setText(f"{name}\n[{CLASS_LABELS.get(self.device.device_class, '')}]")
+        self.corner_box.blockSignals(True)
+        self.corner_box.clear()
+        corners = base.entry.corners or base.entry.sections
+        self.corner_box.addItems(corners)
+        self.corner_box.setCurrentText(base.corner)
+        self.corner_box.blockSignals(False)
+        self._build_param_edits()
+        self._build_tabs()
+        self.schedule_run()
+
+    def _corner_changed(self, corner: str) -> None:
+        if self.session is None or not corner or corner == self.session.corner:
+            return
+        self.session = self.session.with_corner(corner)
+        self.schedule_run()
+
+    def _build_param_edits(self) -> None:
+        while self.param_form.rowCount():
+            self.param_form.removeRow(0)
+        self.param_edits.clear()
+        dev = self.device
+        assert dev is not None
+        names = (
+            [p for p in GEOMETRY_PARAMS if p in dev.params]
+            if dev.kind == "subckt"
+            else list(dev.params)
+        )
+        for p in names:
+            edit = QLineEdit()
+            default = dev.params[p].value if p in dev.params else None
+            edit.setPlaceholderText(f"{default:g}" if isinstance(default, float) else "default")
+            edit.textChanged.connect(self.schedule_run)
+            self.param_form.addRow(p, edit)
+            self.param_edits[p] = edit
+        self.preset_box.blockSignals(True)
+        self.preset_box.setCurrentText("default")
+        self.preset_box.blockSignals(False)
+
+    def _preset_changed(self, label: str) -> None:
+        if self.session is None or self.device is None:
+            return
+        vals = {} if label == "default" else self.session.geometry_presets(self.device.name)[label]
+        for p, edit in self.param_edits.items():
+            edit.blockSignals(True)
+            edit.setText(f"{vals[p]:.6g}" if p in vals else "")
+            edit.blockSignals(False)
+        self.schedule_run()
+
+    def instance_params(self) -> dict[str, float]:
+        out: dict[str, float] = {}
+        for p, edit in self.param_edits.items():
+            text = edit.text().strip()
+            if text:
+                v = evaluate_text(text)
+                if isinstance(v, float):
+                    out[p] = v
+        return out
+
+    # --- tabs and settings ------------------------------------------------------------------
+    def _build_tabs(self) -> None:
+        self.tab_widget.blockSignals(True)
+        while self.tab_widget.count():
+            w = self.tab_widget.widget(0)
+            self.tab_widget.removeTab(0)
+            if w is not None:
+                w.deleteLater()
+        self.tabs_by_bench.clear()
+        assert self.device is not None
+        for bench in benches_for(self.device.device_class):
+            tab = BenchTab(bench.id, bench.title)
+            self.tab_widget.addTab(tab, bench.title)
+            self.tabs_by_bench[bench.id] = tab
+            self.bench_texts[bench.id] = _settings_text(bench.default_settings())
+        self.tab_widget.blockSignals(False)
+        self._show_bench_settings()
+
+    def current_tab(self) -> BenchTab | None:
+        w = self.tab_widget.currentWidget()
+        return w if isinstance(w, BenchTab) else None
+
+    def _bench_tab_changed(self) -> None:
+        self._show_bench_settings()
+        self._redraw_current()
+        self.schedule_run()
+
+    def _show_bench_settings(self) -> None:
+        tab = self.current_tab()
+        self.settings_edit.blockSignals(True)
+        self.settings_edit.setPlainText(self.bench_texts.get(tab.bench_id, "") if tab else "")
+        self.settings_edit.blockSignals(False)
+        self.settings_error.setText("")
+
+    def _settings_edited(self) -> None:
+        tab = self.current_tab()
+        if tab is None:
+            return
+        self.bench_texts[tab.bench_id] = self.settings_edit.toPlainText()
+        self.schedule_run()
+
+    def _reset_bench_settings(self) -> None:
+        tab = self.current_tab()
+        if tab is not None:
+            self.bench_texts[tab.bench_id] = _settings_text(
+                get_bench(tab.bench_id).default_settings()
+            )
+            self._show_bench_settings()
+            self.schedule_run()
+
+    def bench_settings(self, bench_id: str) -> dict[str, Any]:
+        raw = yaml.safe_load(self.bench_texts[bench_id]) or {}
+        if not isinstance(raw, dict):
+            raise ValueError("settings must be 'key: value' lines")
+        return raw
+
+    # --- running -----------------------------------------------------------------------------
+    def schedule_run(self) -> None:
+        self.debounce.start()
+
+    def run_current(self) -> None:
+        tab, session, dev = self.current_tab(), self.session, self.device
+        if tab is None or session is None or dev is None:
+            return
+        try:
+            settings = self.bench_settings(tab.bench_id)
+            params = self.instance_params()
+        except Exception as exc:
+            self.settings_error.setText(str(exc))
+            return
+        self.settings_error.setText("")
+        temperature = float(self.temp_box.value())
+        key = (
+            tab.bench_id,
+            json.dumps(
+                [dev.name, session.corner, temperature, params, settings],
+                sort_keys=True,
+                default=str,
+            ),
+        )
+        if key in self.results:
+            self._apply(tab.bench_id, key, self.results[key])
+            return
+        if self.run_token is not None:
+            self.run_token.cancel()
+        token = CancelToken()
+        self.run_token = token
+        tab.show_message("computing ...")
+        bench_id = tab.bench_id
+        op_id = {"mos": "mos.op", "bjt": "bjt.op"}.get(dev.device_class)
+
+        def task(progress, tok):  # type: ignore[no-untyped-def]
+            dut = session.instantiate(dev.name, params, temperature=temperature)
+            result = get_bench(bench_id).run(dut, settings, cancel=tok, progress=progress)
+            op = None
+            if op_id and op_id != bench_id:
+                try:
+                    op = get_bench(op_id).run(dut, None)
+                except Exception:
+                    op = None
+            return result, op, dut
+
+        def done(payload: Any) -> None:
+            result, op, dut = payload
+            result.provenance["pdk_entry"] = str(session.entry.path)
+            self.results[key] = result
+            self._apply(bench_id, key, result, op=op, dut=dut)
+
+        self.start(task, done, token=token, busy=f"computing {tab.title} ...")
+
+    def _apply(
+        self,
+        bench_id: str,
+        key: tuple[str, str],
+        result: BenchResult,
+        op: Any = None,
+        dut: Any = None,
+    ) -> None:
+        tab = self.tabs_by_bench.get(bench_id)
+        if tab is None:
+            return
+        ref = self.reference.find(result) if self.overlay_btn.isChecked() else []
+        tab.show_result(result, ref)
+        self._show_details(result, op, dut)
+
+    def _redraw_current(self) -> None:
+        tab = self.current_tab()
+        if tab is not None and tab.result is not None:
+            ref = self.reference.find(tab.result) if self.overlay_btn.isChecked() else []
+            tab.show_result(tab.result, ref)
+
+    def _show_details(self, result: BenchResult, op: BenchResult | None, dut: Any) -> None:
+        source = op or (result if "operating-point variables" in result.tables else None)
+        self.op_table.setRowCount(0)
+        if source is not None:
+            rows: list[tuple[str, str]] = []
+            for name, cur in zip(
+                *source.tables.get(
+                    "terminal currents", {"terminal": [], "current [A]": []}
+                ).values(),
+                strict=False,
+            ):
+                rows.append((f"I({name})", f"{cur:.6g} A"))
+            vars_ = source.tables.get("operating-point variables", {"name": [], "value": []})
+            rows += [(n, f"{v:.6g}") for n, v in zip(vars_["name"], vars_["value"], strict=True)]
+            self.op_table.setRowCount(len(rows))
+            for r, (a, b) in enumerate(rows):
+                self.op_table.setItem(r, 0, QTableWidgetItem(a))
+                self.op_table.setItem(r, 1, QTableWidgetItem(b))
+        lines = [
+            f"[{c.id}] {'ok' if c.passed else 'FAILED'}: {c.message} ({c.value:.3g}/{c.limit:.3g})"
+            for c in [*(op.checks if op else []), *result.checks]
+        ]
+        if dut is not None:
+            lines += [str(d) for d in dut.diagnostics]
+        lines += result.notes
+        self.checks_view.setPlainText("\n".join(lines))
+
+    # --- export ------------------------------------------------------------------------------
+    def _need_result(self) -> tuple[BenchTab, BenchResult] | None:
+        tab = self.current_tab()
+        if tab is None or tab.result is None:
+            QMessageBox.information(self, "Export", "There is no result to export yet.")
+            return None
+        return tab, tab.result
+
+    def export_csv(self, path: str | None = None) -> None:
+        got = self._need_result()
+        if got is None:
+            return
+        path = (
+            path
+            or QFileDialog.getSaveFileName(
+                self, "Export CSV", f"{got[1].bench_id}.csv", "CSV (*.csv)"
+            )[0]
+        )
+        if path:
+            write_csv(got[1], path)
+
+    def export_json(self, path: str | None = None) -> None:
+        got = self._need_result()
+        if got is None:
+            return
+        path = (
+            path
+            or QFileDialog.getSaveFileName(
+                self, "Export JSON", f"{got[1].bench_id}.json", "JSON (*.json)"
+            )[0]
+        )
+        if path:
+            write_json(got[1], path)
+
+    def export_plot(self, fmt: str, path: str | None = None) -> None:
+        got = self._need_result()
+        if got is None:
+            return
+        _tab, result = got
+        groups = list(result.groups())
+        path = (
+            path
+            or QFileDialog.getSaveFileName(
+                self, "Export plot", f"{result.bench_id}.{fmt}", f"{fmt.upper()} (*.{fmt})"
+            )[0]
+        )
+        if path and groups:
+            save_plot(result, groups[0], path)
+
+    def copy_plot(self) -> None:
+        tab = self.current_tab()
+        if tab is not None and tab.groups:
+            QApplication.clipboard().setPixmap(tab.groups[0].grab())
+
+    # --- drag and drop / close ----------------------------------------------------------------
+    def dragEnterEvent(self, event: QDragEnterEvent) -> None:
+        if event.mimeData().hasUrls():
+            event.acceptProposedAction()
+
+    def dropEvent(self, event: QDropEvent) -> None:
+        for url in event.mimeData().urls():
+            p = Path(url.toLocalFile())
+            if p.is_dir():
+                self.open_folder(str(p))
+                break
+
+    def closeEvent(self, event: QCloseEvent) -> None:
+        self.cancel()
+        self.pool.waitForDone(5000)
+        logging.getLogger("pdkinspector").removeHandler(self.log_handler)
+        super().closeEvent(event)
+
+
+def token_check(token: CancelToken) -> None:
+    from ..core.testbench.framework import Cancelled
+
+    if token.cancelled:
+        raise Cancelled
+
+
+def _settings_text(settings: dict[str, Any]) -> str:
+    return yaml.safe_dump(settings, sort_keys=False, default_flow_style=None, width=100)
+
+
+__all__ = ["EntryPoint", "MainWindow", "SessionError"]
