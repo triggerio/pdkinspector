@@ -320,6 +320,8 @@ def build_parser() -> argparse.ArgumentParser:
         else:
             p.add_argument("--bench", "-b", required=True, help="bench id, e.g. mos.id_vgs")
         p.set_defaults(func=fn)
+    p = sub.add_parser("selftest", help="check the installation (analytic tests, one golden case)")
+    p.set_defaults(func=_cmd_selftest)
     p = sub.add_parser("scan", help="scan a PDK folder: model files, entry points, corners")
     p.add_argument("folder")
     p.add_argument("--depth", type=int, default=3, help="folder depth (0-10, default 3)")
@@ -339,8 +341,17 @@ def build_parser() -> argparse.ArgumentParser:
     return ap
 
 
+def _cmd_selftest(ns: argparse.Namespace) -> int:
+    from .selftest import main as selftest
+
+    return selftest()
+
+
 def main(argv: Sequence[str] | None = None) -> int:
-    ns = build_parser().parse_args(argv)
+    args = list(sys.argv[1:] if argv is None else argv)
+    if "--selftest" in args:  # `pdkinspector.exe --selftest` (VER-PKG-01)
+        return _cmd_selftest(argparse.Namespace())
+    ns = build_parser().parse_args(args)
     return int(ns.func(ns))
 
 

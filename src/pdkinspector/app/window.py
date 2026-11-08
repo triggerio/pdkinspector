@@ -10,8 +10,15 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from PySide6.QtCore import QSettings, Qt, QThreadPool, QTimer
-from PySide6.QtGui import QAction, QCloseEvent, QDragEnterEvent, QDropEvent, QKeySequence
+from PySide6.QtCore import QSettings, Qt, QThreadPool, QTimer, QUrl
+from PySide6.QtGui import (
+    QAction,
+    QCloseEvent,
+    QDesktopServices,
+    QDragEnterEvent,
+    QDropEvent,
+    QKeySequence,
+)
 from PySide6.QtWidgets import (
     QApplication,
     QComboBox,
@@ -45,7 +52,7 @@ from ..core.export.image import save_plot
 from ..core.export.reference import ReferenceExportError, reference_netlist
 from ..core.export.report import device_report
 from ..core.netlist.expr import evaluate_text
-from ..core.paths import default_osdi_dir, default_reference_dir
+from ..core.paths import default_osdi_dir, default_reference_dir, validation_report
 from ..core.reference import ReferenceStore
 from ..core.results import BenchResult
 from ..core.scan.layouts import EntryPoint, detect_entries
@@ -246,6 +253,43 @@ class MainWindow(QMainWindow):
         self.helpers_act = QAction("Show internal helper subcircuits", self, checkable=True)
         self.helpers_act.toggled.connect(lambda _: self._fill_tree())
         view.addAction(self.helpers_act)
+        help_menu = self.menuBar().addMenu("&Help")
+        about = QAction("&About pdkInspector...", self)
+        about.triggered.connect(self.show_about)
+        help_menu.addAction(about)
+        self.report_act = QAction("Open the &validation report", self)
+        self.report_act.setEnabled(validation_report() is not None)
+        self.report_act.triggered.connect(self.open_validation_report)
+        help_menu.addAction(self.report_act)
+
+    def about_text(self) -> str:
+        report = validation_report()
+        return (
+            f"<b>pdkInspector {__version__}</b><br>Inspector for the compact models of a PDK "
+            "(DC, AC, noise, linearity, effects).<br><br>"
+            "Free software, GPL-3.0-or-later. Compact models are compiled from the Verilog-A "
+            "sources shipped in <i>models/va</i> (licences in THIRD_PARTY_LICENSES.md).<br><br>"
+            + (
+                f"Accuracy against the reference simulators: <a href='{report.as_uri()}'>"
+                "validation report</a>."
+                if report is not None
+                else "The validation report is not part of this installation."
+            )
+        )
+
+    def show_about(self) -> None:
+        box = QMessageBox(self)
+        box.setWindowTitle("About pdkInspector")
+        box.setTextFormat(Qt.TextFormat.RichText)
+        box.setText(self.about_text())
+        box.setTextInteractionFlags(Qt.TextInteractionFlag.TextBrowserInteraction)
+        box.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        box.open()  # not exec(): must not block unattended runs
+
+    def open_validation_report(self) -> None:
+        report = validation_report()
+        if report is not None:
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(report)))
 
     # --- recent folders -----------------------------------------------------------------------
     def _recent(self) -> list[str]:

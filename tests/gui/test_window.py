@@ -157,3 +157,15 @@ def test_compare_pin_and_exports(window: MainWindow, tmp_path: Path) -> None:
     assert not (tmp_path / "ref.cir").exists()
     panel.clear_pins()
     assert len(panel.pins) == 0
+
+
+def test_about_links_the_validation_report(window: MainWindow) -> None:
+    text = window.about_text()
+    assert "pdkInspector" in text and "GPL" in text
+    from pdkinspector.core.paths import validation_report
+
+    report = validation_report()  # present in the repository (docs/validation/<version>)
+    assert report is not None and report.exists()
+    assert report.as_uri() in text
+    assert window.report_act.isEnabled()
+    window.show_about()  # opens a non-modal box

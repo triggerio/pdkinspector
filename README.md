@@ -4,8 +4,25 @@ Standalone Windows tool for inspecting the device compact models of semiconducto
 which effects a model covers, and its DC, RF, noise and linearity behaviour — without an external
 circuit simulator, yet verified against one.
 
-Status: Phase 1 complete (OSDI model loading verified against VACASK and ngspice, see
-[docs/validation/phase0-1.md](docs/validation/phase0-1.md)). Licence: GPL-3.0-or-later.
+Status: all functional phases (0-9) are implemented and verified; the release build (phase 10) works
+and passes its own self-test, a clean-machine test and the manual review of the effect rules are
+still open (see [docs/validation/phase10.md](docs/validation/phase10.md)). Accuracy against the
+reference simulators: [docs/validation/0.0.1/summary.md](docs/validation/0.0.1/summary.md).
+Licence: GPL-3.0-or-later.
+
+## Using it
+
+Unzip the release (`pdkinspector-<version>-win64.zip`, no installation, no Python needed) and run
+`pdkinspector-gui.exe` (drop a PDK folder onto the window) or `pdkinspector.exe`:
+
+```text
+pdkinspector.exe --selftest                          # check the installation
+pdkinspector.exe scan  C:\pdk\ihp-sg13g2              # model files, entry points, corners
+pdkinspector.exe list  C:\pdk\ihp-sg13g2 --class mos
+pdkinspector.exe effects LIB.lib -s mos_tt -d sg13_lv_nmos --prove   # which effects, proven by perturbation
+pdkinspector.exe report  LIB.lib -s mos_tt -d sg13_lv_nmos -o device.html
+pdkinspector.exe reference LIB.lib -s mos_tt -d sg13_lv_nmos -b mos.id_vgs -o deck.cir   # ngspice deck
+```
 
 | Document | Content |
 |----------|---------|
@@ -22,6 +39,8 @@ Requirements: Windows 10/11, [uv](https://docs.astral.sh/uv/), Docker Desktop wi
 ```powershell
 uv sync                                   # Python 3.12 environment
 uv run pytest                             # unit tests + comparisons against committed golden data
+uv run python -m tools.validation_report  # validation report (docs/validation/<version>)
+uv run python -m tools.package            # release zip (PyInstaller, build/)
 uv run pdkinspector osdi-info models/osdi/win_x64/psp103.osdi --params
 uv run python models/build_models.py      # recompile models/va -> models/osdi (Docker)
 uv run python -m tools.refsim.osdi_single # regenerate VACASK golden data (Docker)

@@ -641,3 +641,18 @@ Recorded as they come up; each entry says what changed and why.
 44. **GUI/CLI:** "Compare / pin" tab, File menu entries for the report and the reference netlist
     (messages in the status bar, not modal: a modal box blocks unattended test runs);
     `pdkinspector report` and `pdkinspector reference`.
+
+### Phase 10 (2026-11-08)
+
+45. **Self-test** (`selftest.py`, `selftest_data/`): in-process checks on bundled files (analytic
+    circuits, noise, closed-form HB, one golden case against ngspice, effects/report, main window);
+    `pdkinspector.exe --selftest`, `pdkinspector selftest`.
+46. **Packaging** (`packaging/`, `tools/package.py`): one PyInstaller folder with a console and a GUI
+    executable; data via `collect_data_files("pdkinspector")` plus the `.osdi` files; `matplotlib`
+    writers as hidden imports; licences, Verilog-A sources, validation report and discrepancy log
+    are copied next to the programs; the build runs the self-test of the frozen program and writes the zip
+    with its SHA-256.
+47. **Validation report** (`tools/validation_report.py`): runs the suite with JUnit output, groups it
+    by verification area, extracts the measured deviations printed by the comparison tests, adds two
+    overlay/error plots, benchmarks and the discrepancy log; `summary.md` is committed per version.
+48. **Benchmarks** (`tools/benchmarks.py`, `tests/perf/`): NFR-02/03 timings.
