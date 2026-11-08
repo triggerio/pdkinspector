@@ -110,6 +110,13 @@ def plan_bench(bench_id: str, dut: DeviceUnderTest, settings: dict[str, Any] | N
     elif b in ("res.z_vs_f", "cap.q_vs_f"):
         bias = {"p": float(s["v"]), "n": 0.0, "b": float(s["vb"])}
         ac.append(AcRun("y", bias, ("p",), _t(_values(s["freq"]))))
+    elif b == "res.r_vs_v":
+        bias = {"p": 0.0, "n": 0.0, "b": float(s["vb"])}
+        sweeps.append(Sweep("r", "p", _t(_values(s["v"])), bias, ("p",)))
+    elif b == "cap.c_vs_v":
+        for k, v in enumerate(_values(s["v"])):
+            bias = {"p": float(v), "n": 0.0, "b": float(s["vb"])}
+            ac.append(AcRun(f"v{k}", bias, ("p",), (float(s["freq"]),)))
     else:
         raise ValueError(f"no reference plan for bench {b}")
     return Plan(pol, s, tuple(sweeps), tuple(ac))
@@ -150,23 +157,26 @@ def ngspice_deck(title: str, dut: DeviceUnderTest, pl: Plan) -> str:
     for k, run in enumerate(pl.ac):
         set_dc(run.bias)
         f = run.freqs
-        ppd = round((len(f) - 1) / math.log10(f[-1] / f[0]))
+        if len(f) == 1:
+            span = f"lin 1 {f[0]!r} {f[0]!r}"
+        else:
+            span = f"dec {round((len(f) - 1) / math.log10(f[-1] / f[0]))} {f[0]!r} {f[-1]!r}"
         if run.noise:
             n = len(run.ports)
             for nm, role, _, _ in names:
                 ctl.append(f"alter {nm} acmag = {1 if role == run.ports[0] else 0}")
-            ctl.append(f"noise v(nzo) {src_of[run.ports[0]]} dec {ppd} {f[0]!r} {f[-1]!r} 1")
+            ctl.append(f"noise v(nzo) {src_of[run.ports[0]]} {span} 1")
             ctl.append("setplot noise1")
             ctl.append(f"wrdata nz_{k}.txt onoise_spectrum")
             for nm, _, _, _ in names:
                 ctl.append(f"alter {nm} acmag = 0")
-            ctl.append(f"sp dec {ppd} {f[0]!r} {f[-1]!r} 1")
+            ctl.append(f"sp {span} 1")
             ctl.append(f"wrdata sp_{k}.txt " + " ".join(noise_vectors(n)))
             continue
         for j, port in enumerate(run.ports):
             for src, _, _, _ in names:
                 ctl.append(f"alter {src} acmag = {1 if src == src_of[port] else 0}")
-            ctl.append(f"ac dec {ppd} {f[0]!r} {f[-1]!r}")
+            ctl.append(f"ac {span}")
             ctl.append(f"wrdata ac_{k}_{j}.txt " + " ".join(f"i({src_of[r]})" for r in run.ports))
     ctl += [".endc", ".end"]
     return "\n".join(lines + ctl) + "\n"
@@ -195,6 +205,8 @@ SUPPORTED_BENCHES = (
     "cap.noise",
     "res.z_vs_f",
     "cap.q_vs_f",
+    "res.r_vs_v",
+    "cap.c_vs_v",
 )
 
 
@@ -295,13 +307,16 @@ def vacask_hb_netlist(
         "save default",
         f"analysis hb1 hb freq=[{', '.join(fmt(f) for f in tones)}] nharm={harm} samplefac=8",
     ]
-    text = to_vacask(
-        rig.system.circuit,
-        lambda m: m.device.library.path.name,
-        control,
-        options=dict(VACASK_HB_OPTIONS),
-        sines={rig.drive: [(amp, f) for f in tones]},
-    )
+    try:
+        text = to_vacask(
+            rig.system.circuit,
+            lambda m: m.device.library.path.name,
+            control,
+            options=dict(VACASK_HB_OPTIONS),
+            sines={rig.drive: [(amp, f) for f in tones]},
+        )
+    except ValueError as exc:  # behavioural elements, resistor temperature coefficients
+        raise ReferenceExportError(str(exc)) from None
     title, _, rest = text.partition("\n")
     header = [
         f"// pdkInspector {__version__}: VACASK reference of bench {bench_id}",

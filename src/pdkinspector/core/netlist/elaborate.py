@@ -25,6 +25,7 @@ import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
+from .behavioral import NodeExpr, reduce_expression
 from .diagnostics import Diagnostics, SourceLoc
 from .expr import (
     ExprError,
@@ -60,9 +61,19 @@ _LEAF_LETTERS = frozenset("rclvieg") | frozenset("mqdn")
 
 
 class Behavioral(str):
-    """Text of an expression that depends on node voltages/currents (``v(a,b)``): not evaluable."""
+    """Text of an expression that depends on node voltages/currents (``v(a,b)``).
 
-    __slots__ = ()
+    ``expr`` is the reduced expression (parameters folded, flat node names) once the element is
+    elaborated, ``None`` if it cannot be evaluated (``problem`` says why)."""
+
+    expr: NodeExpr | None
+    problem: str
+
+    def __new__(cls, text: str, expr: NodeExpr | None = None, problem: str = "") -> Behavioral:
+        obj = super().__new__(cls, text)
+        obj.expr = expr
+        obj.problem = problem
+        return obj
 
 
 _BEHAVIORAL = re.compile(r"(?<![A-Za-z0-9_])(?:v|i)\s*\(")
@@ -164,7 +175,7 @@ class FlatElement:
 
     @property
     def behavioral(self) -> list[str]:
-        """Parameters whose value depends on node voltages (not supported)."""
+        """Parameters whose value depends on node voltages (behavioural element)."""
         return [k for k, v in self.params.items() if isinstance(v, Behavioral)]
 
 
@@ -192,6 +203,22 @@ class _Frame:
     local_bins: dict[str, list[ModelCard]] = field(default_factory=dict)
     local_subckts: dict[str, Subckt] = field(default_factory=dict)
     instances: list[Instance] = field(default_factory=list)
+
+
+def declared_params(sub: Subckt) -> set[str]:
+    """Parameters an instance of ``sub`` can set: the header and every body ``.param``."""
+    names = {name for name, _ in sub.defaults}
+
+    def walk(body: list[Stmt]) -> None:
+        for st in body:
+            if isinstance(st, ParamDef):
+                names.add(st.name)
+            elif isinstance(st, IfBlock):
+                for _, branch in st.branches:
+                    walk(branch)
+
+    walk(sub.body)
+    return names
 
 
 class Elaborator:
@@ -363,6 +390,19 @@ class Elaborator:
     ) -> None:
         header = dict(sub.defaults)
         has_m = "m" in header
+        # ngspice-47 ignores instance parameters the subcircuit does not declare (header or body
+        # .param); only m always reaches it (DISC-017)
+        declared = declared_params(sub)
+        ignored = sorted(k for k in overrides if k not in declared and k != "m")
+        if ignored:
+            self._report_once(
+                "undeclared-param",
+                f"{sub.name}:{','.join(ignored)}",
+                f"{sub.name}: {', '.join(ignored)} not declared by the subcircuit (ignored)",
+                sub.loc,
+                warning=True,
+            )
+            overrides = {k: v for k, v in overrides.items() if k not in ignored}
         scope = Scope(self, caller, ".".join(path) or sub.name)
         for name, text in sub.defaults:
             scope.define(name, text)
@@ -509,6 +549,7 @@ class Elaborator:
         model_token = ""
         extra: tuple[str, ...] = ()
         value: float | None = None
+        positional_expr: Behavioral | None = None
         if letter in ("q", "n"):
             idx = next(
                 (i for i in range(len(pos) - 1, -1, -1) if self._is_model(pos[i], frame)), None
@@ -529,7 +570,11 @@ class Elaborator:
                 if rest and self._is_model(rest[0], frame):
                     model_token, extra = rest[0], tuple(rest[1:])
                 elif rest:
-                    value = self._leaf_value(rest[0], inst, frame)
+                    v = self._leaf_value(rest[0], inst, frame)
+                    if isinstance(v, Behavioral):
+                        positional_expr = v  # R1 a b 'f(v(a,b))': the value is the expression
+                    else:
+                        value = v
                     if len(rest) > 1 and self._is_model(rest[1], frame):
                         model_token = rest[1]
                     extra = tuple(rest[1:])
@@ -544,13 +589,19 @@ class Elaborator:
             return
         if letter in ("m", "r", "c"):
             self._apply_scale(params, letter)
-        behavioral = [k for k, v in params.items() if isinstance(v, Behavioral)]
-        if behavioral:
+        if positional_expr is not None:
+            params[letter] = positional_expr
+        problems = []
+        for key, pv in list(params.items()):
+            if isinstance(pv, Behavioral):
+                params[key] = b = self._behavioral(pv, frame)
+                if b.expr is None:
+                    problems.append(f"{key}: {b.problem}")
+        if problems:
             self._report_once(
                 "behavioral-element",
                 str(inst.loc),
-                f"{inst.name}: {', '.join(behavioral)} depend on node voltages "
-                "(behavioural element, not supported)",
+                f"{inst.name}: expression of node voltages not supported ({'; '.join(problems)})",
                 inst.loc,
                 warning=True,
             )
@@ -568,13 +619,25 @@ class Elaborator:
             )
         )
 
-    def _leaf_value(self, token: str, inst: Instance, frame: _Frame) -> float | None:
+    def _leaf_value(self, token: str, inst: Instance, frame: _Frame) -> float | Behavioral | None:
         try:
             v = self.eval_value(frame.scope, token)
         except ExprError as exc:
             self.diags.error("bad-param-value", f"{inst.name}: value {token!r}: {exc}", inst.loc)
             return None
+        if isinstance(v, Behavioral):
+            return v
         return None if isinstance(v, str) else v
+
+    def _behavioral(self, text: Behavioral, frame: _Frame) -> Behavioral:
+        """Reduce an expression of node voltages in the scope and node map of ``frame``."""
+        try:
+            expr = reduce_expression(
+                text, frame.scope.get, self.funcs, lambda n: self._node(n, frame)
+            )
+        except ExprError as exc:
+            return Behavioral(text, None, str(exc))
+        return Behavioral(text, expr)
 
     def _apply_scale(self, params: dict[str, Value], letter: str) -> None:
         """``.option scale``: L and W of MOS, R and C (PD, PS linear; AD, AS squared for MOS)."""

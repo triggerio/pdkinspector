@@ -226,6 +226,10 @@ def _geometry(deck: Deck, el: Elaborator, name: str, dev: Device) -> GeometryLim
     return None
 
 
+#: an ngspice R, C or D element has two nodes (the class roles list bulk/thermal terminals too)
+_MODEL_PORTS = {"r": ("p", "n"), "c": ("p", "n"), "d": ("a", "k")}
+
+
 def _add_standalone_models(cat: Catalog, deck: Deck, el: Elaborator, used: set[str]) -> None:
     """Model cards that no subcircuit uses are devices of their own (FR-CAT-01)."""
     seen: set[str] = set()
@@ -236,7 +240,7 @@ def _add_standalone_models(cat: Catalog, deck: Deck, el: Elaborator, used: set[s
         seen.add(base)
         cls = _MODEL_DEVICE_CLASS[card.mtype]
         cards = deck.bins.get(base) or [card]
-        roles = CORE_ROLES[cls]
+        roles = _MODEL_PORTS.get(card.mtype, CORE_ROLES[cls])
         dev = Device(
             name=base,
             kind="model",

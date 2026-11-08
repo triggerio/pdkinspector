@@ -38,6 +38,10 @@ def _current_at(ctx: Context, drive_role: str, v: float, vb: float = 0.0) -> flo
     return -float(op.x[system.branch(sources[drive_role])])
 
 
+#: largest deviation of the quadratic fit (relative to the largest value) for valid coefficients
+_FIT_TOLERANCE = 0.02
+
+
 def _coeff_note(
     result: BenchResult, kind: str, x: FloatArray, y: FloatArray, x0: float, unit: str
 ) -> None:
@@ -45,13 +49,30 @@ def _coeff_note(
         r0, c1, c2 = poly_coefficients(x, y, x0)
     except (ValueError, np.linalg.LinAlgError):
         return
+    # a quadratic cannot describe e.g. the tanh-shaped C(V) of a MOS capacitor: then the
+    # coefficients are flagged and the reference value is the simulated one, not the fit's
+    fit = r0 * (1 + c1 * (x - x0) + c2 * (x - x0) ** 2)
+    dev = float(np.max(np.abs(fit - y)) / max(float(np.max(np.abs(y))), 1e-300))
+    valid = dev <= _FIT_TOLERANCE
+    order = np.argsort(x)
+    if not valid and x[order[0]] <= x0 <= x[order[-1]]:
+        r0 = float(np.interp(x0, x[order], y[order]))
+    why = "" if valid else f" (quadratic fit deviates {100 * dev:.0f} % over the sweep)"
     sym = "V" if unit == "V" else "T"
     result.add_scalar(f"{kind}0", r0, "", f"value at the reference point ({sym} = {x0:g})")
     result.add_scalar(
-        f"{kind}C1" if sym == "T" else f"{kind}1", c1, f"1/{unit}", "linear coefficient"
+        f"{kind}C1" if sym == "T" else f"{kind}1",
+        c1,
+        f"1/{unit}",
+        "linear coefficient" + why,
+        valid,
     )
     result.add_scalar(
-        f"{kind}C2" if sym == "T" else f"{kind}2", c2, f"1/{unit}^2", "quadratic coefficient"
+        f"{kind}C2" if sym == "T" else f"{kind}2",
+        c2,
+        f"1/{unit}^2",
+        "quadratic coefficient" + why,
+        valid,
     )
 
 
@@ -70,10 +91,6 @@ class ResVsV(TestBench):
         result.curves.append(Curve("R", v[ok], r, "V", "R", "V", "ohm", group="R"))
         result.curves.append(Curve("I", v, i, "V", "I", "V", "A", group="I"))
         _coeff_note(result, "R", v[ok], r, 0.0, "V")
-        if "R0" in result.scalars:
-            result.scalars["R1"] = (
-                result.scalars.pop("RC1") if "RC1" in result.scalars else result.scalars["R1"]
-            )
         _rename_voltage_coefficients(result, "R")
 
 

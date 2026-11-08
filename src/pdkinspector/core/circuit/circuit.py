@@ -12,6 +12,9 @@ Element conventions (SPICE):
 * ``I``: current ``dc`` flows from ``p`` through the source to ``n``;
 * ``E`` (VCVS): V(p) - V(n) = gain * (V(cp) - V(cn));
 * ``G`` (VCCS): current gm * (V(cp) - V(cn)) flows from ``p`` through the element to ``n``;
+* ``B`` (behavioural branch between ``p`` and ``n``, value an expression of node voltages):
+  ``r``: current ``scale * V(p,n) / r(v)``; ``c``: current ``scale * c(v) * dV(p,n)/dt`` (an extra
+  unknown carries ``dV/dt``); ``q``: current ``scale * dq(v)/dt``. ngspice-47 semantics;
 * OSDI devices: terminals in descriptor order.
 """
 
@@ -24,6 +27,7 @@ from typing import TYPE_CHECKING
 from ..osdi.instance import OsdiModel, ParamValue, SimParams
 
 if TYPE_CHECKING:
+    from ..netlist.behavioral import NodeExpr
     from .system import System
 
 GROUND = "0"
@@ -87,6 +91,17 @@ class VCVS(Element):
 class VCCS(Element):
     gm: float = 0.0
     kind: str = field(init=False, default="G")
+
+
+@dataclass
+class BehavioralBranch(Element):
+    """Nodes ``(p, n, *expr.controls)``; see the module docstring for ``quantity``."""
+
+    quantity: str = "r"  # "r", "c" or "q"
+    expr: NodeExpr | None = None
+    scale: float = 1.0  # m (and the tc factor: divides r, multiplies c and q)
+    noisy: bool = False  # r only: thermal noise 4kT/r(v) at the operating point (ngspice noisy=1)
+    kind: str = field(init=False, default="B")
 
 
 @dataclass
@@ -164,6 +179,24 @@ class Circuit:
 
     def vccs(self, name: str, p: str, n: str, cp: str, cn: str, gm: float) -> VCCS:
         el = VCCS(name, (p, n, cp, cn), gm=gm)
+        self._add(el)
+        return el
+
+    def behavioral(
+        self,
+        name: str,
+        p: str,
+        n: str,
+        quantity: str,
+        expr: NodeExpr,
+        scale: float = 1.0,
+        noisy: bool = False,
+    ) -> BehavioralBranch:
+        if quantity not in ("r", "c", "q"):
+            raise ValueError(f"{name}: unknown behavioural quantity {quantity!r}")
+        el = BehavioralBranch(
+            name, (p, n, *expr.controls), quantity=quantity, expr=expr, scale=scale, noisy=noisy
+        )
         self._add(el)
         return el
 

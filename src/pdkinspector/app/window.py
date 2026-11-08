@@ -733,11 +733,20 @@ class MainWindow(QMainWindow):
             save_plot(result, groups[0], path)
 
     def _current_dut(self) -> Any:
+        """The selected device with the entered parameters; ``None`` (and a status message) if
+        it cannot be built, e.g. a placeholder geometry or an unknown parameter."""
         dut = self.effects_panel.dut
         if dut is None and self.session is not None and self.device is not None:
-            dut = self.session.instantiate(
-                self.device.name, self.instance_params(), temperature=float(self.temp_box.value())
-            )
+            try:
+                dut = self.session.instantiate(
+                    self.device.name,
+                    self.instance_params(),
+                    temperature=float(self.temp_box.value()),
+                )
+            except (SessionError, ValueError) as exc:
+                self.statusBar().showMessage(str(exc), 10000)
+                self.log.appendPlainText(str(exc))
+                return None
         return dut
 
     def export_report(self, path: str | None = None) -> None:
@@ -771,6 +780,8 @@ class MainWindow(QMainWindow):
             return
         tab, result = got
         dut = self._current_dut()
+        if dut is None:
+            return
         try:
             text = reference_netlist(result.bench_id, dut, self.bench_settings(tab.bench_id))
         except ReferenceExportError as exc:  # not a modal box: also fine in unattended runs

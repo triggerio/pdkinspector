@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Compiled MNA system in charge form: f(x) + d/dt q(x) = 0.
 
-Unknowns: circuit node voltages, branch currents (V, L, VCVS), then the internal unknowns of each
-OSDI instance (after node collapsing). The residual f is "current leaving the node" for KCL rows
-and the branch equation for branch rows; G = df/dx and C = dq/dx.
+Unknowns: circuit node voltages, branch currents (V, L, VCVS), ``dV/dt`` of behavioural
+capacitors, then the internal unknowns of each OSDI instance (after node collapsing). The residual
+f is "current leaving the node" for KCL rows and the branch equation for branch rows; G = df/dx
+and C = dq/dx.
 
 Independent sources enter f through ``source_scale`` (source stepping); ``gshunt`` adds a
 conductance from every voltage unknown to ground (gmin stepping).
@@ -24,6 +25,7 @@ from .circuit import (
     GROUND,
     VCCS,
     VCVS,
+    BehavioralBranch,
     Capacitor,
     Circuit,
     Inductor,
@@ -56,6 +58,16 @@ class _OsdiSlot:
     pair: npt.NDArray[np.int64]  # flattened (n+1)x(n+1) index for every local (i, j)
 
 
+@dataclass
+class _BehaviorSlot:
+    element: BehavioralBranch
+    p: int
+    m: int
+    ctrl: npt.NDArray[np.int64]  # global indices of the expression's control nodes
+    aux: int  # the dV/dt unknown of a ``c`` element, -1 otherwise
+    value: float = 0.0  # expression value at the last evaluation (noise of a behavioural r)
+
+
 #: conductance of a terminal short made by a model (``V(t) <+ 0`` on a terminal): 1 mOhm
 TERMINAL_SHORT_G = 1.0e3
 
@@ -79,6 +91,12 @@ class System:
                 self.branch_index[el.name.lower()] = len(names)
                 names.append(f"i({el.name})")
                 kinds.append("A")
+        aux_index: dict[str, int] = {}
+        for el in circuit.elements.values():
+            if isinstance(el, BehavioralBranch) and el.quantity == "c":
+                aux_index[el.name.lower()] = len(names)
+                names.append(f"{el.name}:ddt")
+                kinds.append("?")
         # OSDI instances and their internal unknowns
         self.osdi: list[_OsdiSlot] = []
         self._shorts: list[tuple[str, str]] = []  # terminal pairs the model shorts
@@ -121,6 +139,17 @@ class System:
             gidx = np.array(loc, dtype=np.int64)
             pair = (gidx[:, None] * (n + 1) + gidx[None, :]).ravel()
             self.osdi.append(_OsdiSlot(el, inst, gidx, pair))
+        self.behavioral = [
+            _BehaviorSlot(
+                el,
+                self._idx(el.nodes[0]),
+                self._idx(el.nodes[1]),
+                np.array([self._idx(nd) for nd in el.nodes[2:]], dtype=np.int64),
+                aux_index.get(el.name.lower(), -1),
+            )
+            for el in circuit.elements.values()
+            if isinstance(el, BehavioralBranch)
+        ]
         self._build_linear()
 
     # --- indices ------------------------------------------------------------------------------
@@ -284,6 +313,8 @@ class System:
             np.add.at(G, slot.pair, inst.jacobian_resist().ravel())
             if mode != "dc":
                 np.add.at(C, slot.pair, inst.jacobian_react().ravel())
+        for b in self.behavioral:
+            self._eval_behavioral(b, xe, f, q, G.reshape(N, N), C.reshape(N, N), mode, with_q)
         Gm = G.reshape(N, N)[:n, :n]
         Cm = C.reshape(N, N)[:n, :n]
         fv = f[:n]
@@ -292,6 +323,63 @@ class System:
             fv[vr] += gshunt * x[vr]
             Gm[vr, vr] += gshunt
         return Evaluation(fv, q[:n], Gm, Cm, limited)
+
+    @staticmethod
+    def _eval_behavioral(
+        b: _BehaviorSlot,
+        xe: FloatArray,
+        f: FloatArray,
+        q: FloatArray,
+        G: FloatArray,
+        C: FloatArray,
+        mode: str,
+        with_q: bool,
+    ) -> None:
+        el = b.element
+        assert el.expr is not None
+        s = el.scale
+        val, grad = el.expr.evaluate(xe[b.ctrl])
+        b.value = val
+        p, m, ctrl = b.p, b.m, b.ctrl
+        reactive = mode != "dc"
+        if el.quantity == "r":  # I = s V / r(v)
+            v = xe[p] - xe[m]
+            i = s * v / val
+            gi = s / val
+            f[p] += i
+            f[m] -= i
+            G[p, p] += gi
+            G[m, m] += gi
+            G[p, m] -= gi
+            G[m, p] -= gi
+            gc = (-s * v / (val * val)) * grad
+            np.add.at(G[p], ctrl, gc)
+            np.add.at(G[m], ctrl, -gc)
+        elif el.quantity == "q":  # I = d/dt s q(v)
+            if with_q:
+                q[p] += s * val
+                q[m] -= s * val
+            if reactive:
+                np.add.at(C[p], ctrl, s * grad)
+                np.add.at(C[m], ctrl, -s * grad)
+        else:  # I = s c(v) y with y = dV/dt (extra unknown: y - d/dt V = 0)
+            a = b.aux
+            y = xe[a]
+            i = s * val * y
+            f[p] += i
+            f[m] -= i
+            G[p, a] += s * val
+            G[m, a] -= s * val
+            gc = (s * y) * grad
+            np.add.at(G[p], ctrl, gc)
+            np.add.at(G[m], ctrl, -gc)
+            f[a] += y
+            G[a, a] += 1.0
+            if with_q:
+                q[a] -= xe[p] - xe[m]
+            if reactive:
+                C[a, p] -= 1.0
+                C[a, m] += 1.0
 
     def accept_states(self) -> None:
         for slot in self.osdi:

@@ -39,11 +39,13 @@ def resistor_value(
     r_inst = el.value if el.value is not None else ip.get("r")
     if isinstance(r_inst, float | int):
         r = float(r_inst)
+    elif isinstance(mp.get("res"), float | int) and not isinstance(mp.get("rsh"), float | int):
+        r = float(mp["res"])  # type: ignore[arg-type]  # model default value (sky130 contacts)
     else:
         rsh = _f(mp, "rsh", 0.0)
         narrow = _first(mp, ("narrow", "dw"), 0.0)
         short = _first(mp, ("short", "dl"), 0.0)
-        w = _f(ip, "w", _f(mp, "defw", 10e-6)) * (scale if "w" in ip else 1.0)
+        w = _f(ip, "w", _first(mp, ("defw", "w"), 10e-6)) * (scale if "w" in ip else 1.0)
         length = _f(ip, "l", 0.0) * scale
         den = w - 2.0 * narrow
         if rsh == 0.0 or den == 0.0:
@@ -78,11 +80,11 @@ def capacitor_value(el: FlatElement, diags: Diagnostics, scale: float = 1.0) -> 
     elif "cap" in mp and isinstance(mp["cap"], float | int):
         c = float(mp["cap"])
     else:
-        cj = _f(mp, "cj", 0.0)
-        cjsw = _f(mp, "cjsw", 0.0)
+        cj = _first(mp, ("cj", "cox"), 0.0)  # ngspice aliases (measured, DISC-007)
+        cjsw = _first(mp, ("cjsw", "capsw"), 0.0)
         narrow = _first(mp, ("narrow", "dw"), 0.0)
         short = _first(mp, ("short", "dl"), 0.0)
-        w = _f(ip, "w", _f(mp, "defw", 10e-6)) * (scale if "w" in ip else 1.0)
+        w = _f(ip, "w", _first(mp, ("defw", "w"), 10e-6)) * (scale if "w" in ip else 1.0)
         length = _f(ip, "l", 0.0) * scale
         if cj == 0.0 and cjsw == 0.0:
             diags.error("bad-capacitor", f"{el.name}: no capacitance", el.loc)

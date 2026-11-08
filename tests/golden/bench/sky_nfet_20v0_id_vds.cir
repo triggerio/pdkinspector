@@ -1,0 +1,208 @@
+bench sky130_fd_pr__nfet_20v0 / mos.id_vds
+* pdkInspector 0.0.1: reference deck of bench mos.id_vds
+* device sky130_fd_pr__nfet_20v0, corner tt, 27 degC, instance {}
+* run: ngspice -b this_file.cir  (OSDI-capable ngspice for the PSP/VBIC/R3 models)
+* The control section writes the raw vectors with wrdata (sw_*: DC sweeps of the plan,
+* ac_<run>_<port>: current of every port for 1 V AC at one port = column of Y,
+* nz_*/sp_*: noise spectra and Y/Cy/NF/NFmin/Rn/Sopt of ngspice sp).
+* model file sha256 17c208a699228f5a  sky130.lib.spice
+* model file sha256 961b2e4f381bb8a6  tt.spice
+* model file sha256 459eca963a134574  sky130_fd_pr__nfet_01v8__tt.pm3.spice
+* model file sha256 24a3b29d7d7f26f9  sky130_fd_pr__nfet_01v8__mismatch.corner.spice
+* model file sha256 716b48c11275bb1e  sky130_fd_pr__nfet_01v8_lvt__tt.corner.spice
+* model file sha256 7e946eed0e30b40f  sky130_fd_pr__nfet_01v8_lvt__tt.pm3.spice
+* model file sha256 1855038a2ad2fe39  sky130_fd_pr__nfet_01v8_lvt__mismatch.corner.spice
+* model file sha256 641d251a08bf9ddc  sky130_fd_pr__pfet_01v8__tt.corner.spice
+* model file sha256 c943246ce012ea3d  sky130_fd_pr__pfet_01v8__tt.pm3.spice
+* model file sha256 f4d560668712678e  sky130_fd_pr__pfet_01v8__mismatch.corner.spice
+* model file sha256 6ac550dbda38845d  sky130_fd_pr__nfet_03v3_nvt__tt.corner.spice
+* model file sha256 b4bd56719dbce94a  sky130_fd_pr__nfet_03v3_nvt.pm3.spice
+* model file sha256 fd3813731a14eb0c  sky130_fd_pr__nfet_03v3_nvt__mismatch.corner.spice
+* model file sha256 ad6f98b01ba312f9  sky130_fd_pr__nfet_05v0_nvt__tt.corner.spice
+* model file sha256 03c6de985d6ad50a  sky130_fd_pr__nfet_05v0_nvt.pm3.spice
+* model file sha256 4c1ce4d79656afd5  sky130_fd_pr__nfet_05v0_nvt__mismatch.corner.spice
+* model file sha256 2fe2461e85a325fc  sky130_fd_pr__esd_nfet_01v8__tt.corner.spice
+* model file sha256 b00978da58146887  sky130_fd_pr__esd_nfet_01v8.pm3.spice
+* model file sha256 ddb3ddcd4ccb85c1  sky130_fd_pr__pfet_01v8_lvt__tt.corner.spice
+* model file sha256 57d99ed36c675cf7  sky130_fd_pr__pfet_01v8_lvt__tt.pm3.spice
+* model file sha256 6fa9be51a32f2f66  sky130_fd_pr__pfet_01v8_lvt__mismatch.corner.spice
+* model file sha256 3a1be2e1c50d710b  sky130_fd_pr__pfet_01v8_hvt__tt.pm3.spice
+* model file sha256 05e258ab6724c827  sky130_fd_pr__pfet_01v8_hvt__mismatch.corner.spice
+* model file sha256 ceed8cc24d9ec029  sky130_fd_pr__esd_pfet_g5v0d10v5__tt.corner.spice
+* model file sha256 a1dfbac415cd5b8f  sky130_fd_pr__esd_pfet_g5v0d10v5.pm3.spice
+* model file sha256 52707b9324655140  sky130_fd_pr__pfet_g5v0d10v5__tt.corner.spice
+* model file sha256 d3d1497098047ad3  sky130_fd_pr__pfet_g5v0d10v5__tt.pm3.spice
+* model file sha256 7564bd6e8ba2e7a1  sky130_fd_pr__pfet_g5v0d10v5__mismatch.corner.spice
+* model file sha256 a4d9c6839b8668a0  sky130_fd_pr__pfet_g5v0d16v0__tt.corner.spice
+* model file sha256 c6220fd1b3ed0090  sky130_fd_pr__nfet_g5v0d10v5__tt.corner.spice
+* model file sha256 9a848a7f7d1e6d1c  sky130_fd_pr__nfet_g5v0d10v5__tt.pm3.spice
+* model file sha256 e4124d91feee11f9  sky130_fd_pr__nfet_g5v0d10v5__mismatch.corner.spice
+* model file sha256 4345c8cad35b7e1b  sky130_fd_pr__nfet_g5v0d16v0__tt_discrete.corner.spice
+* model file sha256 8da026795a287790  sky130_fd_pr__nfet_g5v0d16v0__subcircuit.pm3.spice
+* model file sha256 95d37f7f07b7bd93  sky130_fd_pr__nfet_g5v0d16v0.pm3.spice
+* model file sha256 61500e742b5dd0eb  sky130_fd_pr__esd_nfet_g5v0d10v5__tt.corner.spice
+* model file sha256 167d3a824f9402a1  sky130_fd_pr__esd_nfet_g5v0d10v5.pm3.spice
+* model file sha256 9e442b3828f29c8c  nonfet.spice
+* model file sha256 437039ebf2762d9f  sky130_fd_pr__nfet_20v0__tt_discrete.corner.spice
+* model file sha256 64b63a8bd76ca1a5  sky130_fd_pr__nfet_20v0__subcircuit.pm3.spice
+* model file sha256 c47d1d62f82ec0d9  sky130_fd_pr__model__parasitic__diode_pw2dn__extended_drain.model.spice
+* model file sha256 bc57f6aa5bc7d458  sky130_fd_pr__diode_pw2nd_05v5__extended_drain.model.spice
+* model file sha256 0ba6101d75c9ca92  sky130_fd_pr__nfet_20v0_iso__subcircuit.pm3.spice
+* model file sha256 a76a5546b7e36e8a  sky130_fd_pr__model__parasitic__diode_ps2dn__extended_drain.model.spice
+* model file sha256 062eab05dff385bd  sky130_fd_pr__nfet_20v0_reverse_iso__subcircuit.pm3.spice
+* model file sha256 c7d5cfef6e9cd1e7  sky130_fd_pr__nfet_20v0_zvt__tt_discrete.corner.spice
+* model file sha256 a2173e3b3d601fc0  sky130_fd_pr__nfet_20v0_zvt__subcircuit.pm3.spice
+* model file sha256 bcd6c8cc696074cb  sky130_fd_pr__nfet_20v0_zvt__parasitic__diode_ps2dn__extended_drain.model.spice
+* model file sha256 3027fce9091c0cdd  sky130_fd_pr__pfet_20v0__tt_discrete.corner.spice
+* model file sha256 5ac0449e927e098e  sky130_fd_pr__pfet_20v0__subcircuit.pm3.spice
+* model file sha256 cd6817a3318398c8  sky130_fd_pr__pfet_20v0__parasitic__diode_pw2dn.model.spice
+* model file sha256 8a4e88bcbce811f3  sky130_fd_pr__nfet_20v0_nvt__tt_discrete.corner.spice
+* model file sha256 1b3c68a09794e925  sky130_fd_pr__nfet_20v0_nvt__subcircuit.pm3.spice
+* model file sha256 af1de0925ac35d8c  sky130_fd_pr__nfet_20v0_nvt__parasitic__diode_ps2dn.model.spice
+* model file sha256 625e1d8028c8d3e5  sky130_fd_pr__npn_05v5__t.corner.spice
+* model file sha256 ada86dba53017af3  all.spice
+* model file sha256 6200b50c14eebb68  lod.spice
+* model file sha256 3576794a3db5dd40  sky130_fd_pr__model__parasitic__diode_ps2nw.model.spice
+* model file sha256 ca6cc52ed9449e0e  sky130_fd_pr__diode_pw2nd_05v5.model.spice
+* model file sha256 991227f64be92e63  sky130_fd_pr__diode_pd2nw_05v5.model.spice
+* model file sha256 9f3b9a028e7e4dd5  sky130_fd_pr__diode_pd2nw_05v5_hvt.model.spice
+* model file sha256 47c33e82bd01f8a5  sky130_fd_pr__diode_pw2nd_11v0.model.spice
+* model file sha256 3134e9ffc310d89e  sky130_fd_pr__diode_pd2nw_11v0.model.spice
+* model file sha256 f6e4452b10e6d389  sky130_fd_pr__diode_pw2nd_05v5_nvt.model.spice
+* model file sha256 b303be24a4a7897e  sky130_fd_pr__diode_pw2nd_05v5_lvt.model.spice
+* model file sha256 02c4cf2e034e5f0b  sky130_fd_pr__diode_pd2nw_05v5_lvt.model.spice
+* model file sha256 cfad4923ff030d97  sky130_fd_pr__model__parasitic__diode_pw2dn.model.spice
+* model file sha256 47f9c12a2ff58b56  sky130_fd_pr__model__parasitic__diode_ps2dn.model.spice
+* model file sha256 becc765e76e24279  sky130_fd_pr__pfet_g5v0d16v0__parasitic__diode_pw2dn.model.spice
+* model file sha256 512f1b81a1b09382  sky130_fd_pr__pnp_05v5_W0p68L0p68.model.spice
+* model file sha256 c77f3564d71b285d  sky130_fd_pr__pnp_05v5_W3p40L3p40.model.spice
+* model file sha256 02f9057ac1ba5dc1  sky130_fd_pr__npn_05v5_W1p00L1p00.model.spice
+* model file sha256 e37da16e95b99120  sky130_fd_pr__npn_05v5_W1p00L2p00.model.spice
+* model file sha256 1ce8a924194dbdbb  sky130_fd_pr__npn_11v0_W1p00L1p00.model.spice
+* model file sha256 f61567098b8dcc89  sky130_fd_pr__pfet_g5v0d16v0.pm3.spice
+* model file sha256 1e0c19100db1bb3f  sky130_fd_pr__pfet_g5v0d16v0__subcircuit.pm3.spice
+* model file sha256 ef07259bd556443e  sky130_fd_pr__cap_var_lvt.model.spice
+* model file sha256 450b49b213811b23  sky130_fd_pr__cap_var_hvt.model.spice
+* model file sha256 9cce1db3f8aba6fb  sky130_fd_pr__res_iso_pw.model.spice
+* model file sha256 7f0bf5a9d06a65f5  sky130_fd_pr__cap_vpp_08p6x07p8_l1m1m2_noshield_o1.model.spice
+* model file sha256 7e4802d7047f0f11  sky130_fd_pr__model__cap_mim.model.spice
+* model file sha256 5cb086313d553413  sky130_fd_pr__cap_mim_m3_1.model.spice
+* model file sha256 a2e9ed5568b23deb  sky130_fd_pr__cap_mim_m3_2.model.spice
+* model file sha256 7daca9f9743d93a4  sky130_fd_pr__model__cap_vpp_only_mos.model.spice
+* model file sha256 6f58199124ce1837  sky130_fd_pr__cap_vpp_04p4x04p6_m1m2_noshield_o1nhv.model.spice
+* model file sha256 35e9d616992a0daa  sky130_fd_pr__cap_vpp_04p4x04p6_m1m2_noshield_o1phv.model.spice
+* model file sha256 051c18598854776f  mm.spice
+* model file sha256 8a4c2d8b90947a09  mm.spice
+* model file sha256 0c2499173f578cf0  head.spice
+* model file sha256 065c3a36cd891edc  sky130_fd_pr__special_nfet_pass.pm3.spice
+* model file sha256 634af21934ab8f08  sky130_fd_pr__special_nfet_latch.pm3.spice
+* model file sha256 a71d8e707ff90f4e  sky130_fd_pr__special_pfet_latch.pm3.spice
+* model file sha256 484f90f58677ce58  sky130_fd_pr__special_nfet_pass_flash.pm3.spice
+* model file sha256 ec9f9f3796d17696  sky130_fd_pr__model__cap_vpp_only_pq.model.spice
+* model file sha256 af59c5d1cdbee04d  sky130_fd_pr__cap_vpp_08p6x07p8_m1m2m3_shieldl1.model.spice
+* model file sha256 843c72841b193f53  sky130_fd_pr__cap_vpp_04p4x04p6_m1m2m3_shieldl1.model.spice
+* model file sha256 470feafc452b3cc8  sky130_fd_pr__cap_vpp_11p5x11p7_m1m2m3_shieldl1.model.spice
+* model file sha256 d061413a098abd32  sky130_fd_pr__cap_vpp_11p5x11p7_l1m1m2m3_shieldm4.model.spice
+* model file sha256 f89f5926560580da  sky130_fd_pr__cap_vpp_11p5x11p7_l1m1m2m3_shieldpom4.model.spice
+* model file sha256 1ddbf337f0181395  sky130_fd_pr__cap_vpp_06p8x06p1_l1m1m2m3_shieldpom4.model.spice
+* model file sha256 bac04f2476f5f59c  sky130_fd_pr__cap_vpp_06p8x06p1_m1m2m3_shieldl1m4.model.spice
+* model file sha256 80cf9e98c6d05ff2  sky130_fd_pr__model__cap_vpp_only_p.model.spice
+* model file sha256 4298c99e69fc2d20  sky130_fd_pr__cap_vpp_11p5x11p7_l1m1m2m3m4_shieldm5.model.spice
+* model file sha256 709267ddbf511a08  sky130_fd_pr__cap_vpp_11p5x11p7_l1m1m2m3m4_shieldpom5.model.spice
+* model file sha256 70921b5bac4f58b9  sky130_fd_pr__cap_vpp_11p5x11p7_m1m2m3m4_shieldl1m5.model.spice
+* model file sha256 0535b752338e25aa  sky130_fd_pr__cap_vpp_11p5x11p7_m1m4_noshield.model.spice
+* model file sha256 b8e5ab03db75a9f7  sky130_fd_pr__cap_vpp_11p5x11p7_m1m2m3m4_shieldm5.model.spice
+* model file sha256 da793ff90e4a0f4c  sky130_fd_pr__cap_vpp_08p6x07p8_m1m2m3_shieldl1m5_floatm4.model.spice
+* model file sha256 cf72fe1a83b78d6e  sky130_fd_pr__cap_vpp_04p4x04p6_m1m2m3_shieldl1m5_floatm4.model.spice
+* model file sha256 3f66908aeba3f762  sky130_fd_pr__cap_vpp_11p5x11p7_m1m2m3_shieldl1m5_floatm4.model.spice
+* model file sha256 2bb6db3a27902e6e  sky130_fd_pr__cap_vpp_11p3x11p8_l1m1m2m3m4_shieldm5_nhv.model.spice
+* model file sha256 70941ff54f00d092  sky130_fd_pr__cap_vpp_11p3x11p8_l1m1m2m3m4_shieldm5_nhv__base.model.spice
+* model file sha256 2c1c793a7a735a73  sky130_fd_pr__cap_vpp_11p5x11p7_l1m1m2m3m4_shieldpom5_x.model.spice
+* model file sha256 426e06d06ae9f962  sky130_fd_pr__cap_vpp_02p9x06p1_m1m2m3m4_shieldl1_fingercap2.model.spice
+* model file sha256 574e2bbfa7cd17a8  sky130_fd_pr__cap_vpp_02p7x11p1_m1m2m3m4_shieldl1_fingercap.model.spice
+* model file sha256 a33318e0ef6424e3  sky130_fd_pr__cap_vpp_02p7x21p1_m1m2m3m4_shieldl1_fingercap.model.spice
+* model file sha256 d5bbcea2c2037ebc  sky130_fd_pr__cap_vpp_02p7x41p1_m1m2m3m4_shieldl1_fingercap.model.spice
+* model file sha256 1d1e7826d37b70c0  sky130_fd_pr__cap_vpp_02p7x06p1_m1m2m3m4_shieldl1_fingercap.model.spice
+* model file sha256 3f097889845cac35  sky130_fd_pr__cap_vpp_11p3x11p3_m1m2m3m4_shieldl1_wafflecap.model.spice
+* model file sha256 3ba9ebf584a8d918  sky130_fd_pr__cap_vpp_05p9x05p9_m1m2m3m4_shieldl1_wafflecap.model.spice
+* model file sha256 9c51ae7a30dc108b  sky130_fd_pr__cap_vpp_44p7x23p1_pol1m1m2m3m4m5_noshield.model.spice
+* model file sha256 881a81256ed63b13  sky130_fd_pr__model__linear.model.spice
+* model file sha256 5e65d93416a1bdf2  sky130_fd_pr__model__parasitic__res_po.model.spice
+* model file sha256 cc1ded14e18d1157  sky130_fd_pr__res_xhigh_po.model.spice
+* model file sha256 dfe6e94934301aab  sky130_fd_pr__res_high_po.model.spice
+* model file sha256 940ed59e4935e9f8  sky130_fd_pr__res_xhigh_po_0p35.model.spice
+* model file sha256 d35a4b6371a9bd67  sky130_fd_pr__res_xhigh_po_0p69.model.spice
+* model file sha256 c5993a674226d787  sky130_fd_pr__res_xhigh_po_1p41.model.spice
+* model file sha256 ecce036dde19fe4f  sky130_fd_pr__res_xhigh_po_2p85.model.spice
+* model file sha256 d4e13ad468f77865  sky130_fd_pr__res_xhigh_po_5p73.model.spice
+* model file sha256 dfd4555cbf283e91  sky130_fd_pr__res_xhigh_po__base.model.spice
+* model file sha256 5012e5c17781fda2  sky130_fd_pr__res_high_po_0p35.model.spice
+* model file sha256 ebdc054a2461258c  sky130_fd_pr__res_high_po_0p69.model.spice
+* model file sha256 125257861ec797b4  sky130_fd_pr__res_high_po_1p41.model.spice
+* model file sha256 7cf177af04ad913d  sky130_fd_pr__res_high_po_2p85.model.spice
+* model file sha256 6f255b1ba5a50a8b  sky130_fd_pr__res_high_po_5p73.model.spice
+* model file sha256 cc1cd3b324345059  sky130_fd_pr__rf_nfet_g5v0d10v5.pm3.spice
+* model file sha256 0bb1e7a3df76f120  sky130_fd_pr__rf_nfet_01v8_lvt.pm3.spice
+* model file sha256 dd1d04c190d31692  sky130_fd_pr__rf_nfet_01v8.pm3.spice
+* model file sha256 089d6c9a4cc5fc7a  sky130_fd_pr__rf_pfet_01v8.pm3.spice
+* model file sha256 c199498330766566  sky130_fd_pr__rf_pfet_01v8_mvt.pm3.spice
+* model file sha256 9bba9a4521426fb2  rf.spice
+* model file sha256 0cdef6b84f4779b9  sky130_fd_pr__rf_nfet_01v8_b__tt.corner.spice
+* model file sha256 b3eca56bef28f347  sky130_fd_pr__rf_nfet_01v8_b.pm3.spice
+* model file sha256 d48d5b1be4fe96b9  sky130_fd_pr__rf_nfet_01v8_lvt_b__tt.corner.spice
+* model file sha256 188171b49208b7c6  sky130_fd_pr__rf_nfet_01v8_lvt_b.pm3.spice
+* model file sha256 120c2c096ff87029  sky130_fd_pr__rf_nfet_g5v0d10v5_b__tt.corner.spice
+* model file sha256 31414444562c296e  sky130_fd_pr__rf_nfet_g5v0d10v5_b.pm3.spice
+* model file sha256 06457396b67c95ff  sky130_fd_pr__rf_pfet_01v8_b__tt.corner.spice
+* model file sha256 e5ed14af71ad7196  sky130_fd_pr__rf_pfet_01v8_b.pm3.spice
+* model file sha256 ca52edda038b4cf5  sky130_fd_pr__rf_nfet_01v8__mismatch.corner.spice
+* model file sha256 f199d4f4e906ba39  sky130_fd_pr__rf_nfet_01v8_lvt__mismatch.corner.spice
+* model file sha256 29cf2ce6e1910f3c  sky130_fd_pr__rf_nfet_g5v0d10v5__mismatch.corner.spice
+* model file sha256 329b992466fa736b  sky130_fd_pr__rf_pfet_01v8__mismatch.corner.spice
+* model file sha256 cf21900fade43a2e  sky130_fd_pr__rf_pfet_01v8_mvt__tt_discrete.corner.spice
+* model file sha256 0ce88958b752e431  sky130_fd_pr__pfet_01v8_mvt.pm3.spice
+* model file sha256 4be07e841b5c0e65  sky130_fd_pr__rf_pfet_01v8_mvt__mismatch.corner.spice
+* model file sha256 7c29723076a22fe5  res_typical__cap_typical.spice
+* model file sha256 07bda041aa46bd83  sky130_fd_pr__model__r+c.model.spice
+* model file sha256 69ac9426c1e2dd1a  sky130_fd_pr__res_generic_nd.model.spice
+* model file sha256 c953cb9b1158ceb3  sky130_fd_pr__res_generic_pd.model.spice
+* model file sha256 315e71e2896bfbfa  typical.spice
+* model file sha256 4deedaa4be27f2e1  res_typical__cap_typical__lin.spice
+* model file sha256 658f71e2e534f489  specialized_cells.spice
+* model file sha256 2fa340dc33350ac2  sky130_fd_pr__special_nfet_latch__mismatch.corner.spice
+* model file sha256 6211325195acde11  sky130_fd_pr__special_nfet_pass__mismatch.corner.spice
+* model file sha256 3e1ac9dc32bad9a2  sky130_fd_pr__special_nfet_pass_flash__mismatch.corner.spice
+* model file sha256 8538ce99191b69de  sky130_fd_pr__special_pfet_latch__mismatch.corner.spice
+* model file sha256 9f736cd439c64f0a  sky130_fd_pr__special_nfet_pass_lvt__tt.corner.spice
+* model file sha256 a19185ab805a9bb5  sky130_fd_pr__special_nfet_pass_lvt.pm3.spice
+m1 d1 g s b sky130_fd_pr__nfet_20v0__base_0 w=2.9409999999999998e-05 l=2.95e-06 ad=0.0 as=0.0 pd=0.0 ps=0.0 nrd=2.0 nrs=2.0 delvto=0.0 m=1.0
+rldd d d1 r='abs(((0.034002040122407345*(17824.315670955624/(1.0+(0.05988304457142857*((v(g,s)-0.6877214117647058)-((-1.2250540329411763)*v(b,s)))))))*(1.0+pwr((abs(((v(d,s)+0.1048)-min(v(d1,s),60.0)))/(3.513735180069459*(1.0+((-0.024906)*v(b,s))))),0.937259948907563))))' tc1=0.0 tc2=0.0 m=1.0
+dndrain1 b d sky130_fd_pr__model__parasitic__diode_ps2dn__extended_drain area=73.625 pj=22.875 m=1.0
+dndrain2 b d1 sky130_fd_pr__model__parasitic__diode_ps2dn__extended_drain area=73.625 pj=22.875 m=1.0
+dnsrc b s sky130_fd_pr__diode_pw2nd_05v5__extended_drain area=8.7 pj=31.169999999999998 m=1.0
+.model sky130_fd_pr__nfet_20v0__base_0 nmos lmin=4.95e-07 lmax=3.05e-06 wmin=1.9995e-05 wmax=6.0005e-05 level=54.0 tnom=30.0 version=4.5 toxm=1.16e-08 xj=1.5e-07 lln=1.0 lwn=1.0 wln=1.0 wwn=1.0 lint=7.6507e-08 ll=0.0 lw=0.0 lwl=0.0 wint=2.1346e-08 wl=0.0 ww=0.0 wwl=0.0 xl=0.0 xw=0.0 mobmod=0.0 binunit=2.0 dwg=-4.1292e-09 dwb=-1.6944e-09 igcmod=0.0 igbmod=0.0 rgatemod=0.0 rbodymod=1.0 trnqsmod=0.0 acnqsmod=0.0 fnoimod=1.0 tnoimod=1.0 permod=1.0 geomod=0.0 rdsmod=0.0 tempmod=0.0 lintnoi=0.0 vfbsdoff=0.0 lambda=0.0 vtl=0.0 lc=5e-09 xn=3.0 rnoia=0.794 rnoib=0.38 tnoia=7500000.0 tnoib=7200000.0 epsrox=3.9 toxe=1.16e-08 dtox=0.0 ndep=1.7e+17 nsd=1e+20 rshg=0.1 rsh=1.0 vth0=0.842704 k1=0.88325 k2=-0.050123 k3=-0.884 dvt0=0.0 dvt1=0.53 dvt2=-0.19251 dvt0w=0.16 dvt1w=6909100.0 dvt2w=-0.036016 w0=0.0 k3b=0.43 phin=0.0 lpe0=2.5e-08 lpeb=-2.182e-07 vbm=-3.0 dvtp0=0.0 dvtp1=0.0 vsat=111600.0 ua=-1.3217e-10 ub=9.6801e-19 uc=1.0857e-10 rdsw=724.62 prwb=0.05626 prwg=0.048 wr=1.0 u0=0.17559 a0=2.1951 keta=-0.01066 a1=0.0 a2=0.65972622 ags=0.18589 b0=3.2933e-08 b1=0.0 eu=1.67 rdswmin=0.0 rdw=0.0 rdwmin=0.0 rsw=0.0 rswmin=0.0 voff=-0.20613 nfactor=0.2786 up=0.0 ud=0.0 lp=1.0 tvfbsdoff=0.0 tvoff=0.0 cit=-0.0008 cdsc=0.0 cdscb=0.0 cdscd=0.0 eta0=0.056336 etab=-0.01932 dsub=0.504 voffl=-4.2579486e-07 minv=0.0 pclm=1.2848 pdiblc1=0.21098 pdiblc2=0.0002 pdiblcb=-0.26831 drout=0.36075 pscbe1=2257600000.0 pscbe2=1.68e-06 pvag=1.99 delta=0.0246 alpha0=9.8435e-09 alpha1=0.0 beta0=36.96 fprout=10.125 pdits=0.0 pditsl=0.0 pditsd=0.0 agidl=5.06e-16 bgidl=1058000000.0 cgidl=4000.0 egidl=0.8 aigbacc=1.0 bigbacc=0.0 cigbacc=0.0 nigbacc=1.0 aigbinv=0.35 bigbinv=0.03 cigbinv=0.006 eigbinv=1.1 nigbinv=3.0 aigc=0.43 bigc=0.054 cigc=0.075 nigc=1.0 aigsd=0.43 bigsd=0.054 cigsd=0.075 dlcig=0.0 poxedge=1.0 pigcd=1.0 ntox=1.0 toxref=1.16e-08 kt1=-0.35073 kt2=-0.019151 at=49600.0 ute=-1.2986 ua1=3.0044e-09 ub1=-3.4025e-18 uc1=-5.9821e-11 kt1l=0.0 prt=0.0 xrcrg1=12.0 xrcrg2=1.0 rbpb=50.0 rbpd=50.0 rbps=50.0 rbdb=50.0 rbsb=50.0 gbmin=1e-12 noia=2.6e+41 noib=0.0 noic=0.0 em=41000000.0 af=1.0 ef=0.89 kf=0.0 ntnoi=1.0 dmcg=0.0 dmcgt=0.0 dmdg=0.0 xgw=0.0 xgl=0.0 ngcon=1.0 diomod=1.0 njs=1.0773 jss=0.000375 jsws=5.84e-11 xtis=0.76 bvs=12.636 xjbvs=1.0 ijthsrev=0.1 ijthsfwd=0.1 tpb=0.001344 tpbsw=0.00099005 tpbswg=0.0 tcj=0.00067434 tcjsw=0.0002493 tcjswg=0.0 cgdo=2.604345e-10 cgso=2.604345e-10 cgbo=0.0 capmod=2.0 xpart=0.0 cgsl=4.4902500000000003e-11 cgdl=4.4902500000000003e-11 cf=0.0 clc=1e-07 cle=0.6 dlc=7.2e-07 dwc=0.0 vfbcv=-1.0 acde=0.4176 moin=15.0 noff=4.0 voffcv=-0.4104 ngate=1e+23 lwc=0.0 llc=0.0 lwlc=0.0 wlc=0.0 wwc=0.0 wwlc=0.0 ckappas=0.6 cjs=0.00084698656 mjs=0.295 pbs=0.72468 cjsws=8.643093759999999e-11 mjsws=0.037586 pbsws=0.29067 cjswgs=2.5575113664000002e-11 mjswgs=0.78692 pbswgs=0.54958 saref=1.81e-06 sbref=1.81e-06 wlod=0.0 kvth0=1.1e-08 lkvth0=0.0 wkvth0=6.5e-07 pkvth0=0.0 llodvth=0.0 wlodvth=1.0 stk2=0.0 lodk2=1.0 lodeta0=1.0 ku0=-4.5e-08 lku0=0.0 wku0=2e-07 pku0=0.0 llodku0=0.0 wlodku0=1.0 kvsat=0.3 steta0=0.0 tku0=0.0
+.model sky130_fd_pr__model__parasitic__diode_ps2dn__extended_drain d level=3.0 tlevc=1.0 scalm=1e-06 area=1000000000000.0 cj=5.4594958883519994e-17 mj=0.8105089999999999 pb=0.7597368800000002 cjsw=5.824922932223999e-16 mjsw=0.331216984 php=0.7597368800000002 cta=0.0016157 ctp=0.0008 tpb=0.0025003 tphp=0.001675 js=6.1049e-17 jsw=8.1115e-16 n=1.0791 rs=900.0 ik=2080.0 ikr=0.0 bv=40.0 ibv=0.00106 trs=0.0 eg=1.17 xti=1.0 tref=30.0 tcv=0.0 gap1=0.000473 gap2=1110.0 ttt1=0.0 ttt2=0.0 tm1=0.0 tm2=0.0 lm=0.0 lp=0.0 wm=0.0 wp=0.0 xm=0.0 xoi=10000.0 xom=10000.0 xp=0.0 xw=0.0
+.model sky130_fd_pr__diode_pw2nd_05v5__extended_drain d level=3.0 tlevc=1.0 scalm=1e-06 area=1000000000000.0 cj=1.339749237e-15 mj=0.44 pb=1.9887849 cjsw=3.6735420399999994e-17 mjsw=0.0009 php=0.2 cta=0.000792 ctp=1e-05 tpb=0.0012287 tphp=0.0 js=2.75e-15 jsw=6e-16 n=1.2928 rs=981.0 ik=1300.0 ikr=0.0 bv=11.7 ibv=0.00106 trs=0.0 eg=1.05 xti=2.0 tref=30.0 tcv=0.0 gap1=0.000473 gap2=1110.0 ttt1=0.0 ttt2=0.0 tm1=0.0 tm2=0.0 lm=0.0 lp=0.0 wm=0.0 wp=0.0 xm=0.0 xoi=10000.0 xom=10000.0 xp=0.0 xw=0.0
+.temp 27.0
+v_d d 0 dc 0.0 ac 0
+v_g g 0 dc 12.0 ac 0
+v_s s 0 dc 0.0 ac 0
+v_b b 0 dc 0.0 ac 0
+.options reltol=1e-9 vntol=1e-12 abstol=1e-15 itl1=500 itl2=500
+.control
+set numdgt=17
+set wr_vecnames
+alter v_d dc = 0.0
+alter v_g dc = 12.0
+alter v_s dc = 0.0
+alter v_b dc = 0.0
+dc v_d 0.0 20.0 0.5555555555555556
+wrdata sw_0.txt i(v_d)
+alter v_d dc = 0.0
+alter v_g dc = 20.0
+alter v_s dc = 0.0
+alter v_b dc = 0.0
+dc v_d 0.0 20.0 0.5555555555555556
+wrdata sw_1.txt i(v_d)
+.endc
+.end

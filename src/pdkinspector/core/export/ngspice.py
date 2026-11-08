@@ -18,7 +18,7 @@ _BAD = re.compile(r"[^A-Za-z0-9_]")
 
 def _num(v: float | str) -> str:
     if isinstance(v, Behavioral):
-        return f"'{v}'"
+        return f"'{v.expr.to_text() if v.expr is not None else v}'"
     if isinstance(v, str):
         return v
     return repr(float(v))
@@ -44,10 +44,19 @@ def emit(
     models: dict[str, FlatModel] = {}
     body: list[str] = []
     for el in flat.elements:
-        if el.behavioral:
+        if any(el.params[k].expr is None for k in el.behavioral):  # type: ignore[union-attr]
             body.append(f"* skipped behavioural element {el.name}: {', '.join(el.behavioral)}")
             continue
-        params = " ".join(f"{k}={_num(v)}" for k, v in el.params.items())
+        items = dict(el.params)
+        if el.letter == "c" and el.behavioral == ["c"] and "m" in items:
+            # ngspice-47 mistranslates m on a behavioural capacitor (DISC-016): fold it in
+            m = items.pop("m")
+            key = el.behavioral[0]
+            expr = items[key]
+            if isinstance(m, float) and m != 1.0 and isinstance(expr, Behavioral) and expr.expr:
+                text = f"{m!r}*{expr.expr.to_text()}"
+                items[key] = f"'{text}'"
+        params = " ".join(f"{k}={_num(v)}" for k, v in items.items())
         nodes = " ".join(el.nodes)
         mname = ""
         if el.model is not None:

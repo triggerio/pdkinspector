@@ -610,7 +610,7 @@
    ],
    "devices": {
     "sg13_moscap_n": {
-     "class": "mos",
+     "class": "capacitor",
      "class_source": "structure",
      "corners": "all",
      "helper": false,
@@ -623,14 +623,14 @@
       "sub"
      ],
      "roles": {
-      "g": "g",
-      "sub": "b"
+      "g": "p",
+      "sub": "n"
      },
      "variants": [],
      "wrapper": {}
     },
     "sg13_moscap_p": {
-     "class": "mos",
+     "class": "capacitor",
      "class_source": "structure",
      "corners": "all",
      "helper": false,
@@ -643,8 +643,8 @@
       "nw"
      ],
      "roles": {
-      "g": "g",
-      "nw": "d"
+      "g": "p",
+      "nw": "n"
      },
      "variants": [],
      "wrapper": {}
@@ -743,7 +743,7 @@
      ],
      "roles": {
       "bn": "aux",
-      "g1": "g",
+      "g1": "p",
       "g2": "b",
       "w": "n"
      },

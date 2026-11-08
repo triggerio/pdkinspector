@@ -368,11 +368,21 @@ def test_user_functions() -> None:
     assert flat.elements[0].value == 12.0
 
 
-def test_behavioral_values_are_flagged_not_evaluated() -> None:
-    flat, el = flatten("r1 a b r='abs(v(a,b))*2'\nr2 a b 5\n")
+def test_behavioral_values_are_reduced_not_evaluated() -> None:
+    flat, el = flatten(
+        ".param k=2\n.subckt s p n\nr1 p n r='abs(v(p,n))*k'\nr2 p n 'v(p)+1'\n.ends\n"
+        "x1 a b s\nr3 a b 5\nr4 a b r='i(v1)*2'\n"
+    )
+    elems = by_name(flat)
+    r1, r2 = elems["x1.r1"], elems["x1.r2"]
+    assert r1.behavioral == ["r"] and r2.behavioral == ["r"]  # positional value kept, too
+    expr = r1.params["r"].expr  # type: ignore[union-attr]
+    assert expr.controls == ("a", "b") and expr.to_text() == "(abs(v(a,b))*2.0)"
+    assert not elems["r3"].behavioral
+    # current control is not supported: flagged with the reason
+    assert elems["r4"].params["r"].expr is None  # type: ignore[union-attr]
     assert [d.code for d in el.diags] == ["behavioral-element"]
-    assert flat.elements[0].behavioral == ["r"]
-    assert not flat.elements[1].behavioral
+    assert "i()" in el.diags.items[0].message
 
 
 def test_string_parameter_values_for_models_only() -> None:

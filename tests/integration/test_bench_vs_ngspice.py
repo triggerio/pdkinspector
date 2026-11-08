@@ -52,8 +52,12 @@ def tier(case: RefCase) -> dict[str, float]:
         return HICUM
     if n.startswith(("ihp_nmos", "ihp_pmos", "sky_npn", "sky_res", "ihp_rsil", "ihp_rfcmim")):
         return SAME
+    if n in BEHAVIORAL_PASSIVES:
+        return SAME  # the same expressions, evaluated by both
     return DIFFERENT  # BSIM4 4.8.3 vs 4.5 (sky130, gf180mcu) and OSDI VBIC vs the built-in VBIC
 
+
+BEHAVIORAL_PASSIVES = {"sky_cap_var_c", "gf_ppolyf_u_r", "gf_cap_nmos_c", "ihp_svaricap_c"}
 
 # Y comparison starts here (Hz): the HBT with self-heating differs below its thermal pole, DISC-009
 Y_FROM = {"ihp_npn_mag": 3e8}
@@ -165,6 +169,15 @@ def test_bench_matches_ngspice(name: str) -> None:
             tol,
             name,
         )
+    elif b == "res.r_vs_v":
+        sw = pl.sweeps[0]
+        worst = compare_dc(result.curve("I").y, ref["r|i_p"], tol, f"{name} I")
+        assert np.allclose(result.curve("I").x, sw.values)
+    elif b == "cap.c_vs_v":
+        f = pl.ac[0].freqs[0]
+        c_ref = np.array([ref[f"{r.key}|y"][0, 0, 0].imag for r in pl.ac]) / (2 * np.pi * f)
+        c = result.curve("C").y
+        worst = compare_y(c[:, None, None], c_ref[:, None, None], tol, name)
     else:  # pragma: no cover
         raise AssertionError(b)
     print(f"{name}: worst deviation {worst:.2e}")

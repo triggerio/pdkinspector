@@ -16,7 +16,7 @@ from collections import Counter
 from pathlib import Path
 
 from pdkinspector.core.netlist.diagnostics import Diagnostic, Severity
-from pdkinspector.core.netlist.elaborate import Elaborator
+from pdkinspector.core.netlist.elaborate import Elaborator, declared_params
 from pdkinspector.core.netlist.expr import ExprError
 from pdkinspector.core.netlist.ir import LibUse, ModelCard, ParsedFile, Stmt, Subckt
 from pdkinspector.core.netlist.library import Deck, DeckLoader
@@ -70,11 +70,25 @@ def _bin_geometry(deck: Deck, el: Elaborator, sub: Subckt) -> dict[str, float]:
 
 
 def _attempts(deck: Deck, el: Elaborator, sub: Subckt) -> list[dict[str, float]]:
+    """Instance parameters to try: none, the bin geometry, 10 um x 10 um. Geometry goes to the
+    parameters the subcircuit declares (``l``/``w``, or e.g. ``r_length=l`` in gf180): ngspice
+    ignores undeclared ones (DISC-017)."""
+    declared = declared_params(sub)
+    alias = {text.strip().lower(): name for name, text in sub.defaults}
+
+    def rename(geom: dict[str, float]) -> dict[str, float]:
+        out = {}
+        for key, value in geom.items():
+            target = key if key in declared else alias.get(key)
+            if target is not None:
+                out[target] = value
+        return out
+
     out: list[dict[str, float]] = [{}]
     geom = _bin_geometry(deck, el, sub)
     if geom:
-        out.append(geom)
-    out.append({"l": 10e-6, "w": 10e-6})
+        out.append(rename(geom))
+    out.append(rename({"l": 10e-6, "w": 10e-6}))
     return out
 
 
@@ -115,7 +129,7 @@ def survey_section(
             del el.diags.items[n0:]
             if k == 0:
                 kept = new
-            if not any(d.severity is Severity.ERROR for d in new):
+            if not any(d.severity is Severity.ERROR or d.code == "behavioral-element" for d in new):
                 kept = new
                 break
         el.diags.items.extend(kept)

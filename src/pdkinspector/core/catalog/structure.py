@@ -49,7 +49,7 @@ CORE_ROLES: dict[str, tuple[str, ...]] = {
 }
 # a few terminal orders differ for OSDI models
 _OSDI_ROLES = {
-    "mosvar": ("g", "b", "n"),  # g bi b -> gate, inner bulk, bulk
+    "mosvar": ("p", "b", "n"),  # g bi b: the gate is the "plus" plate of the varactor
     "r3_cmc": ("p", "b", "n", "t"),  # n1 nc n2 dt
     "cap_cmomi": ("p", "n", "b"),
     "cap_cmomf": ("p", "n"),
@@ -113,7 +113,7 @@ class Structure:
         (alternatives selected by ``.if`` and parallel core devices are not wrapper)."""
         out: dict[str, int] = {}
         for p in self.primitives:
-            if _primitive_class(p)[0] != self.device_class:
+            if p is not self.core and _primitive_class(p)[0] != self.device_class:
                 out[p.letter] = out.get(p.letter, 0) + 1
         return dict(sorted(out.items()))
 
@@ -325,6 +325,8 @@ def _classify(st: Structure, name: str, force: str | None = None) -> None:
                     break
         st.device_class, st.class_source = cls, "structure"
         st.core = best[cls]
+        if cls == "mos" and _is_mos_capacitor(st.core):
+            st.device_class = "capacitor"  # drain tied to source: a MOS (gate) capacitor
         return
     low = name.lower()
     for cls, pat in _NAME_CLASS:
@@ -335,6 +337,12 @@ def _classify(st: Structure, name: str, force: str | None = None) -> None:
 
 
 _EDGE_COST = {"r": 1, "l": 1, "d": 2, "c": 4}
+#: terminal roles of a MOS core used as a capacitor (d g s b): the gate is the "plus" plate
+_MOSCAP_ROLES = ("n", "p", "n", "n")
+
+
+def _is_mos_capacitor(core: Primitive) -> bool:
+    return len(core.nodes) >= 3 and core.nodes[0] == core.nodes[2]
 
 
 def _assign_roles(st: Structure) -> None:
@@ -350,6 +358,8 @@ def _assign_roles(st: Structure) -> None:
         st.roles_source = "name"
         return
     roles = _OSDI_ROLES.get(core.mtype) if core.letter == "n" else None
+    if roles is None and st.device_class == "capacitor" and _primitive_class(core)[0] == "mos":
+        roles = _MOSCAP_ROLES
     roles = roles or CORE_ROLES[st.device_class]
     terms = dict(enumerate(core.nodes[: len(roles)]))
     adj: dict[str, list[tuple[str, int]]] = {}

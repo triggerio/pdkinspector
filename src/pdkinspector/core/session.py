@@ -26,7 +26,9 @@ from .catalog.catalog import (
 )
 from .circuit.circuit import Circuit
 from .netlist.diagnostics import Diagnostics
-from .netlist.elaborate import Elaborator, FlatNetlist
+from .netlist.elaborate import Elaborator, FlatNetlist, declared_params
+from .netlist.expr import try_number
+from .netlist.ir import Subckt
 from .netlist.library import Deck
 from .netlist.modelmap import BuildResult, CircuitBuilder
 from .scan.layouts import EntryPoint
@@ -137,10 +139,18 @@ class DeviceUnderTest:
             self.flat, temperature=self.temperature, title=f"{self.device.name}"
         )
         if res.skipped:
+            why = [
+                d.message
+                for d in res.diagnostics
+                if d.severity.value != "info" and d.message.split(":")[0] in res.skipped
+            ]
             raise SessionError(
-                f"{self.device.name}: cannot simulate {', '.join(res.skipped)} "
-                "(unsupported model or behavioural element)"
+                f"{self.device.name}: cannot simulate {', '.join(res.skipped)}"
+                + (f" ({'; '.join(why[:3])})" if why else "")
             )
+        errors = [d.message for d in res.diagnostics if d.severity.value == "error"]
+        if errors:  # e.g. a resistor without rsh/l/w: the builder's placeholder value is no result
+            raise SessionError(f"{self.device.name}: {'; '.join(errors[:3])}")
         ckt = res.circuit
         ac = ac or {}
         sources: dict[str, str] = {}
@@ -204,9 +214,20 @@ class Session:
         dev = self.catalog.devices.get(name)
         if dev is None:
             raise SessionError(f"device {name!r} is not in the catalogue of {self.entry.path.name}")
-        params = dict(params or {})
+        params = {k.lower(): v for k, v in (params or {}).items()}
         el = Elaborator(self.deck, temperature=temperature)
         if dev.kind == "subckt":
+            sub = self.deck.subckts.get(name.lower())
+            declared = declared_params(sub) if sub is not None else set()
+            unknown = sorted(k for k in params if k not in declared and k != "m")
+            if sub is not None and unknown:
+                # ngspice would silently ignore them (DISC-017): say so instead
+                raise SessionError(
+                    f"{name} has no parameter {', '.join(unknown)} (ngspice ignores it); "
+                    f"parameters: {', '.join(sorted(declared)) or 'none'}"
+                )
+            if sub is not None:
+                _check_placeholders(name, sub, params)
             flat = el.elaborate_subckt(name, params)
         else:
             mtype = self.deck.models[next(iter(dev.models))].mtype if dev.models else ""
@@ -226,15 +247,27 @@ class Session:
     def geometry_presets(self, name: str) -> dict[str, dict[str, float]]:
         """``minimum``, ``typical`` and ``large`` instance parameters of ``name`` (instance units).
 
-        Only ``l``/``w`` are chosen, inside the geometry limits when the catalogue knows them
-        (limits are in metres, instance values in units of ``.option scale``)."""
+        Only the length and width are chosen: ``l``/``w``, or the parameters whose default is
+        ``l``/``w`` (gf180 ``c_length=l``), inside the geometry limits when the catalogue knows
+        them (limits are in metres, instance values in units of ``.option scale``). Placeholder
+        defaults (sky130 ``l = -1``) are not used; without any information the minimum is 1 um.
+        """
         dev = self.catalog.devices[name]
         scale = self.catalog.scale or 1.0
         out: dict[str, dict[str, float]] = {}
         g = dev.geometry or GeometryLimits()
-        has_l, has_w = "l" in dev.params, "w" in dev.params
-        d_l = _default(dev, "l")
-        d_w = _default(dev, "w")
+
+        def param_for(key: str) -> str | None:
+            if key in dev.params:
+                return key
+            return next(
+                (p for p, d in dev.params.items() if d.text.strip().lower() == key and d.interface),
+                None,
+            )
+
+        l_name, w_name = param_for("l"), param_for("w")
+        d_l = _positive(_default(dev, l_name)) if l_name else None
+        d_w = _positive(_default(dev, w_name)) if w_name else None
 
         def clamp(v: float, lo: float | None, hi: float | None) -> float:
             if lo is not None:
@@ -245,19 +278,42 @@ class Session:
 
         l_lo = (g.l_min / scale) if g.l_min else d_l
         w_lo = (g.w_min / scale) if g.w_min else d_w
+        if l_lo is None and w_lo is None and (l_name or w_name):
+            l_lo = w_lo = 1e-6 / scale
+        l_lo = l_lo or w_lo  # a placeholder length next to a real width: start square
         for label, lm, wm in (
             ("minimum", 1.0, 1.0),
             ("typical", 2.0, 10.0),
             ("large", 10.0, 100.0),
         ):
             p: dict[str, float] = {}
-            if has_l and l_lo:
-                p["l"] = clamp(l_lo * lm, g.l_min, g.l_max)
-            if has_w and (w_lo or l_lo):
+            if l_name and l_lo:
+                p[l_name] = clamp(l_lo * lm, g.l_min, g.l_max)
+            if w_name and (w_lo or l_lo):
                 base = w_lo if w_lo else (l_lo or 0.0) * 4
-                p["w"] = clamp(base * (1.0 if label == "minimum" else wm / 2.0), g.w_min, g.w_max)
+                p[w_name] = clamp(
+                    base * (1.0 if label == "minimum" else wm / 2.0), g.w_min, g.w_max
+                )
             out[label] = p
         return out
+
+
+def _positive(v: float | None) -> float | None:
+    return v if v is not None and v > 0 else None
+
+
+def _check_placeholders(name: str, sub: Subckt, params: dict[str, float]) -> None:
+    """Geometry defaults that are placeholders (sky130 ``.param l = -1``) must be set."""
+    from .netlist.ir import ParamDef
+
+    texts = dict(sub.defaults)
+    texts.update({st.name: st.expr for st in sub.body if isinstance(st, ParamDef)})
+    for key in ("l", "w"):
+        value = try_number(texts[key]) if key in texts else None
+        if value is not None and value <= 0 and key not in params:
+            raise SessionError(
+                f"{name}: the library sets {key} = {value:g} as a placeholder; enter {key}"
+            )
 
 
 def _default(dev: Device, name: str) -> float | None:

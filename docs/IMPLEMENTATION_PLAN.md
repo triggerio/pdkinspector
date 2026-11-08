@@ -712,3 +712,25 @@ Recorded as they come up; each entry says what changed and why.
     markers report Δx, Δy and 20 log10 of the ratio. The history keeps 30 results per bench (a
     re-run with the same key moves to the end); the last five others can be overlaid dotted.
     Plots are 400 px high (was 300), the window 1680 x 1020, the details dock starts at 200 px.
+
+### Review (2026-11-08)
+
+A sweep of every bench over sampled devices of all four PDK copies found the following; each is
+fixed and tested.
+
+57. **Behavioural R/C** (`core/netlist/behavioral.py`, `circuit.BehavioralBranch`): expressions
+    of node voltages are reduced at elaboration (parameters folded, `v()` nodes mapped) and
+    evaluated with forward-mode differentiation (exact Jacobians; Taylor and HB differentiate
+    them further). `c='…'` gets an extra `dV/dt` unknown, `q='…'` stamps the charge. ngspice
+    semantics measured in DISC-016 (B-source functions, noiseless unless `noisy=1`, the `m` bug
+    on `c='…'`). Positional behavioural values (`rd2 d2 d1 'max(…)'`, gf180 `*_10v0_asym`) were
+    silently dropped and replaced by 1 ohm; they are now kept.
+58. **Undeclared instance parameters** are ignored like ngspice (DISC-017); the session refuses
+    them and placeholder geometry defaults (`.param l = -1`) at the user's input.
+59. **Catalogue:** a MOS core with drain tied to source is a MOS capacitor (IHP `sg13_moscap_*`,
+    sky130 `cap_vpp_…_nhv`); the `mosvar` varactor gate plays role `p`.
+60. **Passive benches:** `R0`/`C0` are the simulated value when the quadratic fit misses the
+    curve by more than 2 % (the coefficients are then flagged); `res.r_vs_v` and `cap.c_vs_v`
+    can be exported as ngspice reference decks.
+61. **CLI:** bad values (`-p`, `--section`, `--bench`, missing files/folders, `--depth`) give a
+    one-line error and exit code 2 instead of a traceback.

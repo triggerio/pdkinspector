@@ -1,43 +1,59 @@
 <!doctype html><html lang='en'><head><meta charset='utf-8'><title>pdkInspector 0.0.1 validation</title>
 <style>body{font-family:system-ui,Arial,sans-serif;max-width:1000px;margin:2em auto;line-height:1.4}table{border-collapse:collapse;font-size:.9em}td,th{border:1px solid #ccc;padding:.2em .6em;text-align:left}th{background:#f2f2f2}.bad{color:#b00020}.ok{color:#2e7d32}svg{max-width:100%;height:auto}</style></head><body>
 <h1>pdkInspector 0.0.1: validation report</h1>
-<table><tr><th>pdkInspector</th><td>0.0.1</td></tr><tr><th>date</th><td>2026-11-08 00:10 UTC</td></tr><tr><th>Python</th><td>3.12.15</td></tr><tr><th>platform</th><td>Windows 11</td></tr><tr><th>ngspice (benches, noise)</th><td>ngspice-47</td></tr><tr><th>vacask (HB, circuits)</th><td>This is vacask fb8cc20.</td></tr><tr><th>ngspice (HB, circuits)</th><td>ngspice-47</td></tr><tr><th>xyce (HB, circuits)</th><td>Xyce Release 7.10-opensource</td></tr><tr><th>openvaf (HB, circuits)</th><td>OpenVAF-Reloaded osdi_0.5_20260820-26-gdd05b5e-dirty</td></tr></table>
-<p><b class='ok'>609 of 612 tests passed, 0 failed, 3 skipped.</b></p><h2>Areas</h2><table><tr><th>Area</th><th>Requirements</th><th>Passed</th><th>Failed</th><th>Skipped</th></tr>
-<tr><td>GUI smoke tests (offscreen)</td><td>FR-GUI</td><td>7</td><td class=''>0</td><td>0</td></tr>
-<tr><td>DC / AC benches vs. ngspice</td><td>VER-REF-DC/AC</td><td>64</td><td class=''>0</td><td>0</td></tr>
+<table><tr><th>pdkInspector</th><td>0.0.1</td></tr><tr><th>date</th><td>2026-11-08 18:54 UTC</td></tr><tr><th>Python</th><td>3.12.15</td></tr><tr><th>platform</th><td>Windows 11</td></tr><tr><th>ngspice (benches, noise)</th><td>ngspice-47</td></tr><tr><th>vacask (HB, circuits)</th><td>This is vacask fb8cc20.</td></tr><tr><th>ngspice (HB, circuits)</th><td>ngspice-47</td></tr><tr><th>xyce (HB, circuits)</th><td>Xyce Release 7.10-opensource</td></tr><tr><th>openvaf (HB, circuits)</th><td>OpenVAF-Reloaded osdi_0.5_20260820-26-gdd05b5e-dirty</td></tr></table>
+<p><b class='ok'>736 of 739 tests passed, 0 failed, 3 skipped.</b></p><h2>Areas</h2><table><tr><th>Area</th><th>Requirements</th><th>Passed</th><th>Failed</th><th>Skipped</th></tr>
+<tr><td>GUI smoke tests (offscreen)</td><td>FR-GUI</td><td>11</td><td class=''>0</td><td>0</td></tr>
+<tr><td>DC / AC benches vs. ngspice</td><td>VER-REF-DC/AC</td><td>106</td><td class=''>0</td><td>0</td></tr>
 <tr><td>Catalogue of the PDKs (frozen)</td><td>VER-CAT-01/02</td><td>16</td><td class=''>0</td><td>0</td></tr>
 <tr><td>Hand-written circuits vs. VACASK</td><td>VER-REF-DC/AC</td><td>14</td><td class=''>0</td><td>0</td></tr>
 <tr><td>Model comparison on PDK devices</td><td>FR-CMP</td><td>3</td><td class=''>0</td><td>0</td></tr>
-<tr><td>Effects on the PDK devices</td><td>VER-EFF-01</td><td>8</td><td class=''>0</td><td>0</td></tr>
-<tr><td>Harmonic balance vs. VACASK</td><td>VER-REF-HB</td><td>9</td><td class=''>0</td><td>0</td></tr>
+<tr><td>Effects on the PDK devices</td><td>VER-EFF-01</td><td>10</td><td class=''>0</td><td>0</td></tr>
+<tr><td>Harmonic balance vs. VACASK</td><td>VER-REF-HB</td><td>13</td><td class=''>0</td><td>0</td></tr>
+<tr><td>test_hicum_demo</td><td></td><td>5</td><td class=''>0</td><td>0</td></tr>
 <tr><td>Netlist front-end vs. ngspice</td><td>VER-PARSE</td><td>121</td><td class=''>0</td><td>0</td></tr>
 <tr><td>Diode vs. ngspice</td><td>VER-REF-DC</td><td>1</td><td class=''>0</td><td>0</td></tr>
-<tr><td>Noise vs. ngspice</td><td>VER-REF-NOISE</td><td>25</td><td class=''>0</td><td>0</td></tr>
-<tr><td>Single OSDI instances vs. VACASK</td><td>VER-OSDI-01…04</td><td>39</td><td class=''>0</td><td>1</td></tr>
+<tr><td>Noise vs. ngspice</td><td>VER-REF-NOISE</td><td>33</td><td class=''>0</td><td>0</td></tr>
+<tr><td>Single OSDI instances vs. VACASK</td><td>VER-OSDI-01…04</td><td>48</td><td class=''>0</td><td>1</td></tr>
 <tr><td>Parse / elaborate the full PDKs</td><td>VER-PARSE-05</td><td>4</td><td class=''>0</td><td>0</td></tr>
 <tr><td>Performance budgets</td><td>VER-PKG-02</td><td>3</td><td class=''>0</td><td>0</td></tr>
-<tr><td>Device catalogue</td><td>VER-CAT</td><td>10</td><td class=''>0</td><td>0</td></tr>
+<tr><td>Behavioural R/C (expressions of node voltages)</td><td>VER-PARSE, DISC-016</td><td>22</td><td class=''>0</td><td>0</td></tr>
+<tr><td>Device catalogue</td><td>VER-CAT</td><td>19</td><td class=''>0</td><td>0</td></tr>
 <tr><td>Linear circuits, analytic</td><td>VER-UNIT-LIN</td><td>12</td><td class=''>0</td><td>0</td></tr>
 <tr><td>Nonlinear DC/AC, analytic</td><td>VER-UNIT-LIN</td><td>8</td><td class=''>0</td><td>0</td></tr>
 <tr><td>Comparison, reports, reference netlists</td><td>VER-EXP-02/03</td><td>14</td><td class=''>0</td><td>0</td></tr>
 <tr><td>Effects rules</td><td>VER-EFF-01…03</td><td>21</td><td class=''>0</td><td>0</td></tr>
 <tr><td>Export and self-checks</td><td>VER-EXP-01, VER-SELF</td><td>10</td><td class=''>0</td><td>0</td></tr>
 <tr><td>Harmonic balance, closed forms</td><td>VER-UNIT-NL</td><td>8</td><td class=''>0</td><td>0</td></tr>
+<tr><td>test_hicum</td><td></td><td>8</td><td class=''>0</td><td>0</td></tr>
+<tr><td>test_markers_history</td><td></td><td>7</td><td class=''>0</td><td>0</td></tr>
 <tr><td>Linearity metrics</td><td>VER-UNIT-NL-06</td><td>12</td><td class=''>0</td><td>0</td></tr>
 <tr><td>Expression language</td><td>VER-PARSE</td><td>37</td><td class=''>0</td><td>0</td></tr>
 <tr><td>Netlist front-end</td><td>VER-PARSE</td><td>36</td><td class=''>0</td><td>0</td></tr>
 <tr><td>Model mapping</td><td>VER-PARSE</td><td>7</td><td class=''>0</td><td>0</td></tr>
 <tr><td>Noise, analytic</td><td>VER-UNIT-NOISE</td><td>9</td><td class=''>0</td><td>0</td></tr>
-<tr><td>OSDI loader</td><td>VER-OSDI-01…04</td><td>55</td><td class=''>0</td><td>0</td></tr>
+<tr><td>OSDI loader</td><td>VER-OSDI-01…04</td><td>62</td><td class=''>0</td><td>0</td></tr>
 <tr><td>Folder scanner</td><td>VER-CAT</td><td>15</td><td class=''>0</td><td>2</td></tr>
 <tr><td>Installation self-test</td><td>VER-PKG-01</td><td>3</td><td class=''>0</td><td>0</td></tr>
 <tr><td>Test benches and self-checks</td><td>VER-SELF</td><td>31</td><td class=''>0</td><td>0</td></tr>
 <tr><td>Two-port conversions</td><td>VER-UNIT-2P</td><td>7</td><td class=''>0</td><td>0</td></tr>
 </table>
 <h2>Measured deviations from the reference simulators</h2><p>Each line is the largest relative deviation of any point, as printed by the comparison test. The pass criterion of the test is |difference| &lt;= rel * |reference| + abs (VERIFICATION §4), so small currents can deviate more in relative terms than the gate suggests, and cases with a documented model difference (BSIM4 4.8.3 vs. 4.5, VBIC, excess phase: see the discrepancy log) are compared against wider tiers.</p><table><tr><th>Case</th><th>Result</th></tr>
+<tr><td>test_bench_vs_ngspice::gf_cap_nmos_c</td><td>worst deviation 5.54e-15</td></tr>
+<tr><td>test_bench_vs_ngspice::gf_nfet_asym_id_vds</td><td>worst deviation 5.03e+09</td></tr>
+<tr><td>test_bench_vs_ngspice::gf_nfet_dss_id_vds</td><td>worst deviation 1.00e+00</td></tr>
 <tr><td>test_bench_vs_ngspice::gf_nfet_id_vgs</td><td>worst deviation 5.88e-02</td></tr>
 <tr><td>test_bench_vs_ngspice::gf_nfet_mag</td><td>worst deviation 1.96e-05</td></tr>
 <tr><td>test_bench_vs_ngspice::gf_pfet_id_vds</td><td>worst deviation 2.91e-04</td></tr>
+<tr><td>test_bench_vs_ngspice::gf_ppolyf_u_r</td><td>worst deviation 1.00e+00</td></tr>
+<tr><td>test_bench_vs_ngspice::hic_npn5t_mag</td><td>worst deviation 9.30e-05</td></tr>
+<tr><td>test_bench_vs_ngspice::hic_npn_beta</td><td>worst deviation 9.31e-03</td></tr>
+<tr><td>test_bench_vs_ngspice::hic_npn_beta_125c</td><td>worst deviation 4.18e-05</td></tr>
+<tr><td>test_bench_vs_ngspice::hic_npn_beta_isothermal</td><td>worst deviation 9.31e-03</td></tr>
+<tr><td>test_bench_vs_ngspice::hic_npn_beta_m40c</td><td>worst deviation 7.46e-01</td></tr>
+<tr><td>test_bench_vs_ngspice::hic_npn_beta_wcs_nx4</td><td>worst deviation 3.03e-03</td></tr>
+<tr><td>test_bench_vs_ngspice::hic_npn_mag</td><td>worst deviation 9.30e-05</td></tr>
+<tr><td>test_bench_vs_ngspice::hic_npn_mag_isothermal</td><td>worst deviation 9.15e-05</td></tr>
 <tr><td>test_bench_vs_ngspice::ihp_nmos_id_vgs</td><td>worst deviation 9.80e-10</td></tr>
 <tr><td>test_bench_vs_ngspice::ihp_nmos_id_vgs_125c</td><td>worst deviation 6.30e-12</td></tr>
 <tr><td>test_bench_vs_ngspice::ihp_nmos_mag</td><td>worst deviation 5.73e-15</td></tr>
@@ -48,6 +64,9 @@
 <tr><td>test_bench_vs_ngspice::ihp_pmos_id_vds</td><td>worst deviation 4.23e-15</td></tr>
 <tr><td>test_bench_vs_ngspice::ihp_rfcmim_q</td><td>worst deviation 1.48e-13</td></tr>
 <tr><td>test_bench_vs_ngspice::ihp_rsil_z</td><td>worst deviation 6.90e-16</td></tr>
+<tr><td>test_bench_vs_ngspice::ihp_svaricap_c</td><td>worst deviation 6.00e-16</td></tr>
+<tr><td>test_bench_vs_ngspice::sky_cap_var_c</td><td>worst deviation 1.65e-11</td></tr>
+<tr><td>test_bench_vs_ngspice::sky_nfet_20v0_id_vds</td><td>worst deviation 1.00e+00</td></tr>
 <tr><td>test_bench_vs_ngspice::sky_nfet_ff</td><td>worst deviation 3.86e-02</td></tr>
 <tr><td>test_bench_vs_ngspice::sky_nfet_id_vds</td><td>worst deviation 1.95e-06</td></tr>
 <tr><td>test_bench_vs_ngspice::sky_nfet_id_vgs</td><td>worst deviation 7.27e-02</td></tr>
@@ -61,6 +80,8 @@
 <tr><td>test_bench_vs_ngspice::sky_pfet_id_vds</td><td>worst deviation 8.40e-07</td></tr>
 <tr><td>test_bench_vs_ngspice::sky_pfet_id_vgs</td><td>worst deviation 2.89e-03</td></tr>
 <tr><td>test_bench_vs_ngspice::sky_pfet_mag</td><td>worst deviation 2.93e-04</td></tr>
+<tr><td>test_bench_vs_ngspice::sky_res_high_po_r</td><td>worst deviation 1.00e+00</td></tr>
+<tr><td>test_bench_vs_ngspice::sky_res_iso_pw_r</td><td>worst deviation 1.00e+00</td></tr>
 <tr><td>test_bench_vs_ngspice::sky_res_z</td><td>worst deviation 2.21e-16</td></tr>
 <tr><td>test_circuits_vacask::bsim4_inverter</td><td>worst/gate V 4.9e-04, I 4.0e-08, Y 1.7e-12</td></tr>
 <tr><td>test_circuits_vacask::bsim4_inverter_125c</td><td>worst/gate V 6.0e-04, I 4.0e-08, Y 1.5e-07</td></tr>
@@ -76,6 +97,9 @@
 <tr><td>test_osdi_vacask::bsim4v8_n</td><td>worst/gate current 7.95e-01, Y 4.37e-13, opvars 1.21e-08</td></tr>
 <tr><td>test_osdi_vacask::bsim4v8_p</td><td>worst/gate current 2.88e-01, Y 4.83e-13, opvars 0.00e+00</td></tr>
 <tr><td>test_osdi_vacask::diode</td><td>worst/gate current 5.76e-02, Y 1.52e-09, opvars 1.89e-06</td></tr>
+<tr><td>test_osdi_vacask::hicum_l0</td><td>worst/gate current 7.08e-03, Y 1.42e-04, opvars 0.00e+00</td></tr>
+<tr><td>test_osdi_vacask::hicum_l2</td><td>worst/gate current 3.13e-03, Y 2.41e-09, opvars 0.00e+00</td></tr>
+<tr><td>test_osdi_vacask::hicum_l2_sh</td><td>worst/gate current 5.09e-03, Y 1.03e-04, opvars 0.00e+00</td></tr>
 <tr><td>test_osdi_vacask::psp103_n</td><td>worst/gate current 9.34e-12, Y 3.80e-13, opvars 7.44e-07</td></tr>
 <tr><td>test_osdi_vacask::psp103_nqs_n</td><td>worst/gate current 6.44e-13, Y 5.68e-13, opvars 0.00e+00</td></tr>
 <tr><td>test_osdi_vacask::psp103_p</td><td>worst/gate current 9.79e-12, Y 0.00e+00, opvars 0.00e+00</td></tr>
@@ -89,6 +113,9 @@
 <tr><td>test_osdi_vacask::bsim4v8_n</td><td>worst/gate noise 0.00e+00</td></tr>
 <tr><td>test_osdi_vacask::bsim4v8_p</td><td>worst/gate noise 0.00e+00</td></tr>
 <tr><td>test_osdi_vacask::diode</td><td>worst/gate noise 9.34e-14</td></tr>
+<tr><td>test_osdi_vacask::hicum_l0</td><td>worst/gate noise 1.05e-11</td></tr>
+<tr><td>test_osdi_vacask::hicum_l2</td><td>worst/gate noise 4.75e-10</td></tr>
+<tr><td>test_osdi_vacask::hicum_l2_sh</td><td>worst/gate noise 1.38e-11</td></tr>
 <tr><td>test_osdi_vacask::psp103_n</td><td>worst/gate noise 5.44e-14</td></tr>
 <tr><td>test_osdi_vacask::psp103_nqs_n</td><td>worst/gate noise 6.57e-14</td></tr>
 <tr><td>test_osdi_vacask::psp103_p</td><td>worst/gate noise 4.08e-14</td></tr>
@@ -101,6 +128,9 @@
 <tr><td>test_osdi_loader::bsim4v8_n</td><td>worst row-relative Jacobian error 5.5e-09</td></tr>
 <tr><td>test_osdi_loader::bsim4v8_p</td><td>worst row-relative Jacobian error 3.0e-09</td></tr>
 <tr><td>test_osdi_loader::diode</td><td>worst row-relative Jacobian error 3.0e-12</td></tr>
+<tr><td>test_osdi_loader::hicum_l0</td><td>worst row-relative Jacobian error 3.9e-09</td></tr>
+<tr><td>test_osdi_loader::hicum_l2</td><td>worst row-relative Jacobian error 4.0e-09</td></tr>
+<tr><td>test_osdi_loader::hicum_l2_sh</td><td>worst row-relative Jacobian error 4.4e-09</td></tr>
 <tr><td>test_osdi_loader::psp103_n</td><td>worst row-relative Jacobian error 8.4e-06</td></tr>
 <tr><td>test_osdi_loader::psp103_nqs_n</td><td>worst row-relative Jacobian error 4.2e-09</td></tr>
 <tr><td>test_osdi_loader::psp103_p</td><td>worst row-relative Jacobian error 7.7e-05</td></tr>
@@ -138,7 +168,7 @@ z
     <g id="xtick_1">
      <g id="line2d_1">
       <defs>
-       <path id="mf762518871" d="M 0 0 
+       <path id="m0005ae2b17" d="M 0 0 
 L 0 3.5 
 " style="stroke: #000000; stroke-width: 0.8"/>
       </defs>
@@ -201,7 +231,7 @@ L 0 3.5
     <g id="ytick_1">
      <g id="line2d_9">
       <defs>
-       <path id="m8091ce5243" d="M 0 0 
+       <path id="mb940330741" d="M 0 0 
 L -3.5 0 
 " style="stroke: #000000; stroke-width: 0.8"/>
       </defs>
@@ -847,11 +877,11 @@ L 371.432727 60.804554
 L 380.450909 60.559262 
 L 389.469091 60.333524 
 L 398.487273 60.125353 
-" clip-path="url(#p85b92c92f1)" style="fill: none; stroke: #1f77b4; stroke-width: 1.5; stroke-linecap: square"/>
+" clip-path="url(#pb22a079d0c)" style="fill: none; stroke: #1f77b4; stroke-width: 1.5; stroke-linecap: square"/>
    </g>
    <g id="line2d_16">
     <defs>
-     <path id="me3441829a1" d="M 0 0.75 
+     <path id="mc7b746b0dc" d="M 0 0.75 
 C 0.198902 0.75 0.389685 0.670975 0.53033 0.53033 
 C 0.670975 0.389685 0.75 0.198902 0.75 0 
 C 0.75 -0.198902 0.670975 -0.389685 0.53033 -0.53033 
@@ -863,7 +893,7 @@ C -0.389685 0.670975 -0.198902 0.75 0 0.75
 z
 " style="stroke: #000000"/>
     </defs>
-    <g clip-path="url(#p85b92c92f1)">
+    <g clip-path="url(#pb22a079d0c)">
      <use x="73.832727" y="176.129038" style="stroke: #000000"/>
      <use x="82.850909" y="174.055016" style="stroke: #000000"/>
      <use x="91.869091" y="169.728256" style="stroke: #000000"/>
@@ -941,10 +971,10 @@ L 371.432727 54.487433
 L 380.450909 54.121447 
 L 389.469091 53.777961 
 L 398.487273 53.454646 
-" clip-path="url(#p85b92c92f1)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5; stroke-linecap: square"/>
+" clip-path="url(#pb22a079d0c)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5; stroke-linecap: square"/>
    </g>
    <g id="line2d_18">
-    <g clip-path="url(#p85b92c92f1)">
+    <g clip-path="url(#pb22a079d0c)">
      <use x="73.832727" y="164.742006" style="stroke: #000000"/>
      <use x="82.850909" y="163.502695" style="stroke: #000000"/>
      <use x="91.869091" y="160.439461" style="stroke: #000000"/>
@@ -1022,10 +1052,10 @@ L 371.432727 53.813077
 L 380.450909 53.4698 
 L 389.469091 53.146603 
 L 398.487273 52.841459 
-" clip-path="url(#p85b92c92f1)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5; stroke-linecap: square"/>
+" clip-path="url(#pb22a079d0c)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5; stroke-linecap: square"/>
    </g>
    <g id="line2d_20">
-    <g clip-path="url(#p85b92c92f1)">
+    <g clip-path="url(#pb22a079d0c)">
      <use x="73.832727" y="160.760004" style="stroke: #000000"/>
      <use x="82.850909" y="159.310065" style="stroke: #000000"/>
      <use x="91.869091" y="155.979413" style="stroke: #000000"/>
@@ -2029,7 +2059,7 @@ L 371.432727 303.928671
 L 380.450909 303.55732 
 L 389.469091 303.214766 
 L 398.487273 302.898141 
-" clip-path="url(#p3ceec31c5b)" style="fill: none; stroke: #1f77b4; stroke-width: 1.5; stroke-linecap: square"/>
+" clip-path="url(#p4824ca3484)" style="fill: none; stroke: #1f77b4; stroke-width: 1.5; stroke-linecap: square"/>
    </g>
    <g id="line2d_37">
     <path d="M 73.832727 232.95418 
@@ -2069,7 +2099,7 @@ L 371.432727 313.666704
 L 380.450909 313.595598 
 L 389.469091 313.530268 
 L 398.487273 313.469535 
-" clip-path="url(#p3ceec31c5b)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5; stroke-linecap: square"/>
+" clip-path="url(#p4824ca3484)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5; stroke-linecap: square"/>
    </g>
    <g id="line2d_38">
     <path d="M 73.832727 238.987554 
@@ -2109,7 +2139,7 @@ L 371.432727 313.727038
 L 380.450909 313.699862 
 L 389.469091 313.678084 
 L 398.487273 313.660893 
-" clip-path="url(#p3ceec31c5b)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5; stroke-linecap: square"/>
+" clip-path="url(#p4824ca3484)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5; stroke-linecap: square"/>
    </g>
    <g id="patch_9">
     <path d="M 57.6 346.032 
@@ -2134,10 +2164,10 @@ L 414.72 209.952
   </g>
  </g>
  <defs>
-  <clipPath id="p85b92c92f1">
+  <clipPath id="pb22a079d0c">
    <rect x="57.6" y="46.656" width="357.12" height="136.08"/>
   </clipPath>
-  <clipPath id="p3ceec31c5b">
+  <clipPath id="p4824ca3484">
    <rect x="57.6" y="209.952" width="357.12" height="136.08"/>
   </clipPath>
  </defs>
@@ -2169,7 +2199,7 @@ z
     <g id="xtick_1">
      <g id="line2d_1">
       <defs>
-       <path id="m510de8c1b6" d="M 0 0 
+       <path id="m11ffc6aa0e" d="M 0 0 
 L 0 3.5 
 " style="stroke: #000000; stroke-width: 0.8"/>
       </defs>
@@ -2512,7 +2542,7 @@ z
     <g id="ytick_1">
      <g id="line2d_7">
       <defs>
-       <path id="mc4087d5eec" d="M 0 0 
+       <path id="m15af107187" d="M 0 0 
 L -3.5 0 
 " style="stroke: #000000; stroke-width: 0.8"/>
       </defs>
@@ -2774,7 +2804,7 @@ z
     <g id="ytick_9">
      <g id="line2d_15">
       <defs>
-       <path id="m86550e6d3d" d="M 0 0 
+       <path id="m3adda373c4" d="M 0 0 
 L -2 0 
 " style="stroke: #000000; stroke-width: 0.6"/>
       </defs>
@@ -3295,7 +3325,7 @@ z
    </g>
    <g id="line2d_73">
     <defs>
-     <path id="meafeab98f3" d="M 0 3 
+     <path id="mdf3077f0e9" d="M 0 3 
 C 0.795609 3 1.55874 2.683901 2.12132 2.12132 
 C 2.683901 1.55874 3 0.795609 3 0 
 C 3 -0.795609 2.683901 -1.55874 2.12132 -2.12132 
@@ -3307,7 +3337,7 @@ C -1.55874 2.683901 -0.795609 3 0 3
 z
 " style="stroke: #1f77b4"/>
     </defs>
-    <g clip-path="url(#p75f5c8ea73)">
+    <g clip-path="url(#pc482f6aeee)">
      <use x="73.832727" y="85.612126" style="fill: #1f77b4; stroke: #1f77b4"/>
      <use x="73.897606" y="213.78281" style="fill: #1f77b4; stroke: #1f77b4"/>
      <use x="138.517096" y="204.34954" style="fill: #1f77b4; stroke: #1f77b4"/>
@@ -3342,13 +3372,13 @@ z
    </g>
    <g id="line2d_74">
     <defs>
-     <path id="m86f8f51e88" d="M -3 3 
+     <path id="m5c40af59e6" d="M -3 3 
 L 3 -3 
 M -3 -3 
 L 3 3 
 " style="stroke: #ff7f0e"/>
     </defs>
-    <g clip-path="url(#p75f5c8ea73)">
+    <g clip-path="url(#pc482f6aeee)">
      <use x="73.832727" y="85.612125" style="fill: #ff7f0e; stroke: #ff7f0e"/>
      <use x="73.897606" y="213.160719" style="fill: #ff7f0e; stroke: #ff7f0e"/>
      <use x="138.517096" y="204.41709" style="fill: #ff7f0e; stroke: #ff7f0e"/>
@@ -3965,7 +3995,7 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="p75f5c8ea73">
+  <clipPath id="pc482f6aeee">
    <rect x="57.6" y="32.832" width="357.12" height="210.672"/>
   </clipPath>
  </defs>
@@ -3978,5 +4008,5 @@ z
 <tr><td>ft_vs_id_30x50</td><td>2.0</td><td>0.151</td></tr>
 <tr><td>two_tone_hb_25_points</td><td>10.0</td><td>5.422</td></tr>
 </table>
-<h2>Known discrepancies</h2><ul><li><b>DISC-001</b> — Current resolution limit of double precision</li><li><b>DISC-002</b> — VACASK AC/noise reuse the DC Jacobian (idt-based models)</li><li><b>DISC-003</b> — PSP: residual omits the noise-correlation probe term</li><li><b>DISC-004</b> — ngspice expression evaluator: quirks not reproduced</li><li><b>DISC-005</b> — Diagnostics that remain after parsing and elaborating all PDK libraries</li><li><b>DISC-006</b> — `bsim4v8` (BSIM 4.8.3) vs. ngspice&#x27;s built-in BSIM4 v4.5 (risk R-3)</li><li><b>DISC-007</b> — ngspice-specific numeric details reproduced in the front-end</li><li><b>DISC-008</b> — BJT excess phase: ngspice&#x27;s built-in BJT vs. the OSDI model</li><li><b>DISC-009</b> — IHP VBIC (OSDI) vs. ngspice&#x27;s built-in VBIC with self-heating</li><li><b>DISC-010</b> — ngspice has no BSIM4 `TNOIMOD = 1`</li><li><b>DISC-011</b> — BJT flicker noise: ngspice built-in vs. `bjt.va`</li><li><b>DISC-012</b> — built-in VBIC (ngspice): noise of `rbp`</li><li><b>DISC-013</b> — ngspice `.noise` of resistors; ngspice reference conventions</li></ul>
+<h2>Known discrepancies</h2><ul><li><b>DISC-001</b> — Current resolution limit of double precision</li><li><b>DISC-002</b> — VACASK AC/noise reuse the DC Jacobian (idt-based models)</li><li><b>DISC-003</b> — PSP: residual omits the noise-correlation probe term</li><li><b>DISC-004</b> — ngspice expression evaluator: quirks not reproduced</li><li><b>DISC-005</b> — Diagnostics that remain after parsing and elaborating all PDK libraries</li><li><b>DISC-006</b> — `bsim4v8` (BSIM 4.8.3) vs. ngspice&#x27;s built-in BSIM4 v4.5 (risk R-3)</li><li><b>DISC-007</b> — ngspice-specific numeric details reproduced in the front-end</li><li><b>DISC-008</b> — BJT excess phase: ngspice&#x27;s built-in BJT vs. the OSDI model</li><li><b>DISC-009</b> — IHP VBIC (OSDI) vs. ngspice&#x27;s built-in VBIC with self-heating</li><li><b>DISC-010</b> — ngspice has no BSIM4 `TNOIMOD = 1`</li><li><b>DISC-011</b> — BJT flicker noise: ngspice built-in vs. `bjt.va`</li><li><b>DISC-012</b> — built-in VBIC (ngspice): noise of `rbp`</li><li><b>DISC-013</b> — ngspice `.noise` of resistors; ngspice reference conventions</li><li><b>DISC-014</b> — built-in HICUM/L2 (ngspice) vs. the HICUM/L2 v2.4.0 Verilog-A</li><li><b>DISC-015</b> — thermal runaway of the demo card; VACASK&#x27;s TMAX-clamped solution</li><li><b>DISC-016</b> — behavioural resistors and capacitors (ngspice B sources)</li><li><b>DISC-017</b> — undeclared subcircuit instance parameters are ignored by ngspice</li></ul>
 </body></html>

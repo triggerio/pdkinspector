@@ -38,6 +38,7 @@ AREAS = {
     "test_netlist_frontend": ("Netlist front-end", "VER-PARSE"),
     "test_netlist_expr": ("Expression language", "VER-PARSE"),
     "test_netlist_modelmap": ("Model mapping", "VER-PARSE"),
+    "test_behavioral": ("Behavioural R/C (expressions of node voltages)", "VER-PARSE, DISC-016"),
     "test_netlist_vs_ngspice": ("Netlist front-end vs. ngspice", "VER-PARSE"),
     "test_parse_pdks": ("Parse / elaborate the full PDKs", "VER-PARSE-05"),
     "test_scan": ("Folder scanner", "VER-CAT"),

@@ -21,12 +21,13 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from ..analysis.ac import ac_analysis, port_admittance
+from ..analysis.ac import linearize, port_admittance
 from ..analysis.hb import Drive, HarmonicBalance, HbError, HbSolution, HbSpec
 from ..analysis.op import solve_op
 from ..analysis.taylor import taylor_coefficients
 from ..circuit.circuit import Circuit
 from ..circuit.system import System
+from ..linalg import Factorization
 from ..metrics.lin import compression_point, db20, extrapolated_intercept
 from ..results import BenchResult, Check, Curve
 from .active import _bjt_bias, _mos_bias
@@ -121,10 +122,22 @@ def _reroute(ckt: Circuit, source: str, node: str, tag: str) -> None:
     ckt.inductor(f"l_bias_{tag}", f"bias_{tag}", node, L_CHOKE)
 
 
+def isothermal_ac(system: System, x0: FloatArray, freq: float, drive: str) -> ComplexArray:
+    """AC solution for 1 V/A at ``drive`` with the thermal unknowns held at their DC value, the
+    convention of the benches' harmonic balance (a thermal pole at tens of MHz still leaves
+    0.1 % at 1 GHz: HICUM demo card)."""
+    A = linearize(system, x0).matrix(freq)
+    B = system.ac_excitation({drive: 1.0})
+    for k in np.nonzero(system.unknown_kind == "K")[0]:
+        A[k, :] = 0.0
+        A[k, k] = 1.0
+        B[k] = 0.0
+    return np.asarray(-Factorization(A).solve(B))
+
+
 def small_signal_ratio(rig: Rig, freq: float) -> complex:
     """AC transfer (output over source EMF) at the bias point, for the VER-SELF-10 check."""
-    res = ac_analysis(rig.system, rig.x0, [freq], {rig.drive: 1.0})
-    v = res.X[0, rig.system.index(rig.out)]
+    v = isothermal_ac(rig.system, rig.x0, freq, rig.drive)[rig.system.index(rig.out)]
     return complex(v if rig.rl > 0 else -v)
 
 
@@ -224,13 +237,23 @@ def _taylor_sweep(
     amp = float(s["amplitude"])
     a1, a2, a3, idc, vip3, vip2 = [], [], [], [], [], []
     n = len(sweep_values)
+    # every point is solved from the previous solution (the circuit is rebuilt identically, so
+    # the unknowns line up): from zero, hard devices need gmin stepping at every point
+    last: list[FloatArray] = []
+
+    def solve(bias: dict[str, float]):  # type: ignore[no-untyped-def]
+        ckt, src = ctx.dut.circuit(bias)
+        system = ckt.compile()
+        guess = last[-1] if last and len(last[-1]) == system.n else None
+        op = solve_op(system, guess)
+        last[:] = [op.x]
+        return system, src, op
+
     for k, v in enumerate(sweep_values):
         ctx.report(k / n, "Taylor coefficients")
 
         def y_of_v(vv: float, base: float = float(v)) -> ComplexArray:
-            ckt, src = ctx.dut.circuit(bias_of(base + vv))
-            system = ckt.compile()
-            op = solve_op(system)
+            system, src, op = solve(bias_of(base + vv))
             y = port_admittance(system, op.x, [f], [src[in_role], src[out_role]])
             return np.array([y[0, 1, 0]])
 
@@ -238,9 +261,8 @@ def _taylor_sweep(
         a1.append(t.a1[0] * ctx.pol)
         a2.append(t.a2[0])
         a3.append(t.a3[0] * ctx.pol)
-        ckt, src = ctx.dut.circuit(bias_of(float(v)))
-        system = ckt.compile()
-        idc.append(abs(float(solve_op(system).x[system.branch(src[cur_role])])))
+        system, src, op = solve(bias_of(float(v)))
+        idc.append(abs(float(op.x[system.branch(src[cur_role])])))
         vip3.append(float(t.vip3()[0]))
         vip2.append(float(t.vip2()[0]))
     xs = np.asarray(sweep_values, dtype=float)
@@ -421,13 +443,10 @@ def _truncation_check(
             continue
         lim = 0.02 if rel_dbc > -80 else 0.1
         worst = max(worst, abs(20 * np.log10(max(a, 1e-30) / max(b, 1e-30))) / lim)
-    return Check(
-        "VER-SELF-13",
-        worst <= 1.0,
-        float(worst),
-        1.0,
-        "doubling nharm/oversampling changes < 0.02 dB (> -80 dBc)",
-    )
+    msg = "doubling nharm/oversampling changes < 0.02 dB (> -80 dBc)"
+    if worst > 1.0:
+        msg += ": too few harmonics for this drive, raise nharm or lower the top level"
+    return Check("VER-SELF-13", worst <= 1.0, float(worst), 1.0, msg)
 
 
 # --- two tone ----------------------------------------------
@@ -640,8 +659,7 @@ def self_check_hb_vs_ac_two_terminal(
 ) -> Check:
     a = 1e-4
     (sol,) = hb.solve([Drive(source, 0, a)])
-    res = ac_analysis(system, x0, [f], {source: 1.0})
-    ref = -res.X[0, system.branch(source)]
+    ref = -isothermal_ac(system, x0, f, source)[system.branch(source)]
     got = -sol.phasor(f"i({source})", (1,)) / a
     err = abs(got - ref) / max(abs(ref), 1e-30)
     return Check(

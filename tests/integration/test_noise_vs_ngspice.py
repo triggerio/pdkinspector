@@ -58,6 +58,10 @@ GATES: dict[str, Gate] = {
     "ihp_nmos_noise": SAME,
     "sky_res_noise": PASSIVE,
     "ihp_rsil_noise": PASSIVE,
+    # behavioural resistors are noiseless B sources in ngspice (DISC-016): sky130's high-poly
+    # resistor has no noise at all, gf180's poly body none (only the terminal resistors)
+    "sky_res_high_po_noise": PASSIVE,
+    "gf_ppolyf_u_noise": PASSIVE,
     "sky_npn_nf": BJT_NF,
     "sky_npn_noise": BJT_NOISE,
     # BSIM4 4.8.3 vs ngspice 4.5/4.6 (tnoimod = 0): different code
@@ -124,6 +128,9 @@ def test_noise_matches_ngspice(name: str) -> None:
             -2,
         )
         big = np.abs(np.diagonal(ref_cy, axis1=1, axis2=2)).max(axis=1)  # [f]
+        if not big.any():  # a noiseless device: ours must be noiseless too
+            assert not np.abs(sp.CY).any(), "ngspice finds no noise, the engine does"
+            big = np.ones_like(big)
         dev = np.abs(sp.CY - ref_cy).max(axis=(1, 2)) / big
         worst["cy"] = float(dev[keep].max())
         assert worst["cy"] <= gate.cy, f"Cy deviates by {worst['cy']:.2e} (gate {gate.cy})"

@@ -31,6 +31,8 @@ IHP_LV = "ihp-sg13g2/libs.tech/ngspice/models/cornerMOSlv.lib"
 IHP_HBT = "ihp-sg13g2/libs.tech/ngspice/models/cornerHBT.lib"
 IHP_RES = "ihp-sg13g2/libs.tech/ngspice/models/cornerRES.lib"
 IHP_CAP = "ihp-sg13g2/libs.tech/ngspice/models/cornerCAP.lib"
+IHP_HV = "ihp-sg13g2/libs.tech/ngspice/models/cornerMOShv.lib"
+GF_BB = "gf180mcuD/libs.tech/ngspice/smbb000149.ngspice"
 NFET = "sky130_fd_pr__nfet_01v8"
 PFET = "sky130_fd_pr__pfet_01v8"
 NPN = "sky130_fd_pr__npn_05v5_w1p00l1p00"
@@ -92,6 +94,8 @@ NF_FREQ = {"start": 1e7, "stop": 1e11, "points": 41, "log": True}  # 10 points/d
 NOISE_F = {"vgs": 1.0, "vds": 0.9, "freq": {"start": 1.0, "stop": 1e10, "points": 51, "log": True}}
 NF_MOS = {"vgs": 1.0, "vds": 0.9, "freq": NF_FREQ}
 BJT_AC = {"vbe": 0.8, "vce": 1.5, "freq": AC_FREQ}
+B_RV = {"v": {"start": -3.0, "stop": 3.0, "points": 61}}
+B_CV = {"v": {"start": -3.0, "stop": 3.0, "points": 31}, "freq": 1e6}
 
 CASES: list[RefCase] = [
     # --- sky130 fixture: DC and AC, CI-safe -------------------------------------------------
@@ -139,6 +143,18 @@ CASES: list[RefCase] = [
     _pdk("ihp_npn_nf_isothermal", "bjt.nf", IHP_HBT, "hbt_typ", "npn13g2", {"selft": 0.0}, {"vbe": 0.85, "vce": 1.5, "freq": NF_FREQ}),
     _pdk("sky_res_noise", "res.noise", SKY, "tt", "sky130_fd_pr__res_generic_po", {"l": 10.0, "w": 1.0}, {"freq": NOISE_F["freq"]}),
     _pdk("ihp_rsil_noise", "res.noise", IHP_RES, "res_typ", "rsil", {}, {"freq": NOISE_F["freq"]}),
+    # --- behavioural (voltage-dependent) resistors and capacitors: ngspice B sources ------------
+    _pdk("sky_res_high_po_r", "res.r_vs_v", SKY, "tt", "sky130_fd_pr__res_high_po_0p35", {"l": 10.0}, B_RV),
+    _pdk("sky_res_high_po_noise", "res.noise", SKY, "tt", "sky130_fd_pr__res_high_po_0p35", {"l": 10.0}, {"freq": NOISE_F["freq"]}),
+    _pdk("sky_res_iso_pw_r", "res.r_vs_v", SKY, "tt", "sky130_fd_pr__res_iso_pw", {"l": 10.0}, {**B_RV, "vb": -1.0}),
+    _pdk("sky_cap_var_c", "cap.c_vs_v", SKY, "tt", "sky130_fd_pr__cap_var_lvt", {}, B_CV),
+    _pdk("sky_nfet_20v0_id_vds", "mos.id_vds", SKY, "tt", "sky130_fd_pr__nfet_20v0", {}, DC_ID_VDS),
+    _pdk("gf_nfet_dss_id_vds", "mos.id_vds", GF, "typical", "nfet_03v3_dss", {"l": 0.5e-6, "w": 10e-6}, DC_ID_VDS, pre=(GF_PRE,)),
+    _pdk("gf_nfet_asym_id_vds", "mos.id_vds", GF_BB, "typical", "nfet_10v0_asym", {}, DC_ID_VDS, pre=(GF_PRE,)),
+    _pdk("gf_ppolyf_u_r", "res.r_vs_v", GF, "typical", "ppolyf_u", {"r_length": 10e-6, "r_width": 1e-6}, B_RV, pre=(GF_PRE,)),
+    _pdk("gf_ppolyf_u_noise", "res.noise", GF, "typical", "ppolyf_u", {"r_length": 10e-6, "r_width": 1e-6}, {"freq": NOISE_F["freq"]}, pre=(GF_PRE,)),
+    _pdk("gf_cap_nmos_c", "cap.c_vs_v", GF, "typical", "cap_nmos_06v0", {"c_length": 10e-6, "c_width": 10e-6}, B_CV, pre=(GF_PRE,)),
+    _pdk("ihp_svaricap_c", "cap.c_vs_v", IHP_HV, "mos_tt", "sg13_hv_svaricap", {}, B_CV, osdi=True),
     # --- HICUM/L2 demonstration card: OSDI HICUM/L2 v2.4.0 vs ngspice's built-in level 8 -------
     _demo("hic_npn_beta", "bjt.beta", HIC, {}, HIC_DC),
     _demo("hic_npn_beta_isothermal", "bjt.beta", HIC, {"selft": 0.0}, HIC_DC),

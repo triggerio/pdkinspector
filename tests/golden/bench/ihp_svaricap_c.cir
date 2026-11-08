@@ -1,0 +1,314 @@
+bench sg13_hv_svaricap / cap.c_vs_v
+* pdkInspector 0.0.1: reference deck of bench cap.c_vs_v
+* device sg13_hv_svaricap, corner mos_tt, 27 degC, instance {}
+* run: ngspice -b this_file.cir  (OSDI-capable ngspice for the PSP/VBIC/R3 models)
+* The control section writes the raw vectors with wrdata (sw_*: DC sweeps of the plan,
+* ac_<run>_<port>: current of every port for 1 V AC at one port = column of Y,
+* nz_*/sp_*: noise spectra and Y/Cy/NF/NFmin/Rn/Sopt of ngspice sp).
+* model file sha256 5a1f862dc304fdfe  cornerMOShv.lib
+* model file sha256 58ce3084c253f2d3  sg13g2_moshv_mod.lib
+* model file sha256 eea5bbed39184cb1  sg13g2_moshv_parm.lib
+* model file sha256 b6ae39c7334c75c2  sg13g2_svaricaphv_mod.lib
+cic1 g1 w0 c=1e-18 m=1.0
+cic2 g2 w0 c=1e-18 m=1.0
+rdummy1 w 2 r=0.0001 m=1.0
+rdummy2 bn 4 r=0.0001 m=1.0
+nmvcap1 g1 bi1 w0 sg13_hv_svaricap l=6e-07 w=3e-06 m=1.0 dta=0.0
+nmvcap2 g2 bi2 w0 sg13_hv_svaricap l=6e-07 w=3e-06 m=1.0 dta=0.0
+rww w w0 r='(((((32.85+(0.0*v(2,4)))+(((-2499000.0)+(0.0*v(2,4)))*3e-06))+(((4759000.0+(0.0*v(2,4)))*3e-06)/1.0))*1.0)*1.0)' m=1.0
+dsubw w1 w dsubw off area=8.2973e-12 pj=1.212e-05 m=1.0
+rsubw w1 bn r=280.8915819086778 m=1.0
+ck_g12 g1 g2a c=5.638600000000001e-16 m=1.0
+rk g2a g2 r=557.0333333333333 m=1.0
+.model sg13_hv_svaricap mosvar version=1.3 subversion=0.0 revision=0.0 level=1000.0 tmin=-100.0 tmax=500.0 vmax=10000.0 tr=27.0 lmin=2.99e-07 lmax=8.1e-07 wmin=3.7e-06 wmax=9.8e-06 swres=1.0 swigate=1.0 type=-1.0 typep=-1.0 toxo=6.945e-09 tau=0.1 vfbo=-0.04009 nsubo=3.802e+23 mnsubo=1.0 dnsubo=0.0 vnsubo=0.0 nslpo=0.1 npo=1e+27 qmc=1.0 dlq=4.31e-10 dwq=-1.081e-07 dwr=0.0 cfrl=1.856e-09 cfrw=3.155e-11 rshg=0.0 rpv=0.0 rend=0.0003795 rshs=727.8 uac=0.06 uacred=0.0 stvfb=0.0 strshg=0.0 strpv=0.0 strend=0.0 strshs=0.0 stuac=40.0 feta=1.0 chibo=3.1 chibpo=4.5 stig=2.0 lov=0.0 novo=1.311e+25 iginvlw=0.0 igovw=0.0 gcoo=0.0 gc2o=0.375 gc3o=0.063 igchvlw=0.0 igovhvw=0.0 gcohvo=0.0 gc2hvo=0.375 gc3hvo=0.063 igmax=0.01
+.model dsubw d is=2.45e-17 jsw=5.959e-10 n=4.0 ns=1.029 cjo=1.444e-15 vj=0.3357 m=0.1052 cjp=1.117e-09 php=0.457 mjsw=0.2595 fc=0.95 cta=1e-06
+.temp 27.0
+v_p g1 0 dc -3.0 ac 0
+v_n w 0 dc 0.0 ac 0
+v_b g2 0 dc 0.0 ac 0
+v_aux bn 0 dc 0.0 ac 0
+.options reltol=1e-9 vntol=1e-12 abstol=1e-15 itl1=500 itl2=500
+.control
+set numdgt=17
+set wr_vecnames
+alter v_p dc = -3.0
+alter v_n dc = 0.0
+alter v_b dc = 0.0
+alter v_p acmag = 1
+alter v_n acmag = 0
+alter v_b acmag = 0
+alter v_aux acmag = 0
+ac lin 1 1000000.0 1000000.0
+wrdata ac_0_0.txt i(v_p)
+alter v_p dc = -2.8
+alter v_n dc = 0.0
+alter v_b dc = 0.0
+alter v_p acmag = 1
+alter v_n acmag = 0
+alter v_b acmag = 0
+alter v_aux acmag = 0
+ac lin 1 1000000.0 1000000.0
+wrdata ac_1_0.txt i(v_p)
+alter v_p dc = -2.6
+alter v_n dc = 0.0
+alter v_b dc = 0.0
+alter v_p acmag = 1
+alter v_n acmag = 0
+alter v_b acmag = 0
+alter v_aux acmag = 0
+ac lin 1 1000000.0 1000000.0
+wrdata ac_2_0.txt i(v_p)
+alter v_p dc = -2.4
+alter v_n dc = 0.0
+alter v_b dc = 0.0
+alter v_p acmag = 1
+alter v_n acmag = 0
+alter v_b acmag = 0
+alter v_aux acmag = 0
+ac lin 1 1000000.0 1000000.0
+wrdata ac_3_0.txt i(v_p)
+alter v_p dc = -2.2
+alter v_n dc = 0.0
+alter v_b dc = 0.0
+alter v_p acmag = 1
+alter v_n acmag = 0
+alter v_b acmag = 0
+alter v_aux acmag = 0
+ac lin 1 1000000.0 1000000.0
+wrdata ac_4_0.txt i(v_p)
+alter v_p dc = -2.0
+alter v_n dc = 0.0
+alter v_b dc = 0.0
+alter v_p acmag = 1
+alter v_n acmag = 0
+alter v_b acmag = 0
+alter v_aux acmag = 0
+ac lin 1 1000000.0 1000000.0
+wrdata ac_5_0.txt i(v_p)
+alter v_p dc = -1.7999999999999998
+alter v_n dc = 0.0
+alter v_b dc = 0.0
+alter v_p acmag = 1
+alter v_n acmag = 0
+alter v_b acmag = 0
+alter v_aux acmag = 0
+ac lin 1 1000000.0 1000000.0
+wrdata ac_6_0.txt i(v_p)
+alter v_p dc = -1.5999999999999999
+alter v_n dc = 0.0
+alter v_b dc = 0.0
+alter v_p acmag = 1
+alter v_n acmag = 0
+alter v_b acmag = 0
+alter v_aux acmag = 0
+ac lin 1 1000000.0 1000000.0
+wrdata ac_7_0.txt i(v_p)
+alter v_p dc = -1.4
+alter v_n dc = 0.0
+alter v_b dc = 0.0
+alter v_p acmag = 1
+alter v_n acmag = 0
+alter v_b acmag = 0
+alter v_aux acmag = 0
+ac lin 1 1000000.0 1000000.0
+wrdata ac_8_0.txt i(v_p)
+alter v_p dc = -1.2
+alter v_n dc = 0.0
+alter v_b dc = 0.0
+alter v_p acmag = 1
+alter v_n acmag = 0
+alter v_b acmag = 0
+alter v_aux acmag = 0
+ac lin 1 1000000.0 1000000.0
+wrdata ac_9_0.txt i(v_p)
+alter v_p dc = -1.0
+alter v_n dc = 0.0
+alter v_b dc = 0.0
+alter v_p acmag = 1
+alter v_n acmag = 0
+alter v_b acmag = 0
+alter v_aux acmag = 0
+ac lin 1 1000000.0 1000000.0
+wrdata ac_10_0.txt i(v_p)
+alter v_p dc = -0.7999999999999998
+alter v_n dc = 0.0
+alter v_b dc = 0.0
+alter v_p acmag = 1
+alter v_n acmag = 0
+alter v_b acmag = 0
+alter v_aux acmag = 0
+ac lin 1 1000000.0 1000000.0
+wrdata ac_11_0.txt i(v_p)
+alter v_p dc = -0.5999999999999996
+alter v_n dc = 0.0
+alter v_b dc = 0.0
+alter v_p acmag = 1
+alter v_n acmag = 0
+alter v_b acmag = 0
+alter v_aux acmag = 0
+ac lin 1 1000000.0 1000000.0
+wrdata ac_12_0.txt i(v_p)
+alter v_p dc = -0.3999999999999999
+alter v_n dc = 0.0
+alter v_b dc = 0.0
+alter v_p acmag = 1
+alter v_n acmag = 0
+alter v_b acmag = 0
+alter v_aux acmag = 0
+ac lin 1 1000000.0 1000000.0
+wrdata ac_13_0.txt i(v_p)
+alter v_p dc = -0.19999999999999973
+alter v_n dc = 0.0
+alter v_b dc = 0.0
+alter v_p acmag = 1
+alter v_n acmag = 0
+alter v_b acmag = 0
+alter v_aux acmag = 0
+ac lin 1 1000000.0 1000000.0
+wrdata ac_14_0.txt i(v_p)
+alter v_p dc = 0.0
+alter v_n dc = 0.0
+alter v_b dc = 0.0
+alter v_p acmag = 1
+alter v_n acmag = 0
+alter v_b acmag = 0
+alter v_aux acmag = 0
+ac lin 1 1000000.0 1000000.0
+wrdata ac_15_0.txt i(v_p)
+alter v_p dc = 0.20000000000000018
+alter v_n dc = 0.0
+alter v_b dc = 0.0
+alter v_p acmag = 1
+alter v_n acmag = 0
+alter v_b acmag = 0
+alter v_aux acmag = 0
+ac lin 1 1000000.0 1000000.0
+wrdata ac_16_0.txt i(v_p)
+alter v_p dc = 0.40000000000000036
+alter v_n dc = 0.0
+alter v_b dc = 0.0
+alter v_p acmag = 1
+alter v_n acmag = 0
+alter v_b acmag = 0
+alter v_aux acmag = 0
+ac lin 1 1000000.0 1000000.0
+wrdata ac_17_0.txt i(v_p)
+alter v_p dc = 0.6000000000000001
+alter v_n dc = 0.0
+alter v_b dc = 0.0
+alter v_p acmag = 1
+alter v_n acmag = 0
+alter v_b acmag = 0
+alter v_aux acmag = 0
+ac lin 1 1000000.0 1000000.0
+wrdata ac_18_0.txt i(v_p)
+alter v_p dc = 0.8000000000000003
+alter v_n dc = 0.0
+alter v_b dc = 0.0
+alter v_p acmag = 1
+alter v_n acmag = 0
+alter v_b acmag = 0
+alter v_aux acmag = 0
+ac lin 1 1000000.0 1000000.0
+wrdata ac_19_0.txt i(v_p)
+alter v_p dc = 1.0
+alter v_n dc = 0.0
+alter v_b dc = 0.0
+alter v_p acmag = 1
+alter v_n acmag = 0
+alter v_b acmag = 0
+alter v_aux acmag = 0
+ac lin 1 1000000.0 1000000.0
+wrdata ac_20_0.txt i(v_p)
+alter v_p dc = 1.2000000000000002
+alter v_n dc = 0.0
+alter v_b dc = 0.0
+alter v_p acmag = 1
+alter v_n acmag = 0
+alter v_b acmag = 0
+alter v_aux acmag = 0
+ac lin 1 1000000.0 1000000.0
+wrdata ac_21_0.txt i(v_p)
+alter v_p dc = 1.4000000000000004
+alter v_n dc = 0.0
+alter v_b dc = 0.0
+alter v_p acmag = 1
+alter v_n acmag = 0
+alter v_b acmag = 0
+alter v_aux acmag = 0
+ac lin 1 1000000.0 1000000.0
+wrdata ac_22_0.txt i(v_p)
+alter v_p dc = 1.6000000000000005
+alter v_n dc = 0.0
+alter v_b dc = 0.0
+alter v_p acmag = 1
+alter v_n acmag = 0
+alter v_b acmag = 0
+alter v_aux acmag = 0
+ac lin 1 1000000.0 1000000.0
+wrdata ac_23_0.txt i(v_p)
+alter v_p dc = 1.8000000000000007
+alter v_n dc = 0.0
+alter v_b dc = 0.0
+alter v_p acmag = 1
+alter v_n acmag = 0
+alter v_b acmag = 0
+alter v_aux acmag = 0
+ac lin 1 1000000.0 1000000.0
+wrdata ac_24_0.txt i(v_p)
+alter v_p dc = 2.0
+alter v_n dc = 0.0
+alter v_b dc = 0.0
+alter v_p acmag = 1
+alter v_n acmag = 0
+alter v_b acmag = 0
+alter v_aux acmag = 0
+ac lin 1 1000000.0 1000000.0
+wrdata ac_25_0.txt i(v_p)
+alter v_p dc = 2.2
+alter v_n dc = 0.0
+alter v_b dc = 0.0
+alter v_p acmag = 1
+alter v_n acmag = 0
+alter v_b acmag = 0
+alter v_aux acmag = 0
+ac lin 1 1000000.0 1000000.0
+wrdata ac_26_0.txt i(v_p)
+alter v_p dc = 2.4000000000000004
+alter v_n dc = 0.0
+alter v_b dc = 0.0
+alter v_p acmag = 1
+alter v_n acmag = 0
+alter v_b acmag = 0
+alter v_aux acmag = 0
+ac lin 1 1000000.0 1000000.0
+wrdata ac_27_0.txt i(v_p)
+alter v_p dc = 2.6000000000000005
+alter v_n dc = 0.0
+alter v_b dc = 0.0
+alter v_p acmag = 1
+alter v_n acmag = 0
+alter v_b acmag = 0
+alter v_aux acmag = 0
+ac lin 1 1000000.0 1000000.0
+wrdata ac_28_0.txt i(v_p)
+alter v_p dc = 2.8000000000000007
+alter v_n dc = 0.0
+alter v_b dc = 0.0
+alter v_p acmag = 1
+alter v_n acmag = 0
+alter v_b acmag = 0
+alter v_aux acmag = 0
+ac lin 1 1000000.0 1000000.0
+wrdata ac_29_0.txt i(v_p)
+alter v_p dc = 3.0
+alter v_n dc = 0.0
+alter v_b dc = 0.0
+alter v_p acmag = 1
+alter v_n acmag = 0
+alter v_b acmag = 0
+alter v_aux acmag = 0
+ac lin 1 1000000.0 1000000.0
+wrdata ac_30_0.txt i(v_p)
+.endc
+.end

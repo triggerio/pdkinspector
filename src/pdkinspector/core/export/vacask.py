@@ -124,7 +124,7 @@ def to_vacask(
             params = " ".join(f"{k.lower()}={fmt(v)}" for k, v in el.params.items())
             lines.append(f"{name} ({nodes}) {models[id(el.model)]} {params}".rstrip())
         else:
-            raise TypeError(f"unsupported element {el!r}")
+            raise ValueError(f"{el.name}: {el.kind} elements cannot be written for VACASK")
     opts = {"temp": circuit.temperature, "tnom": circuit.tnom, **(options or {})}
     lines.append("control")
     lines.append("  options " + " ".join(f"{k}={fmt(v)}" for k, v in opts.items()))

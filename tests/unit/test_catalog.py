@@ -203,3 +203,26 @@ def test_cli_scan_and_list(pdk: Path, capsys: pytest.CaptureFixture[str]) -> Non
     assert rows[0]["roles"]["bn"] == "s"
     assert cli_main(["list", str(pdk), "--no-cache", "--corner", "ss", "--json"]) == 0
     assert "only_ss" in {r["name"] for r in json.loads(capsys.readouterr().out)}
+
+
+@pytest.mark.parametrize(
+    ("args", "message"),
+    [
+        (["scan", "{root}/missing"], "no such folder"),
+        (["list", "{root}", "--depth", "11"], "--depth"),
+        (["elaborate", "{root}/pdk.lib", "-s", "xx", "-d", "nch"], "has no section 'xx'"),
+        (["elaborate", "{root}/pdk.lib", "-s", "tt", "-d", "nope"], "not a subcircuit"),
+        (["elaborate", "{root}/pdk.lib", "-s", "tt", "-d", "nch", "-p", "w=1u+"], "--param"),
+        (["elaborate", "{root}/pdk.lib", "-s", "tt", "-d", "nch", "-p", "w"], "NAME=VALUE"),
+        (["effects", "{root}/missing.lib", "-d", "nch"], "no such file"),
+        (["effects", "{root}/pdk.lib", "-s", "xx", "-d", "nch"], "has no section"),
+        (["report", "{root}/pdk.lib", "-d", "nch", "--bench", "mos.nope", "-o", "x"], "mos.nope"),
+    ],
+)
+def test_cli_rejects_bad_input(
+    pdk: Path, capsys: pytest.CaptureFixture[str], args: list[str], message: str
+) -> None:
+    """Bad command-line values give a one-line error and exit code 2, not a traceback."""
+    assert cli_main([a.format(root=pdk) for a in args]) == 2
+    err = capsys.readouterr().err
+    assert err.startswith("error: ") and message in err and "Traceback" not in err

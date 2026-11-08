@@ -238,6 +238,13 @@ class TestBench:
         res = BenchResult(self.id, self.spec.title, settings=resolved)
         self.execute(ctx, res)
         res.notes.extend(ctx.notes)
+        if self.spec.category == "noise":
+            quiet = noiseless_behavioral_resistors(dut)
+            if quiet:
+                res.notes.append(
+                    f"{', '.join(quiet)}: voltage-dependent resistor(s) without thermal noise, "
+                    "as in ngspice (a B source is noiseless unless the line says noisy=1)"
+                )
         res.provenance = make_provenance(
             device=dut.device.name,
             kind=dut.device.kind,
@@ -251,6 +258,17 @@ class TestBench:
 
     def execute(self, ctx: Context, result: BenchResult) -> None:  # pragma: no cover - abstract
         raise NotImplementedError
+
+
+def noiseless_behavioral_resistors(dut: DeviceUnderTest) -> list[str]:
+    """Names of the behavioural resistors of ``dut`` that ngspice treats as noiseless."""
+    out = []
+    for el in dut.flat.elements:
+        if el.letter == "r" and el.behavioral:
+            noisy = el.params.get("noisy", 0.0)
+            if not (isinstance(noisy, float) and noisy != 0.0):
+                out.append(el.name)
+    return out
 
 
 # --- shared sweep helpers ----------------------------------------------------------------------

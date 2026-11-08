@@ -161,10 +161,12 @@ class CircuitBuilder:
         scale: float,
     ) -> None:
         if el.behavioral:
-            res.diagnostics.warning(
-                "behavioral-element", f"{el.name}: behavioural element skipped", el.loc
-            )
-            res.skipped.append(el.name)
+            why = self._behavioral(ckt, el)
+            if why:
+                res.diagnostics.warning(
+                    "behavioral-element", f"{el.name}: behavioural element skipped ({why})", el.loc
+                )
+                res.skipped.append(el.name)
             return
         name = el.name
         if el.letter in "rcl":
@@ -185,6 +187,33 @@ class CircuitBuilder:
             self._osdi(ckt, el, models, res)
         else:  # pragma: no cover - the elaborator only emits the letters above
             raise ValueError(f"unsupported element {el.letter}")
+
+    @staticmethod
+    def _behavioral(ckt: Circuit, el: FlatElement) -> str:
+        """Add a behavioural R/C (ngspice: a B source); returns why it cannot be built, or ""."""
+        keys = el.behavioral
+        allowed = {"r": ("r",), "c": ("c", "q")}.get(el.letter, ())
+        if len(keys) != 1 or keys[0] not in allowed:
+            return f"expression of node voltages in {', '.join(keys)}"
+        value = el.params[keys[0]]
+        assert isinstance(value, Behavioral)
+        if value.expr is None:
+            return value.problem
+        ip = el.params
+
+        def num(key: str, default: float) -> float:
+            v = ip.get(key)
+            return float(v) if isinstance(v, float | int) else default
+
+        # ngspice passes tc1/tc2 (and dtemp) to the B source: they divide a resistance
+        # (reciproctc) and multiply a capacitance or charge
+        d_t = ckt.temperature + num("dtemp", 0.0) - ckt.tnom
+        factor = 1.0 + num("tc1", 0.0) * d_t + num("tc2", 0.0) * d_t * d_t
+        m = num("m", 1.0)
+        scale = m / factor if el.letter == "r" else m * factor
+        noisy = el.letter == "r" and num("noisy", 0.0) != 0.0
+        ckt.behavioral(el.name, el.nodes[0], el.nodes[1], keys[0], value.expr, scale, noisy)
+        return ""
 
     def _passive(self, ckt: Circuit, el: FlatElement, res: BuildResult, scale: float) -> None:
         from .passives import capacitor_value, resistor_value

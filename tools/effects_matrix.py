@@ -66,7 +66,7 @@ TARGETS: tuple[Target, ...] = (
     Target(
         "sky130_diode_pw2nd",
         device="sky130_fd_pr__diode_pw2nd_05v5",
-        params={"area": 1.0, "pj": 4.0},
+        params={"area": 1.0, "perim": 4.0},
     ),
 )
 TARGET_BY_NAME = {t.name: t for t in TARGETS}

@@ -1,0 +1,41 @@
+bench nfet_10v0_asym / mos.id_vds
+* pdkInspector 0.0.1: reference deck of bench mos.id_vds
+* device nfet_10v0_asym, corner typical, 27 degC, instance {}
+* run: ngspice -b this_file.cir  (OSDI-capable ngspice for the PSP/VBIC/R3 models)
+* The control section writes the raw vectors with wrdata (sw_*: DC sweeps of the plan,
+* ac_<run>_<port>: current of every port for 1 V AC at one port = column of Y,
+* nz_*/sp_*: noise spectra and Y/Cy/NF/NFmin/Rn/Sopt of ngspice sp).
+* model file sha256 7e222f050318388f  design.ngspice
+* model file sha256 8a8d44d5f13d4a09  smbb000149.ngspice
+* model file sha256 8a8d44d5f13d4a09  smbb000149.spice
+rdrift d d2 74.02893386639047 m=1.0 tc1=0.0028643 tc2=1.0098e-05
+rd2 d2 d1 m=1.0 r='max(0.01,(6858.205221094463*tanh((0.004631*(v(d,s)-1.1181)))))'
+m0 d1 g s b nfet_10v0_asym_core_1 ad=3.7e-11 as=1.1999999999999999e-11 l=6e-07 m=1.0 nf=1.0 nrd=0.0 nrs=0.0 pd=5.296e-05 ps=5.096e-05 sa=0.0 sb=0.0 sd=0.0 w=2.5e-05
+c1_gd g d c=1.89e-14
+c1_gd2 g d1 c=2.6e-14
+c2_gs g s c=1.1e-14
+c3_gb g b 3.21e-14
+.model nfet_10v0_asym_core_1 nmos a0=1.0212 a1=-0.065307 a2=0.94 acde=0.54775 acnqsmod=0.0 agidl=5.7877e-16 ags=0.13804 alpha0=-2.5481e-07 alpha1=0.59769 at=33000.0 b0=6.48e-06 b1=5.9519e-05 beta0=37.485 bgidl=1171000000.0 binunit=1.0 bvd=14.5 bvs=11.0 capmod=2.0 cdsc=1.1424e-05 cdscb=2.4894e-06 cdscd=0.0 cgbo=1e-13 cgdl=0.0 cgdo=0.0 cgidl=0.228 cgsl=0.0 cgso=0.0 cit=0.0 cjd=0.00014914 cjs=0.00095 cjswd=5.8719e-10 cjswgd=5.8719e-10 cjswgs=1.33e-10 cjsws=1.33e-10 ckappad=0.6 ckappas=0.6 delta=0.01 diomod=2.0 dlc=1.723e-07 drout=0.45 dsub=0.56 dvt0=0.09762 dvt0w=3.4488 dvt1=0.021131 dvt1w=95865.0 dvt2=-0.046683 dvt2w=0.034426 dvtp0=0.0 dvtp1=0.0 dwb=-3.3647e-08 dwg=-2.9807e-08 ef=1.0914 egidl=0.0968 em=41000000.0 epsrox=3.9 eta0=0.039833 etab=-1.2928 fnoimod=1.0 geomod=0.0 igbmod=0.0 igcmod=0.0 jsd=1.6119e-06 jss=6.88e-07 jswd=4.824e-12 jswgd=4.824e-12 jswgs=4.88e-13 jsws=4.88e-13 jtsd=0.00014513 k1=0.9621 k2=-0.0072357 k3=13.237 k3b=0.25485 keta=-0.01362 kt1=-0.42425 kt1l=-1.8892e-08 kt2=-0.060553 la0=-0.55504 lags=0.0 lat=0.0 lbeta0=-11.164 level=54.0 lint=0.0 lk1=0.0 lk2=0.0 lketa=-0.0033807 ll=0.0 lln=1.0 lmax=2.001e-05 lmin=6e-07 lnfactor=6.48e-07 lnoff=1.0 lpe0=1.0439e-06 lpeb=6.2517e-07 lu0=0.0052003 lua=4.2194e-10 lua1=0.0 lub=-1.9302e-18 lub1=0.0 luc=-4.7702e-11 lute=0.045577 lvsat=9844.0 lvth0=0.0 lw=0.0 lwl=0.0 lwn=1.0 minv=0.0 mjd=0.30525 mjs=0.296 mjswd=0.21757 mjswgd=0.21757 mjswgs=0.01 mjsws=0.01 mobmod=0.0 moin=16.92 ndep=1.7e+17 nfactor=0.90694 ngate=2.9861e+21 njd=1.0 njs=1.0541 noff=1.9257 noia=1.1021e+42 noib=2.8476e+24 noic=8.75 nsd=1e+20 paramchk=1.0 pat=-9000.0 pbd=0.43905 pbeta0=-0.645 pbs=0.606 pbswd=0.48991 pbswgd=0.48991 pbswgs=0.48 pbsws=0.48 pclm=0.02794 pdiblc1=0.46226 pdiblc2=0.0001092 pdiblcb=-0.005 permod=1.0 phin=0.0 pkt1=0.0 pkt2=-0.09625 pprt=0.0 pprwb=0.0 pprwg=0.0 prdsw=0.0 prt=200.0 prwb=0.81 prwg=0.037838 pscbe1=496540000.0 pscbe2=1.6381e-07 pu0=0.0039064 pua=0.0 pua1=0.0 pub=-6.8e-19 pub1=0.0 puc=-6.8588e-11 pute=0.17695 pvag=0.9 pvsat=-3168.0 pvth0=0.19879 rbodymod=0.0 rdsmod=0.0 rdsw=200.0 rdswmin=500.0 rsh=7.0 tcj=0.00165 tcjsw=0.00161 tcjswg=0.00161 tempmod=0.0 tnoimod=0.0 tnom=25.0 toxe=1.398e-08 tpb=0.00211 tpbsw=0.0019 tpbswg=0.0019 trnqsmod=0.0 u0=0.0486 ua=-1.05e-10 ua1=3.2446e-09 ub=3.0678e-18 ub1=-4.2148e-18 uc=1.0312e-10 uc1=-7.2993e-11 ute=-1.3028 version=4.6 vfb=-0.55 voff=-0.092552 voffcv=-0.038 voffl=-1.4059e-08 vsat=79784.0 vth0=0.653 vtsd=2.16 w0=1e-06 wags=-0.012 wbeta0=2.034 wint=0.0 wk3=0.0 wkt1=0.0 wl=0.0 wln=1.0 wmax=5.001e-05 wmin=4e-06 wr=1.0 wu0=-0.020672 wvsat=0.0 wvth0=0.0 ww=0.0 wwl=0.0 wwn=1.0 xj=1.5e-07 xjbvd=1.0 xjbvs=1.0 xl=0.0 xpart=1.0 xtid=3.0 xtis=3.0 xtsd=0.63818 xw=0.0
+.temp 27.0
+v_d d 0 dc 0.0 ac 0
+v_g g 0 dc 6.0 ac 0
+v_s s 0 dc 0.0 ac 0
+v_b b 0 dc 0.0 ac 0
+.options reltol=1e-9 vntol=1e-12 abstol=1e-15 itl1=500 itl2=500
+.control
+set numdgt=17
+set wr_vecnames
+alter v_d dc = 0.0
+alter v_g dc = 6.0
+alter v_s dc = 0.0
+alter v_b dc = 0.0
+dc v_d 0.0 10.0 0.2777777777777778
+wrdata sw_0.txt i(v_d)
+alter v_d dc = 0.0
+alter v_g dc = 10.0
+alter v_s dc = 0.0
+alter v_b dc = 0.0
+dc v_d 0.0 10.0 0.2777777777777778
+wrdata sw_1.txt i(v_d)
+.endc
+.end

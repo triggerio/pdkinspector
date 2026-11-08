@@ -42,7 +42,23 @@ def check_kcl(dut: DeviceUnderTest, bias: dict[str, float], limit: float = 1e-9)
     cur = terminal_currents(dut, bias)
     big = max(abs(c) for c in cur.values()) or 1.0
     value = abs(sum(cur.values())) / big
-    return Check("VER-SELF-01", value <= limit, value, limit, "terminal currents sum to zero")
+    msg = "terminal currents sum to zero"
+    if value > limit:
+        from .circuit.circuit import GROUND
+
+        ckt, sources = dut.circuit(bias)
+        own = {s.lower() for s in sources.values()}
+        grounded = [
+            el.name
+            for el in ckt.elements.values()
+            if GROUND in el.nodes and not el.name.lower().startswith("v_") and el.name not in own
+        ]
+        if grounded:
+            msg += (
+                f" ({', '.join(grounded[:3])} inside the device connects to ground, e.g. a "
+                "substrate terminal the instance line leaves out: that current is not counted)"
+            )
+    return Check("VER-SELF-01", value <= limit, value, limit, msg)
 
 
 def admittance_matrix(
@@ -118,9 +134,10 @@ def check_scaling_m(
     nbig = float(np.abs(n2).max())
     if nbig > 0:
         value = max(value, float(np.abs(n2 - 2 * n1).max()) / nbig)
-    return Check(
-        "VER-SELF-04", value <= limit, value, limit, "m = 2 doubles the currents and noise PSDs"
-    )
+    msg = "m = 2 doubles the currents and noise PSDs"
+    if value > limit:
+        msg += " (fails if the library does not pass m to every element of the device)"
+    return Check("VER-SELF-04", value <= limit, value, limit, msg)
 
 
 def check_mos_symmetry(
@@ -154,7 +171,10 @@ def check_passive(
         recip = float(np.abs(Y - Y.T).max()) / big
         eig = float(np.linalg.eigvalsh(Y + Y.conj().T).min()) / big
         worst = max(worst, recip, max(-eig, 0.0))
-    return Check("VER-SELF-06", worst <= limit, worst, limit, "reciprocal and passive")
+    msg = "reciprocal and passive"
+    if worst > limit and any(v != 0 for v in bias.values()):
+        msg += " (a voltage-dependent device is not reciprocal under bias)"
+    return Check("VER-SELF-06", worst <= limit, worst, limit, msg)
 
 
 def standard_checks(
@@ -206,7 +226,20 @@ def check_twiss(
     expect = 2 * K_BOLTZMANN * (dut.temperature + 273.15) * (Y + Y.conj().T)
     big = float(np.abs(expect).max()) or 1.0
     value = float(np.abs(pn.CY[0] - expect).max()) / big
-    return Check("VER-SELF-07", value <= limit, value, limit, "noise equals the thermal noise of Y")
+    msg = "noise equals the thermal noise of Y"
+    if value > limit:
+        total = float(np.abs(np.diagonal(pn.CY[0])).max())
+        if total == 0.0:
+            msg += ": the device has no noise sources (noiseless model or behavioural elements)"
+        else:
+            ratio = total / float(np.abs(np.diagonal(expect)).max() or 1.0)
+            why = (
+                "excess noise, e.g. flicker or shot noise"
+                if ratio > 1
+                else "part of the device is noiseless, e.g. behavioural resistors"
+            )
+            msg += f": {ratio:.3g} x the thermal noise ({why})"
+    return Check("VER-SELF-07", value <= limit, value, limit, msg)
 
 
 def check_nf_consistency(par, limit_db: float = 0.01) -> Check:  # type: ignore[no-untyped-def]

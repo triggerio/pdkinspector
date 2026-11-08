@@ -4,9 +4,11 @@ Standalone Windows tool for inspecting the device compact models of semiconducto
 which effects a model covers, and its DC, RF, noise and linearity behaviour — without an external
 circuit simulator, yet verified against one.
 
-Status: all functional phases (0-9) are implemented and verified; the release build (phase 10) works
-and passes its own self-test, a clean-machine test and the manual review of the effect rules are
-still open (see [docs/validation/phase10.md](docs/validation/phase10.md)). Accuracy against the
+Status: all functional phases (0-9) and HICUM support (phase 11) are implemented and verified;
+voltage-dependent (behavioural) resistors and capacitors of the PDKs are simulated like ngspice
+does (DISC-016). The release build (phase 10) works and passes its own self-test; a clean-machine
+test and the manual review of the effect rules are still open (see
+[docs/validation/phase10.md](docs/validation/phase10.md)). Accuracy against the
 reference simulators: [docs/validation/0.0.1/summary.md](docs/validation/0.0.1/summary.md).
 Licence: GPL-3.0-or-later.
 

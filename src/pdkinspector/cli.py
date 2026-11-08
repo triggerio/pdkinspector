@@ -11,6 +11,34 @@ from . import __version__
 from .core.osdi.library import OsdiError, OsdiLibrary, ParamKind
 
 
+class UsageError(Exception):
+    """A bad command-line value; ``main`` prints the message and returns 2."""
+
+
+def _numbers(pairs: Sequence[str] | None, what: str) -> dict[str, float]:
+    """``NAME=EXPR`` pairs as numbers (SPICE suffixes and expressions allowed)."""
+    from .core.netlist.expr import ExprError, evaluate_text
+
+    out: dict[str, float] = {}
+    for text in pairs or []:
+        name, eq, expr = text.partition("=")
+        if not eq or not name.strip():
+            raise UsageError(f"{what} {text!r}: expected NAME=VALUE")
+        try:
+            value = evaluate_text(expr)
+        except ExprError as exc:
+            raise UsageError(f"{what} {text!r}: {exc}") from None
+        if not isinstance(value, float):
+            raise UsageError(f"{what} {text!r}: not a number")
+        out[name.strip().lower()] = value
+    return out
+
+
+def _check_section(section: str | None, sections: Sequence[str], path: object) -> None:
+    if section is not None and sections and section.lower() not in sections:
+        raise UsageError(f"{path} has no section {section!r}; sections: {', '.join(sections)}")
+
+
 def _cmd_osdi_info(ns: argparse.Namespace) -> int:
     try:
         lib = OsdiLibrary.load(ns.file)
@@ -49,15 +77,21 @@ def _cmd_elaborate(ns: argparse.Namespace) -> int:
 
     from .core.export.ngspice import emit
     from .core.netlist.elaborate import Elaborator
-    from .core.netlist.expr import evaluate_text
     from .core.netlist.library import DeckLoader
 
+    if any("=" not in v for v in ns.var or []):
+        raise UsageError("--var: expected NAME=PATH")
     loader = DeckLoader(variables=dict(v.split("=", 1) for v in ns.var or []))
     path = Path(ns.library)
+    if not path.is_file():
+        raise UsageError(f"{path}: no such file")
+    params = _numbers(ns.param, "--param")
+    sections = list(loader.parse_file(path.resolve()).sections)
     if ns.list_sections:
-        for name in loader.parse_file(path.resolve()).sections:
+        for name in sections:
             print(name)
         return 0
+    _check_section(ns.section, sections, path)
     deck = loader.load(
         path,
         ns.section,
@@ -68,7 +102,8 @@ def _cmd_elaborate(ns: argparse.Namespace) -> int:
         for name in deck.toplevel_subckts():
             print(name)
         return 0
-    params = {k: float(evaluate_text(v)) for k, _, v in (p.partition("=") for p in ns.param or [])}
+    if ns.subckt.lower() not in deck.subckts:
+        raise UsageError(f"{ns.subckt!r} is not a subcircuit of {path.name}")
     el = Elaborator(deck, temperature=ns.temp)
     flat = el.elaborate_subckt(ns.subckt, params)
     for d in [*deck.diagnostics, *el.diags]:
@@ -86,24 +121,27 @@ def _open_dut(ns: argparse.Namespace):  # type: ignore[no-untyped-def]
     """The device under test named by the common ``library -s -d -p --temp`` options."""
     from pathlib import Path
 
-    from .core.netlist.expr import evaluate_text
     from .core.paths import default_osdi_dir
     from .core.scan.layouts import detect_entries
     from .core.scan.scanner import ScanLimits, scan_folder
     from .core.session import Session, SessionError
 
     path = Path(ns.library).resolve()
+    if not path.is_file():
+        raise UsageError(f"{path}: no such file")
+    params = _numbers(ns.param, "--param")
     res = scan_folder(path.parent, ScanLimits(max_depth=0))
     entry = next((e for e in detect_entries(res) if e.path == path), None)
     if entry is None:
-        print(f"{path} is not a model entry point", file=sys.stderr)
+        print(f"error: {path} is not a model entry point", file=sys.stderr)
         return None
-    session = Session(entry, ns.section, osdi_dir=ns.osdi or default_osdi_dir())
-    params = {k: float(evaluate_text(v)) for k, _, v in (p.partition("=") for p in ns.param or [])}
+    _check_section(ns.section, entry.sections, path.name)
+    section = ns.section.lower() if ns.section else None
+    session = Session(entry, section, osdi_dir=ns.osdi or default_osdi_dir())
     try:
         return session.instantiate(ns.device, params, temperature=ns.temp)
     except SessionError as exc:
-        print(exc, file=sys.stderr)
+        print(f"error: {exc}", file=sys.stderr)
         return None
 
 
@@ -111,7 +149,11 @@ def _cmd_report(ns: argparse.Namespace) -> int:
     from pathlib import Path
 
     from .core.export.report import device_report
+    from .core.testbench import REGISTRY
 
+    unknown = [b for b in ns.bench or [] if b not in REGISTRY]
+    if unknown:
+        raise UsageError(f"unknown bench {', '.join(unknown)}; benches: {', '.join(REGISTRY)}")
     dut = _open_dut(ns)
     if dut is None:
         return 2
@@ -132,7 +174,7 @@ def _cmd_reference(ns: argparse.Namespace) -> int:
     try:
         text = reference_netlist(ns.bench, dut)
     except ReferenceExportError as exc:
-        print(exc, file=sys.stderr)
+        print(f"error: {exc}", file=sys.stderr)
         return 2
     Path(ns.output).write_text(text, encoding="utf-8", newline="\n")
     print(f"{ns.output}: {len(text.splitlines())} lines")
@@ -185,6 +227,10 @@ def _scan(ns: argparse.Namespace):  # type: ignore[no-untyped-def]
     from .core.scan.layouts import detect_entries
     from .core.scan.scanner import ScanCache, ScanLimits, default_cache_path, scan_folder
 
+    if not Path(ns.folder).is_dir():
+        raise UsageError(f"{ns.folder}: no such folder")
+    if not 0 <= ns.depth <= 10:
+        raise UsageError("--depth must be between 0 and 10")
     cache = None if ns.no_cache else ScanCache(default_cache_path())
     res = scan_folder(Path(ns.folder), ScanLimits(max_depth=ns.depth), cache=cache)
     return res, detect_entries(res)
@@ -352,7 +398,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     if "--selftest" in args:  # `pdkinspector.exe --selftest` (VER-PKG-01)
         return _cmd_selftest(argparse.Namespace())
     ns = build_parser().parse_args(args)
-    return int(ns.func(ns))
+    try:
+        return int(ns.func(ns))
+    except UsageError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

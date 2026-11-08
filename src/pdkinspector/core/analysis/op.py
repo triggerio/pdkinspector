@@ -132,6 +132,24 @@ def solve_op(
     tol: Tolerances | None = None,
     limiting: bool = False,
 ) -> OpResult:
+    """Operating point: Newton, then gmin stepping, then source stepping. Without the models'
+    junction limiting (``$limit``) requested, a failed Newton is first retried with it (cheap;
+    the sky130 11 V NPN driven by a base current converges only that way, the homotopies
+    without limiting take half a minute to give up), and if the homotopies fail as well the
+    whole chain is repeated with limiting."""
+    try:
+        return _solve_op(system, x0, tol, limiting)
+    except ConvergenceError:
+        if limiting:
+            raise
+    res = _solve_op(system, x0, tol, True)
+    res.method += " with limiting"
+    return res
+
+
+def _solve_op(
+    system: System, x0: FloatArray | None, tol: Tolerances | None, limiting: bool
+) -> OpResult:
     tol = tol or Tolerances()
     x = np.zeros(system.n) if x0 is None else np.array(x0, dtype=float)
     try:
@@ -139,6 +157,12 @@ def solve_op(
         return OpResult(system, xs, it, "newton", ev.f)
     except ConvergenceError:
         pass
+    if not limiting:
+        try:
+            xs, it, ev = newton(system, x, tol, limiting=True)
+            return OpResult(system, xs, it, "newton with limiting", ev.f)
+        except ConvergenceError:
+            pass
     # gmin stepping
     try:
         xs, it = _gmin_stepping(system, x, tol, limiting)
@@ -237,7 +261,8 @@ def dc_sweep(
                 guess = x1 + (x1 - x0) * ((v - v1) / (v1 - v0)) if v1 != v0 else x1
             elif len(prev) == 1:
                 guess = prev[0][1]
-            out[k] = _sweep_point(system, source, prev, v, guess, tol, limiting)
+            out[k], needed = _sweep_point(system, source, prev, v, guess, tol, limiting)
+            limiting = limiting or needed  # once a point needed $limit, keep it for the rest
             prev = [*prev[-1:], (v, out[k])]
     finally:
         system.set_dc(source, original)
@@ -252,11 +277,13 @@ def _sweep_point(
     guess: FloatArray | None,
     tol: Tolerances,
     limiting: bool,
-) -> FloatArray:
+) -> tuple[FloatArray, bool]:
+    """Solution at ``v`` and whether it needed junction limiting that ``limiting`` did not ask
+    for."""
     system.set_dc(source, v)
     if guess is not None:
         try:
-            return newton(system, guess, tol, limiting=limiting)[0]
+            return newton(system, guess, tol, limiting=limiting)[0], False
         except ConvergenceError:
             pass
     if prev:
@@ -269,8 +296,9 @@ def _sweep_point(
                 for s in range(1, steps + 1):
                     system.set_dc(source, v_last + (v - v_last) * s / steps)
                     x = newton(system, x, tol, limiting=limiting)[0]
-                return x
+                return x, False
             except ConvergenceError:
                 steps *= 2
         system.set_dc(source, v)
-    return solve_op(system, tol=tol, limiting=limiting).x
+    op = solve_op(system, tol=tol, limiting=limiting)
+    return op.x, "with limiting" in op.method

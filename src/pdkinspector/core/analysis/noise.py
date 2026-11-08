@@ -52,8 +52,8 @@ class NoiseSource:
     kind: str
     n1: int
     n2: int
-    slot: int  # index into ``system.osdi`` (-1 for a linear resistor)
-    index: int  # noise source number inside the model (-1 for a resistor)
+    slot: int  # index into ``system.osdi`` (-1 linear resistor, -2 behavioural resistor)
+    index: int  # noise source number inside the model (-1 resistor; -2: ``system.behavioral``)
     value: float = 0.0  # resistor: conductance
 
     @property
@@ -70,6 +70,11 @@ def noise_sources(system: System) -> list[NoiseSource]:
             r = el.r * (1.0 + el.tc1 * dT + el.tc2 * dT * dT)
             a, b = (system._idx(nd) for nd in el.nodes)
             out.append(NoiseSource(el.name, "thermal", KIND_THERMAL, a, b, -1, -1, 1.0 / abs(r)))
+    for bi, slot_b in enumerate(system.behavioral):
+        # ngspice-47: a behavioural resistor is noiseless unless noisy=1 (measured, DISC-016)
+        el_b = slot_b.element
+        if el_b.quantity == "r" and el_b.noisy:
+            out.append(NoiseSource(el_b.name, "thermal", KIND_THERMAL, slot_b.p, slot_b.m, -2, bi))
     for si, slot in enumerate(system.osdi):
         dev = slot.inst.device
         for k, src in enumerate(dev.noise_sources):
@@ -90,7 +95,10 @@ def source_psd(system: System, sources: Sequence[NoiseSource], freq: float) -> F
     kt4 = 4.0 * K_BOLTZMANN * system.temperature
     psd = np.zeros(len(sources))
     for i, s in enumerate(sources):
-        if s.slot < 0:
+        if s.slot == -2:  # 4kT/r at the operating point loaded by the last evaluation
+            b = system.behavioral[s.index]
+            psd[i] = kt4 * abs(b.element.scale / b.value)
+        elif s.slot < 0:
             psd[i] = kt4 * s.value
         else:
             if s.slot not in cache:

@@ -294,6 +294,72 @@
    "device": "npn_hicum",
    "temperature": 27.0,
    "deck_sha256": "397ecce6e9ea06f609f2e9abb05b4335097662a0c5665d5976da297bea3662e1"
+  },
+  "sky_res_high_po_r": {
+   "bench": "res.r_vs_v",
+   "device": "sky130_fd_pr__res_high_po_0p35",
+   "temperature": 27.0,
+   "deck_sha256": "a8b165988bb00142deb3a3786e107a6cdf6dac4f85bc6fef5dbbb5ccde4ba7c1"
+  },
+  "sky_res_high_po_noise": {
+   "bench": "res.noise",
+   "device": "sky130_fd_pr__res_high_po_0p35",
+   "temperature": 27.0,
+   "deck_sha256": "8e3deaca7e3b7b81239dbb167e6b84a24004239f04c45afe2c1c395db703920b"
+  },
+  "sky_res_iso_pw_r": {
+   "bench": "res.r_vs_v",
+   "device": "sky130_fd_pr__res_iso_pw",
+   "temperature": 27.0,
+   "deck_sha256": "b1b6b6537c7aed2e5b880e1590f6fef88eb60f0a22746bd82e8dc40b4f807aed"
+  },
+  "sky_cap_var_c": {
+   "bench": "cap.c_vs_v",
+   "device": "sky130_fd_pr__cap_var_lvt",
+   "temperature": 27.0,
+   "deck_sha256": "65c5951b014f635b58e02ff1118b41f0e16504ea27d6618afba5830b920297cc"
+  },
+  "sky_nfet_20v0_id_vds": {
+   "bench": "mos.id_vds",
+   "device": "sky130_fd_pr__nfet_20v0",
+   "temperature": 27.0,
+   "deck_sha256": "f23020aa4f55d85b4e97a86f959670e4bc8a5af9d9bf46abb3071dd3c8661312"
+  },
+  "gf_nfet_dss_id_vds": {
+   "bench": "mos.id_vds",
+   "device": "nfet_03v3_dss",
+   "temperature": 27.0,
+   "deck_sha256": "918d862c19d1f989bcf89e72c3a95a6bb2a7bc24bb76c8909ed539f6eb8d9391"
+  },
+  "gf_nfet_asym_id_vds": {
+   "bench": "mos.id_vds",
+   "device": "nfet_10v0_asym",
+   "temperature": 27.0,
+   "deck_sha256": "1eace59c4da99e2aa9fa377f6e4045563a93b3f70b44e36c3653e6f45e35f80f"
+  },
+  "gf_ppolyf_u_r": {
+   "bench": "res.r_vs_v",
+   "device": "ppolyf_u",
+   "temperature": 27.0,
+   "deck_sha256": "b893afcdc54a213f7d953745b6a6df2cf284738e822eca375ab17706b9cd106d"
+  },
+  "gf_ppolyf_u_noise": {
+   "bench": "res.noise",
+   "device": "ppolyf_u",
+   "temperature": 27.0,
+   "deck_sha256": "baa44db1a38f477c5faa09a5f5dee374caa65cccc4138f28cfe7489ae6b8f1c9"
+  },
+  "gf_cap_nmos_c": {
+   "bench": "cap.c_vs_v",
+   "device": "cap_nmos_06v0",
+   "temperature": 27.0,
+   "deck_sha256": "ba5c2bf026d2b1dad8909bcb40141caef6bd67f6578a1b2fd907f8ff8ed5090f"
+  },
+  "ihp_svaricap_c": {
+   "bench": "cap.c_vs_v",
+   "device": "sg13_hv_svaricap",
+   "temperature": 27.0,
+   "deck_sha256": "b4143ce0e8007c53c236212414857ad67fd8d6c0f2f661184553048f88ecb59d"
   }
  }
 }

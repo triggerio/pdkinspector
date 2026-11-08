@@ -99,6 +99,7 @@ def test_emit_is_plain_numeric_ngspice() -> None:
         flat_of(
             ".param w=2u\n.model nm nmos level=54 vth0={0.5+0.1}\n"
             ".subckt s d g\nm1 d g 0 0 nm l=1u w={w}\n.ends\nx1 a b s\nx2 c d s w=3u\n"
+            ".subckt s2 d g w=1u\nm1 d g 0 0 nm l=1u w={w}\n.ends\nx3 e f s2 w=3u\n"
         ),
         title="t",
         temperature=50.0,
@@ -106,7 +107,10 @@ def test_emit_is_plain_numeric_ngspice() -> None:
     lines = text.splitlines()
     assert lines[0] == "t"
     assert lines[1].startswith("m.x1.m1 a b 0 0 nm ")  # global model keeps its name
-    assert "w=2e-06" in lines[1] and "w=3e-06" in lines[2]
+    assert "w=2e-06" in lines[1]
+    # ngspice ignores an instance parameter the subcircuit does not declare (DISC-017): x2 sees
+    # the global w; x3 declares w
+    assert "w=2e-06" in lines[2] and "w=3e-06" in lines[3]
     assert sum(ln.startswith(".model nm nmos") for ln in lines) == 1
     assert any(ln.startswith(".model nm nmos") and "vth0=0.6" in ln for ln in lines)
     assert lines[-1] == ".temp 50.0"
@@ -133,4 +137,4 @@ def test_cli_elaborate(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> No
     )
     text = out.read_text(encoding="utf-8")
     assert "w=5e-06" in text and "vth0=0.4" in text
-    assert cli_main(["elaborate", str(lib), "-s", "tt", "-d", "nosuch"]) == 1
+    assert cli_main(["elaborate", str(lib), "-s", "tt", "-d", "nosuch"]) == 2
