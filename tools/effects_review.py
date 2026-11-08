@@ -24,6 +24,8 @@ SOURCES = {
     "r3_cmc": [VA / "ihp" / "r3_cmc"],
     "diode": [VA / "vacask" / "spice" / "diode.va"],
     "bjt": [VA / "vacask" / "spice" / "bjt.va"],
+    "hicum_l2": [VA / "hicum" / "l2" / "hicumL2V2p4p0.va"],
+    "hicum_l0": [VA / "hicum" / "l0" / "hicumL0_v2p1p0.va"],
 }
 
 

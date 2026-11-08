@@ -88,6 +88,7 @@ def test_golden_metadata_records_the_references() -> None:
 EXPORT = [
     ("export_bjt_im3", "bjt.im3", "sky130_npn_05v5"),
     ("export_bjt_hb_vbic", "bjt.hb", "ihp_npn13g2"),
+    ("export_bjt_hb_hicum", "bjt.hb", "hicum_demo_l2"),
     ("export_mos_hb", "mos.hb", "sky130_nfet_fixture"),
 ]
 

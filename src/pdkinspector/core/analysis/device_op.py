@@ -97,8 +97,7 @@ def solve_device(
     damp_mask = np.zeros(n, dtype=bool)
     for i, nm in enumerate(inst.unknown_names):
         if i >= nc and not inst.unknown_is_flow[i]:
-            info = inst.device.nodes[inst.device.node_index(nm)]
-            damp_mask[i] = info.units == "V"
+            damp_mask[i] = inst.device.node_units(nm) == "V"
     x = np.zeros(n) if x0 is None else np.array(x0, dtype=float)
     x[:nc] = vt
     try:

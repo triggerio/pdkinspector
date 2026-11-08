@@ -1,0 +1,683 @@
+{
+ "device": "npn_hicum",
+ "effects": [
+  {
+   "category": "dc",
+   "evidence": [
+    [
+     "hjci",
+     0.2
+    ],
+    [
+     "cjci0",
+     3.58e-15
+    ],
+    [
+     "qp0",
+     1.008e-13
+    ]
+   ],
+   "id": "early_forward",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "dc",
+   "evidence": [
+    [
+     "hjei",
+     3.382
+    ],
+    [
+     "ahjei",
+     3.0
+    ],
+    [
+     "rhjei",
+     2.0
+    ],
+    [
+     "cjei0",
+     8.869e-15
+    ]
+   ],
+   "id": "be_charge_weight",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "dc",
+   "evidence": [
+    [
+     "hf0",
+     40.0
+    ],
+    [
+     "hfe",
+     10.01
+    ],
+    [
+     "hfc",
+     20.04
+    ],
+    [
+     "qp0",
+     1.008e-13
+    ]
+   ],
+   "id": "high_injection",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "dc",
+   "evidence": [
+    [
+     "ireis",
+     1.5e-15
+    ],
+    [
+     "mrei",
+     2.0
+    ],
+    [
+     "ireps",
+     1.8e-15
+    ],
+    [
+     "mrep",
+     1.8
+    ]
+   ],
+   "id": "be_recombination",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "dc",
+   "evidence": [
+    [
+     "ibeps",
+     1.26e-19
+    ],
+    [
+     "mbep",
+     1.042
+    ],
+    [
+     "cjep0",
+     2.178e-15
+    ]
+   ],
+   "id": "be_peripheral",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "dc",
+   "evidence": [
+    [
+     "ibcis",
+     4.603e-17
+    ],
+    [
+     "mbci",
+     1.15
+    ],
+    [
+     "ibcxs",
+     0.0
+    ],
+    [
+     "mbcx",
+     1.0
+    ]
+   ],
+   "id": "bc_currents",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "dc",
+   "evidence": [
+    [
+     "rci0",
+     9.523
+    ],
+    [
+     "vlim",
+     0.6999
+    ],
+    [
+     "vpt",
+     2.0
+    ],
+    [
+     "vces",
+     0.01
+    ],
+    [
+     "aick",
+     0.001
+    ],
+    [
+     "delck",
+     2.0
+    ]
+   ],
+   "id": "quasi_saturation",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "dc",
+   "evidence": [
+    [
+     "vcbar",
+     0.04
+    ],
+    [
+     "icbar",
+     0.01
+    ],
+    [
+     "acbar",
+     1.5
+    ]
+   ],
+   "id": "bc_barrier",
+   "proof": "none",
+   "status": "modelled"
+  },
+  {
+   "category": "geometry",
+   "evidence": [
+    [
+     "latb",
+     0.0
+    ],
+    [
+     "latl",
+     0.0
+    ]
+   ],
+   "id": "lateral_scaling",
+   "proof": "none",
+   "status": "switched off"
+  },
+  {
+   "category": "tunneling",
+   "evidence": [
+    [
+     "ibets",
+     0.02035
+    ],
+    [
+     "abet",
+     24.0
+    ],
+    [
+     "tunode",
+     1.0
+    ]
+   ],
+   "id": "be_tunnelling",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "breakdown",
+   "evidence": [
+    [
+     "favl",
+     18.96
+    ],
+    [
+     "qavl",
+     5.092e-14
+    ],
+    [
+     "kavl",
+     0.0
+    ],
+    [
+     "alfav",
+     -0.0024
+    ],
+    [
+     "alqav",
+     -0.0006284
+    ]
+   ],
+   "id": "avalanche",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "capacitance",
+   "evidence": [
+    [
+     "thcs",
+     5.001e-12
+    ],
+    [
+     "ahc",
+     0.05
+    ],
+    [
+     "fthc",
+     0.7
+    ]
+   ],
+   "id": "base_pushout",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "capacitance",
+   "evidence": [
+    [
+     "cjei0",
+     8.869e-15
+    ],
+    [
+     "vdei",
+     0.714
+    ],
+    [
+     "zei",
+     0.2489
+    ],
+    [
+     "ajei",
+     1.65
+    ],
+    [
+     "cjep0",
+     2.178e-15
+    ],
+    [
+     "vdep",
+     0.8501
+    ],
+    [
+     "zep",
+     0.2632
+    ],
+    [
+     "ajep",
+     1.6
+    ],
+    [
+     "cjci0",
+     3.58e-15
+    ],
+    [
+     "vdci",
+     0.8201
+    ],
+    [
+     "zci",
+     0.2857
+    ],
+    [
+     "vptci",
+     1.79
+    ],
+    [
+     "cjcx0",
+     6.299e-15
+    ],
+    [
+     "fbcpar",
+     0.3
+    ]
+   ],
+   "id": "depletion_capacitance",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "capacitance",
+   "evidence": [
+    [
+     "cjs0",
+     2.6e-14
+    ],
+    [
+     "vds",
+     0.9997
+    ],
+    [
+     "zs",
+     0.4295
+    ],
+    [
+     "vpts",
+     100.0
+    ],
+    [
+     "cscp0",
+     1.4e-14
+    ]
+   ],
+   "id": "substrate_junction",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "capacitance",
+   "evidence": [
+    [
+     "cbepar",
+     2.609e-14
+    ],
+    [
+     "cbcpar",
+     1.64512e-14
+    ],
+    [
+     "fbepar",
+     1.0
+    ]
+   ],
+   "id": "isolation_capacitance",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "capacitance",
+   "evidence": [
+    [
+     "t0",
+     2.089e-13
+    ],
+    [
+     "dt0h",
+     8e-14
+    ],
+    [
+     "tbvl",
+     8.25e-14
+    ],
+    [
+     "tef0",
+     3.271e-13
+    ],
+    [
+     "gtfe",
+     3.548
+    ]
+   ],
+   "id": "transit_time",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "dynamic",
+   "evidence": [
+    [
+     "flnqs",
+     0.0
+    ],
+    [
+     "alqf",
+     0.166667
+    ],
+    [
+     "alit",
+     0.333333
+    ]
+   ],
+   "id": "nqs",
+   "proof": "ok",
+   "status": "switched off"
+  },
+  {
+   "category": "noise",
+   "evidence": [
+    [
+     "kf",
+     3e-17
+    ],
+    [
+     "af",
+     0.75
+    ],
+    [
+     "cfbe",
+     -1.0
+    ],
+    [
+     "kfre",
+     0.0
+    ],
+    [
+     "afre",
+     2.0
+    ]
+   ],
+   "id": "flicker_noise",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "noise",
+   "evidence": [
+    [
+     "flcono",
+     0.0
+    ],
+    [
+     "alit",
+     0.333333
+    ],
+    [
+     "alqf",
+     0.166667
+    ]
+   ],
+   "id": "correlated_noise",
+   "proof": "none",
+   "status": "switched off"
+  },
+  {
+   "category": "noise",
+   "evidence": [
+    [
+     "c10",
+     9.074e-30
+    ]
+   ],
+   "id": "shot_noise",
+   "proof": "none",
+   "status": "modelled"
+  },
+  {
+   "category": "thermal",
+   "evidence": [
+    [
+     "flsh",
+     1.0
+    ],
+    [
+     "rth",
+     1113.4
+    ],
+    [
+     "cth",
+     6.841e-12
+    ],
+    [
+     "zetarth",
+     0.0
+    ],
+    [
+     "alrth",
+     0.002
+    ]
+   ],
+   "id": "self_heating",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "parasitics",
+   "evidence": [
+    [
+     "itss",
+     1.143e-17
+    ],
+    [
+     "msf",
+     1.056
+    ],
+    [
+     "tsf",
+     0.0
+    ],
+    [
+     "iscs",
+     4.60106e-15
+    ],
+    [
+     "msc",
+     1.018
+    ]
+   ],
+   "id": "parasitic_pnp",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "parasitics",
+   "evidence": [
+    [
+     "rsu",
+     500.0
+    ],
+    [
+     "csu",
+     6.4e-14
+    ]
+   ],
+   "id": "substrate_coupling",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "parasitics",
+   "evidence": [
+    [
+     "rbx",
+     2.568
+    ],
+    [
+     "rbi0",
+     4.444
+    ],
+    [
+     "fgeo",
+     0.7409
+    ],
+    [
+     "fdqr0",
+     0.0
+    ],
+    [
+     "fcrbi",
+     0.0
+    ],
+    [
+     "fqi",
+     1.0
+    ]
+   ],
+   "id": "base_resistance",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "parasitics",
+   "evidence": [
+    [
+     "re",
+     1.511
+    ]
+   ],
+   "id": "emitter_resistance",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "parasitics",
+   "evidence": [
+    [
+     "rcx",
+     2.483
+    ]
+   ],
+   "id": "collector_resistance",
+   "proof": "ok",
+   "status": "modelled"
+  },
+  {
+   "category": "temperature",
+   "evidence": [
+    [
+     "vgb",
+     0.91
+    ],
+    [
+     "zetact",
+     5.0
+    ],
+    [
+     "zetabet",
+     4.892
+    ],
+    [
+     "alt0",
+     0.004
+    ],
+    [
+     "kt0",
+     6.588e-05
+    ],
+    [
+     "zetaci",
+     0.58
+    ],
+    [
+     "alvs",
+     0.001
+    ],
+    [
+     "alces",
+     -0.2286
+    ],
+    [
+     "zetarbi",
+     0.3002
+    ],
+    [
+     "zetarbx",
+     0.06011
+    ],
+    [
+     "zetarcx",
+     -0.02768
+    ],
+    [
+     "zetare",
+     -0.9605
+    ]
+   ],
+   "id": "temperature_scaling",
+   "proof": "ok",
+   "status": "modelled"
+  }
+ ],
+ "model": "hicum_l2",
+ "proofs_failed": []
+}

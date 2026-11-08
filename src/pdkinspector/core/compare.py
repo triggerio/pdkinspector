@@ -35,6 +35,10 @@ class Variant:
     osdi_map: Mapping[str, str] = field(default_factory=dict)
     #: model parameters set on the compact model after the library swap (e.g. ``swnqs`` of PSP103)
     model_params: Mapping[str, float] = field(default_factory=dict)
+    #: another device instead of the compared one (e.g. a HICUM device next to a VBIC device),
+    #: optionally from another library; of the base instance parameters it gets those it has
+    device: str | None = None
+    session: Session | None = None
 
 
 #: alternative compiled models of the same device (v1: PSP quasi-static vs. NQS, VBIC 4T vs. 5T)
@@ -71,14 +75,20 @@ def instantiate_variant(
     variant: Variant,
 ) -> DeviceUnderTest:
     """The device of ``variant``: corner, temperature, instance parameters, model libraries."""
+    if variant.session is not None:
+        session = variant.session
     sess = (
         session
         if variant.corner in (None, session.corner)
         else session.with_corner(str(variant.corner))
     )
+    params = {**base_params, **variant.params}
+    if variant.device is not None and variant.device != device:
+        known = sess.catalog.devices[variant.device].params
+        params = {k: v for k, v in base_params.items() if k in known} | dict(variant.params)
     dut = sess.instantiate(
-        device,
-        {**base_params, **variant.params},
+        variant.device or device,
+        params,
         temperature=base_temperature if variant.temperature is None else variant.temperature,
     )
     if variant.osdi_map:
@@ -117,6 +127,25 @@ def run_variants(
         res = get_bench(bench_id).run(dut, settings)
         res.provenance["variant"] = v.label
         out.append(res)
+    return out
+
+
+def device_variants(
+    sessions: Sequence[Session], device_class: str, exclude: tuple[Session, str] | None = None
+) -> list[Variant]:
+    """Every listed device of ``device_class`` in ``sessions`` as a variant (FR-CMP-02: compare a
+    device with another one, e.g. VBIC against HICUM); labels carry the library when needed."""
+    found = [
+        (s, d.name)
+        for s in sessions
+        for d in s.catalog.listed()
+        if d.device_class == device_class and (exclude is None or (s, d.name) != exclude)
+    ]
+    names = [n for _, n in found]
+    out: list[Variant] = []
+    for s, n in found:
+        label = n if names.count(n) == 1 else f"{n} ({s.entry.path.name})"
+        out.append(Variant(label, device=n, session=s))
     return out
 
 

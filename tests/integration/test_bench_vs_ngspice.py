@@ -37,6 +37,9 @@ EXCESS_PHASE = {**DIFFERENT, "y_rel": 8e-2}  # DISC-008: ptf excess phase, ngspi
 
 
 VBIC_COLD = {**DIFFERENT, "dc_rel": 3e-2}  # DISC-009: -40 degC, high injection, 2.3 %
+# HICUM/L2 v2.4.0 through OSDI vs ngspice's built-in v2.4.0 (same equations, translated code):
+# DISC-014: different Gmin branches give up to 1e-12 A at pA base currents
+HICUM = {"dc_rel": 1e-4, "dc_abs": 2e-12, "y_rel": 1e-3}
 
 
 def tier(case: RefCase) -> dict[str, float]:
@@ -45,6 +48,8 @@ def tier(case: RefCase) -> dict[str, float]:
         return EXCESS_PHASE
     if n == "ihp_npn_beta_m40c":
         return VBIC_COLD
+    if n.startswith("hic_"):
+        return HICUM
     if n.startswith(("ihp_nmos", "ihp_pmos", "sky_npn", "sky_res", "ihp_rsil", "ihp_rfcmim")):
         return SAME
     return DIFFERENT  # BSIM4 4.8.3 vs 4.5 (sky130, gf180mcu) and OSDI VBIC vs the built-in VBIC

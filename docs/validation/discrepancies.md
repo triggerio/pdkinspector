@@ -118,3 +118,20 @@ Format: VERIFICATION.md §8. Newest last.
 | Observation | (1) For resistor models `.noise` through a current probe gives a value that differs by a constant factor (1.43 for sky130 `res_generic_po`, 25 for IHP `rsil`) from the `sp`-noise result, which equals 4kT·Re(Y) to 1e-7 (the Twiss/Bosma theorem). (2) ngspice's `sp` noise of built-in models contains no flicker noise (`.noise` does; OSDI models do in both). (3) ngspice defines NF, NFmin and Rn with the *circuit temperature* (300.15 K) as source temperature, the IEEE definition uses 290 K. |
 | Decision | (1) Resistor references use `sp` only. (2) The `sp` comparison excludes flicker sources for built-in models; flicker is compared via `.noise`. (3) `noise_parameters(..., t0=300.15)` in the reference tests; the tool's default is 290 K. |
 
+## DISC-014 — built-in HICUM/L2 (ngspice) vs. the HICUM/L2 v2.4.0 Verilog-A
+
+| | |
+|---|---|
+| Cases | `hic_npn_*` (demo card, `examples/hicum_demo`) |
+| Observation | (1) DC: 1.2e-5…4e-5 relative everywhere (physical constants); in addition the base current differs by up to 1e-12 A, visible only at pA base currents (0.9 % at Vbe = 0.5 V, 27 °C; 75 % where Ib crosses zero at −40 °C). (2) Y parameters agree to 9e-5 of the largest entry (1 MHz…1 THz, 4 and 5 terminals, with and without self-heating). (3) Noise: transport shot noise and the thermal noise of rbx, rbi, re agree to 0.1 %; ngspice's contributions of the base-emitter sources reach the collector with a different gain (ibei 50×, ibep 180×, avalanche 4× in power), so its 1/f noise is 50× higher (both use kf·|ibei+ibep|^af across bi-ei) and the total differs by 22 % at 10 GHz. VACASK on the same OSDI agrees with pdkInspector source by source (VER-OSDI-04, `hicum_l2`). |
+| Root cause | (1) The Verilog-A adds `$simparam("gmin")` conductances on bi-ei, bi-ci, ci-ei and bp-si; ngspice's C code puts gmin on the four base-side junctions (measured: the difference is gmin·(1.5 V − Vb) at Vce = 1.5 V and vanishes with these branches). (3) Not isolated; ngspice's noise gain for sources between the internal base and emitter nodes does not match the circuit (a hand estimate gm·(rb + re) gives the OSDI value). |
+| Decision | Accepted. HICUM DC gate 1e-4 + 2e-12 A; noise compared via Cy/NF (white) and the `.noise` total between 100 kHz and 1 GHz. The tool follows the Verilog-A. |
+
+## DISC-015 — thermal runaway of the demo card; VACASK's TMAX-clamped solution
+
+| | |
+|---|---|
+| Cases | `hicum_l0`, `hicum_l2_sh` (single device with self-heating, VER-OSDI-01) |
+| Observation | With rth = 1.1 kK/W, Vbe ≥ 0.85 V and Vce = 2-3 V, VACASK returns an operating point with Ic = 152 mA (HICUM/L0) or fails (HICUM/L2); pdkInspector does not converge. An isothermal solution exists (Ic = 7 mA), but with self-heating each kelvin raises the current by about 8 % and the loop gain exceeds one: there is no stable operating point, and the model's temperature clamp (TMAX = 326.85 °C) creates the one VACASK finds. |
+| Decision | Not a discrepancy of the engines. The self-heating golden cases use Vbe ≤ 0.82 V; the demo README states the limit. |
+

@@ -47,7 +47,9 @@ class RefCase:
     device: str
     params: dict[str, float] = field(default_factory=dict)
     settings: dict[str, Any] = field(default_factory=dict)
-    source: str = "pdk"  # "fixture": the committed sky130 excerpt, "pdk": the full PDK copy
+    # "fixture": the committed sky130 excerpt, "pdk": the full PDK copy, "demo": a library under
+    # examples/ (entry relative to examples/)
+    source: str = "pdk"
     entry: str = ""  # relative to .pdk
     section: str = "tt"
     preamble: tuple[str, ...] = ()
@@ -72,6 +74,18 @@ def _pdk(name: str, bench: str, entry: str, section: str, device: str, params: d
     )
 
 
+def _demo(name: str, bench: str, device: str, params: dict[str, float], settings: dict[str, Any],
+          *, section: str = "hbt_typ", temperature: float = 27.0) -> RefCase:  # fmt: skip
+    """A case on the HICUM demonstration library (committed, runs everywhere)."""
+    return RefCase(
+        name, bench, device, params, settings, "demo", HICUM_DEMO, section, (), temperature
+    )
+
+
+HICUM_DEMO = "hicum_demo/hicum_demo.lib"
+EXAMPLES = REPO / "examples"
+HIC = "npn_hicum"
+HIC_DC = {"vbe": {"start": 0.5, "stop": 1.0, "points": 26}, "vce": 1.5}
 N15 = {"l": 0.15, "w": 1.0}
 P15 = {"l": 0.15, "w": 3.0}
 NF_FREQ = {"start": 1e7, "stop": 1e11, "points": 41, "log": True}  # 10 points/decade
@@ -125,8 +139,21 @@ CASES: list[RefCase] = [
     _pdk("ihp_npn_nf_isothermal", "bjt.nf", IHP_HBT, "hbt_typ", "npn13g2", {"selft": 0.0}, {"vbe": 0.85, "vce": 1.5, "freq": NF_FREQ}),
     _pdk("sky_res_noise", "res.noise", SKY, "tt", "sky130_fd_pr__res_generic_po", {"l": 10.0, "w": 1.0}, {"freq": NOISE_F["freq"]}),
     _pdk("ihp_rsil_noise", "res.noise", IHP_RES, "res_typ", "rsil", {}, {"freq": NOISE_F["freq"]}),
+    # --- HICUM/L2 demonstration card: OSDI HICUM/L2 v2.4.0 vs ngspice's built-in level 8 -------
+    _demo("hic_npn_beta", "bjt.beta", HIC, {}, HIC_DC),
+    _demo("hic_npn_beta_isothermal", "bjt.beta", HIC, {"selft": 0.0}, HIC_DC),
+    _demo("hic_npn_beta_125c", "bjt.beta", HIC, {"selft": 0.0}, HIC_DC, temperature=125.0),
+    _demo("hic_npn_beta_m40c", "bjt.beta", HIC, {"selft": 0.0}, HIC_DC, temperature=-40.0),
+    _demo("hic_npn_beta_wcs_nx4", "bjt.beta", HIC, {"nx": 4.0}, HIC_DC, section="hbt_wcs"),
+    _demo("hic_npn_mag", "bjt.mag", HIC, {}, BJT_AC),
+    _demo("hic_npn_mag_isothermal", "bjt.mag", HIC, {"selft": 0.0}, BJT_AC),
+    _demo("hic_npn5t_mag", "bjt.mag", "npn_hicum_5t", {}, BJT_AC),
+    _demo("hic_npn_nf", "bjt.nf", HIC, {"selft": 0.0}, {"vbe": 0.85, "vce": 1.5, "freq": NF_FREQ}),
+    _demo("hic_npn_noise", "bjt.noise", HIC, {"selft": 0.0}, {"vbe": 0.8, "vce": 1.5, "freq": NOISE_F["freq"]}),
 ]  # fmt: skip
 CASE_BY_NAME = {c.name: c for c in CASES}
+#: cases without an ngspice reference (ngspice has no HICUM/L0); used by the effects matrix
+OTHER_CASES = {c.name: c for c in (_demo("hic_l0_beta", "bjt.beta", "npn_hicum_l0", {}, HIC_DC),)}
 
 
 # --- sessions ------------------------------------------------------------------------------------
@@ -156,6 +183,11 @@ def _entry(rel: str) -> EntryPoint:
 def build_session(case: RefCase) -> Session:
     if case.source == "fixture":
         return fixture_session()
+    if case.source == "demo":
+        path = EXAMPLES / case.entry
+        res = scan_folder(path.parent, ScanLimits(max_depth=0))
+        demo = next(e for e in detect_entries(res) if e.path == path)
+        return Session(demo, case.section, osdi_dir=OSDI_WIN)
     entry = _entry(case.entry)
     if case.preamble:
         entry.preamble = [PDK_DIR / p for p in case.preamble]

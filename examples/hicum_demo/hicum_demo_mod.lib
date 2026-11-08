@@ -1,0 +1,304 @@
+* pdkInspector HICUM demonstration models; included by hicum_demo.lib (corner factors hic_*).
+* NOT A PROCESS MODEL - see hicum_demo.lib and README.md.
+
+* ---------------------------------------------------------------------------------------------
+* HICUM/L2 v2.4.0, four terminals (thermal node internal), self-heating switch selft
+.subckt npn_hicum c b e bn
+.param Nx=1 selft=1 dtemp=0 m=1
+Q1 c b e bn npn_hicum_l2 m=m
+.model npn_hicum_l2 npn level=8
++ dt = dtemp
++ flsh = selft
+* transfer current
++ c10 = '9.074e-30*Nx*Nx*hic_is'
++ qp0 = '1.008e-13*Nx'
++ ich = 0
++ hf0 = 40
++ hfe = 10.01
++ hfc = 20.04
++ hjei = 3.382
++ ahjei = 3
++ rhjei = 2
++ hjci = 0.2
+* base-emitter diode currents
++ ibeis = '1.328e-19*Nx'
++ mbei = 1.027
++ ireis = '1.5e-15*Nx'
++ mrei = 2
++ ibeps = '1.26e-19*Nx'
++ mbep = 1.042
++ ireps = '1.8e-15*Nx'
++ mrep = 1.8
++ mcf = 1
++ tbhrec = 1e-10
+* base-collector diode currents
++ ibcis = '4.603e-17*Nx'
++ mbci = 1.15
++ ibcxs = 0
++ mbcx = 1
+* base-emitter tunnelling
++ ibets = '0.02035*Nx'
++ abet = 24
++ tunode = 1
+* base-collector avalanche
++ favl = 18.96
++ qavl = '5.092e-14*Nx'
++ alfav = -0.0024
++ alqav = -0.0006284
++ kavl = 0
++ alkav = 0
+* series resistances
++ rbi0 = '4.444/Nx*hic_r'
++ rbx = '2.568/Nx*hic_r'
++ fgeo = 0.7409
++ fdqr0 = 0
++ fcrbi = 0
++ fqi = 1
++ re = '1.511/Nx*hic_r'
++ rcx = '2.483/Nx*hic_r'
+* substrate transistor and coupling
++ itss = '1.143e-17*Nx'
++ msf = 1.056
++ iscs = '4.60106e-15*Nx'
++ msc = 1.018
++ tsf = 0
++ rsu = '500/Nx'
++ csu = '6.4e-14*Nx'
+* depletion capacitances
++ cjei0 = '8.869e-15*Nx*hic_cj'
++ vdei = 0.714
++ zei = 0.2489
++ ajei = 1.65
++ cjep0 = '2.178e-15*Nx*hic_cj'
++ vdep = 0.8501
++ zep = 0.2632
++ ajep = 1.6
++ cjci0 = '3.58e-15*Nx*hic_cj'
++ vdci = 0.8201
++ zci = 0.2857
++ vptci = 1.79
++ cjcx0 = '6.299e-15*Nx*hic_cj'
++ vdcx = 0.8201
++ zcx = 0.2863
++ vptcx = 1.977
++ fbcpar = 0.3
++ fbepar = 1
++ cjs0 = '2.6e-14*Nx*hic_cj'
++ vds = 0.9997
++ zs = 0.4295
++ vpts = 100
++ cscp0 = '1.4e-14*Nx*hic_cj'
++ vdsp = 0
++ zsp = 0.35
++ vptsp = 4
+* diffusion charge, transit time
++ t0 = '2.089e-13*hic_t0'
++ dt0h = 8e-14
++ tbvl = 8.25e-14
++ tef0 = 3.271e-13
++ gtfe = 3.548
++ thcs = 5.001e-12
++ ahc = 0.05
++ fthc = 0.7
++ rci0 = '9.523/Nx*hic_r'
++ vlim = 0.6999
++ vces = 0.01
++ vpt = 2
++ aick = 1e-3
++ delck = 2
++ tr = 0
++ vcbar = 0.04
++ icbar = '0.01*Nx'
++ acbar = 1.5
+* isolation capacitances
++ cbepar = '2.609e-14*Nx'
++ cbcpar = '1.64512e-14*Nx'
+* non-quasi-static effect
++ flnqs = 0
++ alqf = 0.166667
++ alit = 0.333333
+* noise
++ kf = 3e-17
++ af = 0.75
++ cfbe = -1
++ flcono = 0
++ kfre = 0
++ afre = 2
+* lateral scaling at high current densities
++ latb = 0
++ latl = 0
+* temperature dependence
++ vgb = 0.91
++ alt0 = 0.004
++ kt0 = 6.588e-5
++ zetaci = 0.58
++ alvs = 0.001
++ alces = -0.2286
++ zetarbi = 0.3002
++ zetarbx = 0.06011
++ zetarcx = -0.02768
++ zetare = -0.9605
++ zetacx = 0
++ vge = 1.17
++ vgc = 1.17
++ vgs = 1.049
++ f1vg = -0.000102377
++ f2vg = 0.00043215
++ zetact = 5
++ zetabet = 4.892
++ alb = 0
++ dvgbe = 0
++ zetahjei = -0.5
++ zetavgbe = 0.7
+* self-heating
++ rth = '1113.4/Nx'
++ cth = '6.841e-12*Nx'
++ zetarth = 0
++ alrth = 0.002
+* compatibility with v2.1
++ flcomp = 2.3
++ tnom = 26.85
+.ends npn_hicum
+
+* ---------------------------------------------------------------------------------------------
+* HICUM/L2 v2.4.0, five terminals: the thermal node t is accessible (always self-heating)
+.subckt npn_hicum_5t c b e bn t
+.param Nx=1 dtemp=0 m=1
+Q1 c b e bn t npn_hicum_l2_5t m=m
+.model npn_hicum_l2_5t npn level=8
++ dt = dtemp
++ flsh = 1
++ c10 = '9.074e-30*Nx*Nx*hic_is' qp0 = '1.008e-13*Nx' ich = 0 hf0 = 40 hfe = 10.01 hfc = 20.04
++ hjei = 3.382 ahjei = 3 rhjei = 2 hjci = 0.2
++ ibeis = '1.328e-19*Nx' mbei = 1.027 ireis = '1.5e-15*Nx' mrei = 2 ibeps = '1.26e-19*Nx'
++ mbep = 1.042 ireps = '1.8e-15*Nx' mrep = 1.8 mcf = 1 tbhrec = 1e-10
++ ibcis = '4.603e-17*Nx' mbci = 1.15 ibcxs = 0 mbcx = 1
++ ibets = '0.02035*Nx' abet = 24 tunode = 1
++ favl = 18.96 qavl = '5.092e-14*Nx' alfav = -0.0024 alqav = -0.0006284 kavl = 0 alkav = 0
++ rbi0 = '4.444/Nx*hic_r' rbx = '2.568/Nx*hic_r' fgeo = 0.7409 fdqr0 = 0 fcrbi = 0 fqi = 1
++ re = '1.511/Nx*hic_r' rcx = '2.483/Nx*hic_r'
++ itss = '1.143e-17*Nx' msf = 1.056 iscs = '4.60106e-15*Nx' msc = 1.018 tsf = 0
++ rsu = '500/Nx' csu = '6.4e-14*Nx'
++ cjei0 = '8.869e-15*Nx*hic_cj' vdei = 0.714 zei = 0.2489 ajei = 1.65
++ cjep0 = '2.178e-15*Nx*hic_cj' vdep = 0.8501 zep = 0.2632 ajep = 1.6
++ cjci0 = '3.58e-15*Nx*hic_cj' vdci = 0.8201 zci = 0.2857 vptci = 1.79
++ cjcx0 = '6.299e-15*Nx*hic_cj' vdcx = 0.8201 zcx = 0.2863 vptcx = 1.977 fbcpar = 0.3 fbepar = 1
++ cjs0 = '2.6e-14*Nx*hic_cj' vds = 0.9997 zs = 0.4295 vpts = 100
++ cscp0 = '1.4e-14*Nx*hic_cj' vdsp = 0 zsp = 0.35 vptsp = 4
++ t0 = '2.089e-13*hic_t0' dt0h = 8e-14 tbvl = 8.25e-14 tef0 = 3.271e-13 gtfe = 3.548
++ thcs = 5.001e-12 ahc = 0.05 fthc = 0.7 rci0 = '9.523/Nx*hic_r' vlim = 0.6999 vces = 0.01
++ vpt = 2 aick = 1e-3 delck = 2 tr = 0 vcbar = 0.04 icbar = '0.01*Nx' acbar = 1.5
++ cbepar = '2.609e-14*Nx' cbcpar = '1.64512e-14*Nx'
++ flnqs = 0 alqf = 0.166667 alit = 0.333333
++ kf = 3e-17 af = 0.75 cfbe = -1 flcono = 0 kfre = 0 afre = 2 latb = 0 latl = 0
++ vgb = 0.91 alt0 = 0.004 kt0 = 6.588e-5 zetaci = 0.58 alvs = 0.001 alces = -0.2286
++ zetarbi = 0.3002 zetarbx = 0.06011 zetarcx = -0.02768 zetare = -0.9605 zetacx = 0
++ vge = 1.17 vgc = 1.17 vgs = 1.049 f1vg = -0.000102377 f2vg = 0.00043215 zetact = 5
++ zetabet = 4.892 alb = 0 dvgbe = 0 zetahjei = -0.5 zetavgbe = 0.7
++ rth = '1113.4/Nx' cth = '6.841e-12*Nx' zetarth = 0 alrth = 0.002
++ flcomp = 2.3 tnom = 26.85
+.ends npn_hicum_5t
+
+* ---------------------------------------------------------------------------------------------
+* HICUM/L0 v2.1.0: rough counterpart of the L2 card above (not an extraction; for model-to-model
+* comparisons only). Level 7 is the HICUM/L0 level of the ngspice ADMS/OSDI convention; the
+* ngspice release does not include HICUM/L0, so this device runs in pdkInspector only.
+.subckt npn_hicum_l0 c b e bn
+.param Nx=1 selft=1 dtemp=0 m=1
+Q1 c b e bn npn_hicum_l0_mod dt=dtemp m=m
+.model npn_hicum_l0_mod npn level=7
++ flsh = selft
+* transfer current: is = c10/qp0, early voltages qp0/cjci0 and qp0/cjei0
++ is = '7.0e-17*Nx*hic_is'
++ mcf = 1
++ mcr = 1
++ vef = 28.2
++ ver = 11.4
++ iqf = '3e-2*Nx'
++ iqr = 1e6
+* base currents
++ ibes = '2.9e-19*Nx'
++ mbe = 1.03
++ ires = '3.3e-15*Nx'
++ mre = 1.87
++ ibcs = '4.603e-17*Nx'
++ mbc = 1.15
+* avalanche
++ favl = 18.96
++ qavl = '5.092e-14*Nx'
++ alfav = -0.0024
++ alqav = -0.0006284
+* series resistances
++ rbi0 = '4.444/Nx*hic_r'
++ rbx = '2.568/Nx*hic_r'
++ fgeo = 0.7409
++ re = '1.511/Nx*hic_r'
++ rcx = '2.483/Nx*hic_r'
+* substrate transistor
++ itss = '1.143e-17*Nx'
++ msf = 1.056
++ iscs = '4.60106e-15*Nx'
++ msc = 1.018
+* depletion capacitances (emitter: internal + peripheral)
++ cje0 = '1.1047e-14*Nx*hic_cj'
++ vde = 0.714
++ ze = 0.2489
++ aje = 1.65
++ cjci0 = '3.58e-15*Nx*hic_cj'
++ vdci = 0.8201
++ zci = 0.2857
++ vptci = 1.79
++ cjcx0 = '6.299e-15*Nx*hic_cj'
++ vdcx = 0.8201
++ zcx = 0.2863
++ vptcx = 1.977
++ cjs0 = '2.6e-14*Nx*hic_cj'
++ vds = 0.9997
++ zs = 0.4295
++ vpts = 100
+* transit time and critical current
++ t0 = '2.089e-13*hic_t0'
++ dt0h = 8e-14
++ tbvl = 8.25e-14
++ tef0 = 3.271e-13
++ gte = 3.548
++ thcs = 5.001e-12
++ ahc = 0.05
++ rci0 = '9.523/Nx*hic_r'
++ vlim = 0.6999
++ vpt = 2
++ vces = 0.01
++ aick = 1e-3
++ delck = 2
++ tr = 0
++ cbepar = '2.609e-14*Nx'
++ cbcpar = '1.64512e-14*Nx'
++ alqf = 0.166667
++ alit = 0.333333
++ flnqs = 0
++ kf = 3e-17
++ af = 0.75
+* temperature dependence
++ vgb = 0.91
++ vge = 1.17
++ vgc = 1.17
++ vgs = 1.049
++ f1vg = -0.000102377
++ zetact = 5
++ zetabet = 4.892
++ alt0 = 0.004
++ kt0 = 6.588e-5
++ zetaci = 0.58
++ alvs = 0.001
++ alces = -0.2286
++ zetarbi = 0.3002
++ zetarbx = 0.06011
++ zetarcx = -0.02768
++ zetare = -0.9605
+* self-heating
++ rth = '1113.4/Nx'
++ cth = '6.841e-12*Nx'
++ zetarth = 0
++ alrth = 0.002
++ tnom = 26.85
+.ends npn_hicum_l0

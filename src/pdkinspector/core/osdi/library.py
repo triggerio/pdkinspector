@@ -24,6 +24,14 @@ if TYPE_CHECKING:
 log = logging.getLogger(__name__)
 
 
+#: thermal nodes declared with the electrical discipline (module name -> node names, lower case);
+#: Newton's voltage-step limit must not apply to them (a step of 100 K is not a 100 V step)
+ELECTRICAL_THERMAL_NODES: dict[str, frozenset[str]] = {
+    "hicuml2va": frozenset({"tnode"}),
+    "hicuml0va": frozenset({"tnode"}),
+}
+
+
 class OsdiError(RuntimeError):
     """Raised for unusable libraries, unknown parameters and model errors."""
 
@@ -237,6 +245,13 @@ class OsdiDevice:
             if n.name == name:
                 return n.index
         raise OsdiError(f"{self.name}: unknown node {name!r}")
+
+    def node_units(self, name: str) -> str:
+        """Units of a node's potential; ``"K"`` also for thermal nodes that the Verilog-A declares
+        ``electrical`` (HICUM's ``tnode`` carries the temperature rise as a voltage)."""
+        if name.lower() in ELECTRICAL_THERMAL_NODES.get(self.name.lower(), ()):
+            return "K"
+        return self.nodes[self.node_index(name)].units
 
     def new_model(self, params: dict[str, float | int | str] | None = None) -> OsdiModel:
         from .instance import OsdiModel

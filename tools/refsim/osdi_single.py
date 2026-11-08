@@ -95,6 +95,54 @@ def bjt_bias_max(vbe_max: float) -> Bias:
 bjt_bias = bjt_bias_max(0.95)
 
 
+def bjt_bias_thermal(vbe_max: float) -> Bias:
+    """BJT bias with an external thermal node at 0 (ambient)."""
+    base = bjt_bias_max(vbe_max)
+
+    def f(rng: np.random.Generator) -> dict[str, float]:
+        return {**base(rng), "t": 0.0}
+
+    return f
+
+
+# HICUM/L2 demo card (examples/hicum_demo/hicum_demo_mod.lib, Nx = 1, typical corner)
+HICUM_L2_DEMO: dict[str, float | int | str] = {
+    "c10": 9.074e-30, "qp0": 1.008e-13, "hf0": 40.0, "hfe": 10.01, "hfc": 20.04,
+    "hjei": 3.382, "ahjei": 3.0, "rhjei": 2.0, "hjci": 0.2, "ibeis": 1.328e-19,
+    "mbei": 1.027, "ireis": 1.5e-15, "mrei": 2.0, "ibeps": 1.26e-19, "mbep": 1.042,
+    "ireps": 1.8e-15, "mrep": 1.8, "tbhrec": 1e-10, "ibcis": 4.603e-17, "mbci": 1.15,
+    "ibets": 0.02035, "abet": 24.0, "favl": 18.96, "qavl": 5.092e-14, "alfav": -0.0024,
+    "alqav": -0.0006284, "rbi0": 4.444, "rbx": 2.568, "fgeo": 0.7409, "re": 1.511,
+    "rcx": 2.483, "itss": 1.143e-17, "msf": 1.056, "iscs": 4.60106e-15, "msc": 1.018,
+    "rsu": 500.0, "csu": 6.4e-14, "cjei0": 8.869e-15, "vdei": 0.714, "zei": 0.2489,
+    "ajei": 1.65, "cjep0": 2.178e-15, "vdep": 0.8501, "zep": 0.2632, "ajep": 1.6,
+    "cjci0": 3.58e-15, "vdci": 0.8201, "zci": 0.2857, "vptci": 1.79, "cjcx0": 6.299e-15,
+    "vdcx": 0.8201, "zcx": 0.2863, "vptcx": 1.977, "fbcpar": 0.3, "cjs0": 2.6e-14,
+    "vds": 0.9997, "zs": 0.4295, "vpts": 100.0, "cscp0": 1.4e-14, "zsp": 0.35, "vptsp": 4.0,
+    "t0": 2.089e-13, "dt0h": 8e-14, "tbvl": 8.25e-14, "tef0": 3.271e-13, "gtfe": 3.548,
+    "thcs": 5.001e-12, "ahc": 0.05, "fthc": 0.7, "rci0": 9.523, "vlim": 0.6999,
+    "vces": 0.01, "vpt": 2.0, "aick": 1e-3, "delck": 2.0, "vcbar": 0.04, "icbar": 0.01,
+    "acbar": 1.5, "cbepar": 2.609e-14, "cbcpar": 1.64512e-14, "alqf": 0.166667,
+    "alit": 0.333333, "kf": 3e-17, "af": 0.75, "rth": 1113.4, "cth": 6.841e-12,
+    "alrth": 0.002, "flcomp": 2.3, "tnom": 26.85,
+}  # fmt: skip
+# HICUM/L0 counterpart of the demo card (npn_hicum_l0)
+HICUM_L0_DEMO: dict[str, float | int | str] = {
+    "is": 7.0e-17, "vef": 28.2, "ver": 11.4, "iqf": 3e-2, "iqr": 1e6, "ibes": 2.9e-19,
+    "mbe": 1.03, "ires": 3.3e-15, "mre": 1.87, "ibcs": 4.603e-17, "mbc": 1.15,
+    "favl": 18.96, "qavl": 5.092e-14, "rbi0": 4.444, "rbx": 2.568, "fgeo": 0.7409,
+    "re": 1.511, "rcx": 2.483, "itss": 1.143e-17, "msf": 1.056, "iscs": 4.60106e-15,
+    "msc": 1.018, "cje0": 1.1047e-14, "vde": 0.714, "ze": 0.2489, "aje": 1.65,
+    "cjci0": 3.58e-15, "vdci": 0.8201, "zci": 0.2857, "vptci": 1.79, "cjcx0": 6.299e-15,
+    "vdcx": 0.8201, "zcx": 0.2863, "vptcx": 1.977, "cjs0": 2.6e-14, "vds": 0.9997,
+    "zs": 0.4295, "vpts": 100.0, "t0": 2.089e-13, "dt0h": 8e-14, "tbvl": 8.25e-14,
+    "tef0": 3.271e-13, "gte": 3.548, "thcs": 5.001e-12, "ahc": 0.05, "rci0": 9.523,
+    "vlim": 0.6999, "vpt": 2.0, "vces": 0.01, "aick": 1e-3, "delck": 2.0,
+    "cbepar": 2.609e-14, "cbcpar": 1.64512e-14, "kf": 3e-17, "af": 0.75, "flsh": 1,
+    "rth": 1113.4, "cth": 6.841e-12, "alrth": 0.002, "tnom": 26.85,
+}  # fmt: skip
+
+
 def diode_bias(rng: np.random.Generator) -> dict[str, float]:
     return {"a": u(rng, -3.0, 0.85), "c": 0.0}
 
@@ -303,6 +351,45 @@ CASES: list[tuple[Case, dict[str, str], Bias]] = [
         ),
         {"c": "c", "b": "b", "e": "e", "s": "s"},
         bjt_bias_max(0.85),
+    ),
+    (
+        # HICUM/L2 v2.4.0, demo card (examples/hicum_demo), self-heating with an external thermal
+        # node at 0 V (= ambient): the thermal network still loads the AC/noise response
+        Case(
+            "hicum_l2",
+            "hicum_l2",
+            "hicumL2va",
+            ["c", "b", "e", "s", "tnode"],
+            model={**HICUM_L2_DEMO, "flsh": 1},
+            seed=5,
+        ),
+        {"c": "c", "b": "b", "e": "e", "s": "s", "tnode": "t"},
+        bjt_bias_thermal(0.9),
+    ),
+    (
+        Case(
+            "hicum_l2_sh",
+            "hicum_l2",
+            "hicumL2va",
+            ["c", "b", "e", "s"],  # thermal node internal (unconnected terminal)
+            model={**HICUM_L2_DEMO, "flsh": 1},
+            seed=6,
+        ),
+        {"c": "c", "b": "b", "e": "e", "s": "s"},
+        bjt_bias_max(0.82),  # rth = 1.1 kK/W: higher drive runs away thermally
+    ),
+    (
+        Case(
+            "hicum_l0",
+            "hicum_l0",
+            "hicumL0va",
+            ["c", "b", "e", "s"],
+            model=HICUM_L0_DEMO,
+            seed=7,
+        ),
+        {"c": "c", "b": "b", "e": "e", "s": "s"},
+        # self-heating: above ~0.85 V at 2-3 V there is no stable point (TMAX-clamped runaway)
+        bjt_bias_max(0.82),
     ),
     (
         Case(

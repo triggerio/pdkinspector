@@ -40,7 +40,7 @@ IDs are used as phase gates in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) 
 
 | ID | Check | Pass criterion |
 |----|-------|----------------|
-| VER-OSDI-01 | Single instance with ideal voltages on all terminals: terminal currents and charges vs. VACASK (`op`) for ≥ 50 random bias points per model (bsim4v8, psp103, psp103_nqs, vbic_1p3/_4t/_5t, r3_cmc, diode, bjt). | §4 tolerances "same model code". |
+| VER-OSDI-01 | Single instance with ideal voltages on all terminals: terminal currents and charges vs. VACASK (`op`) for ≥ 50 random bias points per model (bsim4v8, psp103, psp103_nqs, vbic_1p3/_4t/_5t, hicum_l2 (5 terminals, and 4 with internal thermal node), hicum_l0, r3_cmc, diode, bjt). | §4 tolerances "same model code". |
 | VER-OSDI-02 | Resistive and reactive Jacobians vs. central finite differences of residuals and charges (step from Richardson analysis), at the same random points. | max relative error < 1e-4 (relative to the largest entry in the row); target 1e-6. |
 | VER-OSDI-03 | Model op-vars agree with the engine (e.g. PSP `ids` = drain current, `gm` = ∂Id/∂Vg from our Jacobian, `cgg` from reactive Jacobian). | < 1e-6 relative; target 1e-8. |
 | VER-OSDI-04 | Parameter access: defaults read back equal descriptor defaults; written values read back unchanged; noise PSDs (white and flicker at two frequencies) vs. VACASK `noise`. | exact for parameters; §4 for noise. |
@@ -173,6 +173,18 @@ PDK documentation range. Values are filled from the PDK documentation during Pha
   biases, temperatures and corners, runs pdkInspector and VACASK, and stores any mismatch as a
   new regression case.
 
+### 3.12 HICUM, markers and history (phase 11, D-6)
+
+HICUM is verified on the demonstration card `examples/hicum_demo` (no open PDK has one).
+
+| ID | Check | Pass criterion |
+|----|-------|----------------|
+| VER-HIC-01 | HICUM/L2 benches vs. ngspice's built-in HICUM/L2 v2.4.0 (same model version, separately written code): `hic_*` cases in `tests/golden/bench` (beta at -40/27/125 °C, with and without self-heating, worst corner with Nx = 4; Y at 1 MHz…1 THz for 4 and 5 terminals; noise). | DC 1e-4 relative + 2e-12 A (DISC-014: Gmin branches), Y 1e-3 of the largest entry; noise: Cy 3 %, NFmin 0.05 dB, white output noise 0.5 % between 100 kHz and 1 GHz (base-emitter noise sources excluded, DISC-014). |
+| VER-HIC-02 | HICUM/L2 and L0 on the same OSDI vs. VACASK: VER-OSDI-01/04 cases `hicum_l2`, `hicum_l2_sh`, `hicum_l0`; HB cases `hicum_1tone`, `hicum_2tone`, `hicum_l0_1tone` and the exported deck `export_bjt_hb_hicum`. | §4 "same model code"; HB as VER-REF-HB. |
+| VER-HIC-03 | Mapping and robustness: `level=8`/`7` binding, npn/pnp mirror symmetry, 3/4/5-node instances, the electrical thermal node is a temperature unknown, the 5-terminal instance without self-heating builds and agrees with the 4-terminal one, a cold start with a large temperature rise converges (`tests/unit/test_hicum.py`); demo library scan, corners, Nx scaling, L2 vs. L0 comparison (`tests/integration/test_hicum_demo.py`). | All pass. |
+| VER-GUI-05 | Markers / delta markers: snapping, log-x interpolation, nearest curve in lin/log y, Δx/Δy/ratio, survival of redraws and new results (`tests/unit/test_markers_history.py`, `tests/gui/test_window.py`). | All pass. |
+| VER-GUI-06 | History: ordering, de-duplication by run key, limit, overlay; back/forward in the window; compare results are recorded. | All pass. |
+
 ### 3.11 Spectre front-end (post-v1, decision D-2)
 
 Spectre is not available in the IIC-OSIC-TOOLS container, so the reference has to come from elsewhere:
@@ -300,7 +312,9 @@ Expected early entries: BSIM4 v4.5 cards on `bsim4v8` code vs. ngspice built-in;
 | FR-ANA-05 | VER-UNIT-NL-05, VER-SELF-12 |
 | FR-ANA-06, -07, -08 | VER-UNIT-NL-01…04, -06, VER-REF-HB, VER-SELF-10…14 |
 | FR-ANA-09 | VER-REF-* (temperature dimension), VER-UNIT-NOISE-01 |
-| FR-CMP-01…03 | VER-REF-* (same engine, overlays only), manual GUI test |
+| FR-CMP-01…03 | VER-REF-* (same engine, overlays only), VER-HIC-03 (other device), manual GUI test |
+| FR-GUI-02, -06 | VER-GUI-05, VER-GUI-06 |
+| HICUM (D-6) | VER-HIC-01…03 |
 | FR-EXP-01…05 | VER-EXP-01…03 |
 | NFR-01 | VER-PKG-01 |
 | NFR-02, -03 | VER-PKG-02 |

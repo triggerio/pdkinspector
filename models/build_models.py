@@ -41,6 +41,8 @@ MODELS: dict[str, tuple[str, list[str]]] = {
     "mosvar": ("ihp/mosvar/mosvar.va", []),
     "cap_cmomi": ("ihp/cap_cmomi/cap_cmomi.va", []),
     "cap_cmomf": ("ihp/cap_cmomf/cap_cmomf.va", []),
+    "hicum_l2": ("hicum/l2/hicumL2V2p4p0.va", []),
+    "hicum_l0": ("hicum/l0/hicumL0_v2p1p0.va", []),
 }
 
 # Analytic test devices (models/test_va); compiled for both targets as well.

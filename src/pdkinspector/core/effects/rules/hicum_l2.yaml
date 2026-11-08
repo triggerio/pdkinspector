@@ -1,0 +1,168 @@
+model: hicum_l2
+class: bjt
+title: HICUM/L2 v2.4.0 (TU Dresden), 4/5-terminal
+effects:
+  - id: early_forward
+    category: dc
+    label: Forward Early effect (BC depletion charge in the GICCR, HJCI)
+    modelled_if: "hjci > 0"
+    evidence: [hjci, cjci0, qp0]
+    reference: "HICUM/L2 GICCR: Qp = Qp0 + hjei*Qjei + hjci*Qjci + hf0*Qf0 + ..."
+    note: The proof stresses the effect with a four times smaller QP0 (C10 scaled to keep IS).
+    perturb: {with: {qp0: 2.5e-14, c10: 2.25e-30}, disable: {hjci: 0}, enable: {hjci: 1}, expect_change: [ic_vce]}
+  - id: be_charge_weight
+    category: dc
+    label: BE depletion charge in the transfer current (HJEI, AHJEI, RHJEI)
+    modelled_if: "hjei > 0"
+    evidence: [hjei, ahjei, rhjei, cjei0]
+    perturb: {disable: {hjei: 0, ahjei: 0}, enable: {hjei: 3}, expect_change: [ic_low]}
+  - id: high_injection
+    category: dc
+    label: High-current roll-off, weighted minority charges in the GICCR (HF0, HFE, HFC)
+    modelled_if: "hf0 > 0 or hfe > 0 or hfc > 0"
+    evidence: [hf0, hfe, hfc, qp0]
+    perturb: {disable: {hf0: 0, hfe: 0, hfc: 0}, enable: {hfc: 20}, expect_change: [ic_hi], expect_same: [ic_low]}
+  - id: be_recombination
+    category: dc
+    label: Base-emitter recombination current (IREIS, IREPS)
+    modelled_if: "ireis > 0 or ireps > 0"
+    evidence: [ireis, mrei, ireps, mrep]
+    perturb: {disable: {ireis: 0, ireps: 0}, enable: {ireis: 1.0e-14}, expect_change: [ib_low], expect_same: [ic_on]}
+  - id: be_peripheral
+    category: dc
+    label: Peripheral base-emitter junction current (IBEPS, MBEP)
+    modelled_if: "ibeps > 0"
+    evidence: [ibeps, mbep, cjep0]
+    perturb: {disable: {ibeps: 0, ireps: 0}, enable: {ibeps: 1.0e-18}, expect_change: [ib_on]}
+  - id: bc_currents
+    category: dc
+    label: Base-collector diode currents (IBCIS internal, IBCXS external)
+    modelled_if: "ibcis > 1.0e-30 or ibcxs > 0"
+    evidence: [ibcis, mbci, ibcxs, mbcx]
+    perturb: {disable: {ibcis: 1.0e-40, ibcxs: 0}, enable: {ibcxs: 1.0e-16}, expect_change: [ib_bc]}
+  - id: quasi_saturation
+    category: dc
+    label: Critical current, Kirk effect and quasi-saturation (RCI0, VLIM, VPT, VCES)
+    modelled_if: "rci0 > 0"
+    evidence: [rci0, vlim, vpt, vces, aick, delck]
+    note: RCI0 cannot be zero; the proof sets it to 1 mOhm, which moves the critical current away.
+    perturb: {disable: {rci0: 1.0e-3}, expect_change: [ic_qsat], expect_same: [ic_low]}
+  - id: base_pushout
+    category: capacitance
+    label: High-current transit time and base push-out (THCS, AHC, FTHC)
+    modelled_if: "thcs > 0"
+    evidence: [thcs, ahc, fthc]
+    note: The proof stresses the effect with THCS = 50 ps.
+    perturb: {with: {thcs: 5.0e-11}, disable: {thcs: 0}, enable: {thcs: 5.0e-11}, expect_change: [cbb_hi], expect_same: [ic_low]}
+  - id: bc_barrier
+    category: dc
+    label: Base-collector barrier effect (VCBAR, ICBAR, ACBAR)
+    modelled_if: "vcbar > 0 and icbar > 0"
+    evidence: [vcbar, icbar, acbar]
+  - id: avalanche
+    category: breakdown
+    label: Avalanche multiplication in the BC junction (FAVL, QAVL, KAVL)
+    modelled_if: "favl > 0"
+    evidence: [favl, qavl, kavl, alfav, alqav]
+    perturb: {disable: {favl: 0}, enable: {favl: 20, qavl: 5.0e-14}, expect_change: [ib_aval], expect_same: [ic_low]}
+  - id: be_tunnelling
+    category: tunneling
+    label: Base-emitter tunnelling current (IBETS, ABET, TUNODE)
+    modelled_if: "ibets > 0"
+    evidence: [ibets, abet, tunode]
+    perturb: {disable: {ibets: 0}, enable: {ibets: 0.02, abet: 24}, expect_change: [ib_ber]}
+  - id: parasitic_pnp
+    category: parasitics
+    label: Parasitic substrate transistor and SC diode (ITSS, MSF, TSF, ISCS)
+    modelled_if: "itss > 0 or iscs > 0"
+    evidence: [itss, msf, tsf, iscs, msc]
+    perturb: {disable: {itss: 0, iscs: 0}, enable: {itss: 1.0e-16}, expect_change: [is_sat], expect_same: [ic_low]}
+  - id: substrate_coupling
+    category: parasitics
+    label: Intra-device substrate coupling network (RSU, CSU)
+    modelled_if: "rsu > 0"
+    evidence: [rsu, csu]
+    perturb: {disable: {rsu: 0, csu: 0}, enable: {rsu: 500, csu: 6.4e-14}, expect_change: [yss_re_hf]}
+  - id: depletion_capacitance
+    category: capacitance
+    label: BE and BC depletion capacitances, internal and peripheral (CJEI0, CJEP0, CJCI0, CJCX0)
+    modelled_if: "cjei0 > 0 or cjci0 > 0 or cjep0 > 0 or cjcx0 > 0"
+    evidence: [cjei0, vdei, zei, ajei, cjep0, vdep, zep, ajep, cjci0, vdci, zci, vptci, cjcx0, fbcpar]
+    note: The depletion charges also enter the transfer current (GICCR), so Ic changes too.
+    perturb: {disable: {cjei0: 0, cjep0: 0, cjci0: 0, cjcx0: 0}, expect_change: [cbb, cbc]}
+  - id: substrate_junction
+    category: capacitance
+    label: Substrate-collector depletion capacitances (CJS0, CSCP0)
+    modelled_if: "cjs0 > 0 or cscp0 > 0"
+    evidence: [cjs0, vds, zs, vpts, cscp0]
+    perturb: {disable: {cjs0: 0, cscp0: 0}, expect_change: [css]}
+  - id: isolation_capacitance
+    category: capacitance
+    label: BE and BC isolation (oxide) capacitances (CBEPAR, CBCPAR)
+    modelled_if: "cbepar > 0 or cbcpar > 0"
+    evidence: [cbepar, cbcpar, fbepar]
+    perturb: {disable: {cbepar: 0, cbcpar: 0}, expect_change: [cbb, cbc], expect_same: [ic_on]}
+  - id: transit_time
+    category: capacitance
+    label: Low-current and emitter transit time (T0, DT0H, TBVL, TEF0, GTFE)
+    modelled_if: "t0 > 0 or tef0 > 0"
+    evidence: [t0, dt0h, tbvl, tef0, gtfe]
+    note: The diffusion charge enters the GICCR (HF0), so Ic changes slightly as well.
+    perturb: {disable: {t0: 0, dt0h: 0, tbvl: 0, tef0: 0}, enable: {t0: 2.0e-13}, expect_change: [cbb]}
+  - id: nqs
+    category: dynamic
+    label: Vertical non-quasi-static effects (FLNQS, ALQF, ALIT)
+    modelled_if: "flnqs > 0 and (alit > 0 or alqf > 0)"
+    evidence: [flnqs, alqf, alit]
+    perturb: {disable: {flnqs: 0}, enable: {flnqs: 1, alit: 0.333, alqf: 0.167}, expect_change: [y21_ph_hf], expect_same: [ic_on]}
+  - id: lateral_scaling
+    category: geometry
+    label: Lateral current spreading at high current densities (LATB, LATL)
+    modelled_if: "latb > 0 or latl > 0"
+    evidence: [latb, latl]
+  - id: base_resistance
+    category: parasitics
+    label: Base resistance, internal bias dependent and external (RBI0, RBX, FGEO, FDQR0)
+    modelled_if: "rbx > 0 or rbi0 > 0"
+    evidence: [rbx, rbi0, fgeo, fdqr0, fcrbi, fqi]
+    perturb: {disable: {rbx: 0, rbi0: 0}, expect_change: [y11_re_hf]}
+  - id: emitter_resistance
+    category: parasitics
+    label: Emitter resistance (RE)
+    modelled_if: "re > 0"
+    evidence: [re]
+    perturb: {disable: {re: 0}, enable: {re: 5}, expect_change: [ic_hi]}
+  - id: collector_resistance
+    category: parasitics
+    label: External collector resistance (RCX)
+    modelled_if: "rcx > 0"
+    evidence: [rcx]
+    perturb: {disable: {rcx: 0}, enable: {rcx: 20}, expect_change: [ic_sat]}
+  - id: self_heating
+    category: thermal
+    label: Self-heating (FLSH, RTH, CTH on the thermal node)
+    modelled_if: "flsh > 0 and rth > 0"
+    evidence: [flsh, rth, cth, zetarth, alrth]
+    perturb: {disable: {flsh: 0}, enable: {flsh: 1, rth: 5.0e+3}, expect_change: [ic_self], expect_same: [ic_low]}
+  - id: flicker_noise
+    category: noise
+    label: Flicker (1/f) noise of the base current and of RE (KF, AF, CFBE, KFRE)
+    modelled_if: "kf > 0 or kfre > 0"
+    evidence: [kf, af, cfbe, kfre, afre]
+    perturb: {disable: {kf: 0, kfre: 0}, enable: {kf: 1.0e-9, af: 2}, expect_change: [sib_flicker], expect_same: [sic_shot, ic_on]}
+  - id: correlated_noise
+    category: noise
+    label: Correlated base and collector shot noise (FLCONO, ALIT, ALQF)
+    modelled_if: "flcono > 0 and alit > 0 and alqf > 0"
+    evidence: [flcono, alit, alqf]
+  - id: shot_noise
+    category: noise
+    label: Shot noise of all junction currents; thermal noise of the resistances
+    modelled_if: "c10 > 0"
+    evidence: [c10]
+  - id: temperature_scaling
+    category: temperature
+    label: Temperature scaling (VGB, ZETACT, ZETABET, ALT0, KT0, ZETA*)
+    modelled_if: "zetact != 0 or vgb > 0"
+    evidence: [vgb, zetact, zetabet, alt0, kt0, zetaci, alvs, alces, zetarbi, zetarbx, zetarcx, zetare]
+    perturb: {disable: {zetact: 0, zetabet: 0, vgb: 1.0e-3, vge: 1.0e-3, vgc: 1.0e-3}, expect_change: [ic_hot]}

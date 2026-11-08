@@ -16,6 +16,7 @@ from pdkinspector.core.effects import ProofResult, inspect_device, prove
 from pdkinspector.core.session import DeviceUnderTest
 from tools.refsim.bench_cases import (
     CASE_BY_NAME,
+    OTHER_CASES,
     SKY,
     RefCase,
     build_session,
@@ -24,6 +25,7 @@ from tools.refsim.bench_cases import (
 
 REPO = Path(__file__).resolve().parents[1]
 OUT = REPO / "tests" / "golden" / "effects"
+ALL_CASES = {**CASE_BY_NAME, **OTHER_CASES}
 
 
 @dataclass(frozen=True)
@@ -36,6 +38,8 @@ class Target:
 
     @property
     def needs_pdk(self) -> bool:
+        if self.case:
+            return ALL_CASES[self.case].needs_pdk
         return not self.fixture
 
 
@@ -56,6 +60,8 @@ TARGETS: tuple[Target, ...] = (
     Target("ihp_sg13_lv_nmos", case="ihp_nmos_id_vgs"),
     Target("sky130_npn_05v5", case="sky_npn_beta"),
     Target("ihp_npn13g2", case="ihp_npn_beta"),
+    Target("hicum_demo_l2", case="hic_npn_beta"),
+    Target("hicum_demo_l0", case="hic_l0_beta"),
     Target("ihp_rsil", case="ihp_rsil_z"),
     Target(
         "sky130_diode_pw2nd",
@@ -68,9 +74,9 @@ TARGET_BY_NAME = {t.name: t for t in TARGETS}
 
 def build(target: Target) -> DeviceUnderTest:
     if target.case:
-        case = CASE_BY_NAME[target.case]
+        case = ALL_CASES[target.case]
         return build_session(case).instantiate(
-            case.device, case.params, temperature=case.temperature
+            case.device, {**case.params, **target.params}, temperature=case.temperature
         )
     if target.fixture:
         return fixture_session().instantiate(target.device, target.params)

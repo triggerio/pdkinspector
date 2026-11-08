@@ -39,6 +39,7 @@ No installation is required: unzip and run. Nothing is sent anywhere; PDK files 
 Contents
   _internal/             Python runtime, libraries and the compiled OSDI models (models/osdi)
   models/va/             Verilog-A sources of every compiled model (and their licences)
+  examples/hicum_demo/   HICUM demonstration library (open this folder to try HICUM/L2 and L0)
   LICENSE                GPL-3.0-or-later (pdkInspector)
   THIRD_PARTY_LICENSES.md  every third-party component, with its licence
   docs/validation/{version}/report.html   accuracy against the reference simulators
@@ -77,6 +78,7 @@ def add_release_files() -> None:
         README.format(version=__version__), encoding="utf-8", newline="\r\n"
     )
     shutil.copytree(REPO / "models" / "va", APP / "models" / "va", dirs_exist_ok=True)
+    shutil.copytree(REPO / "examples", APP / "examples", dirs_exist_ok=True)
     manifest = REPO / "models" / "osdi" / "manifest.json"
     if manifest.exists():
         (APP / "models" / "osdi").mkdir(parents=True, exist_ok=True)

@@ -22,6 +22,11 @@ from .elaborate import Behavioral, FlatElement, FlatModel, FlatNetlist
 # model-card keys that only steer the netlist front-end or binning, never the model
 _FRONTEND_KEYS = frozenset({"level", "lmin", "lmax", "wmin", "wmax", "tref"})
 _BSIM4_LEVELS = (14.0, 54.0)
+#: ngspice BJT levels of HICUM (level 8 is ngspice's built-in HICUM/L2 v2.4.0; level 7 is the
+#: HICUM/L0 level of the ngspice ADMS/OSDI convention, not built into the ngspice release)
+_HICUM_LEVELS = {8.0: "hicum_l2", 7.0: "hicum_l0"}
+#: BJT libraries whose substrate defaults to ground for a three-node instance (SPICE rule)
+_SUBSTRATE_DEFAULT = frozenset({"bjt", "hicum_l2", "hicum_l0"})
 
 
 @dataclass(frozen=True)
@@ -69,6 +74,9 @@ def binding_for(el: FlatElement) -> tuple[Binding | None, str]:
         if level == 9.0:
             b = _vbic(len(el.nodes))
             return (b, "") if b else (None, f"VBIC with {len(el.nodes)} nodes")
+        if level in _HICUM_LEVELS:
+            # c b e [s [tnode]]: an unconnected thermal node stays internal (as in ngspice)
+            return Binding(_HICUM_LEVELS[level], 5, set_type=True), ""
         if level in (None, 1.0):
             return Binding("bjt", 4, set_type=True), ""
         return None, f"BJT level {level:g} is not supported"
@@ -219,7 +227,7 @@ class CircuitBuilder:
             models[key] = entry
         model, names, binding = entry
         nodes = list(el.nodes)[: binding.n_terminals]
-        if el.letter == "q" and binding.osdi == "bjt" and len(nodes) == 3:
+        if el.letter == "q" and binding.osdi in _SUBSTRATE_DEFAULT and len(nodes) == 3:
             nodes.append("0")  # SPICE default: substrate at ground
         params = self._instance_params(el, names, res.diagnostics)
         ckt.osdi(el.name, model, nodes, params)

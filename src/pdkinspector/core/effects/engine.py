@@ -45,6 +45,8 @@ RULESET_OF_OSDI = {
     "vbic_1p3_3t": "vbic_1p3",
     "vbic_1p3_4t": "vbic_1p3",
     "vbic_1p3_5t": "vbic_1p3",
+    "hicum_l2": "hicum_l2",
+    "hicum_l0": "hicum_l0",
     "r3_cmc": "r3_cmc",
     "diode": "diode",
     "bjt": "bjt",

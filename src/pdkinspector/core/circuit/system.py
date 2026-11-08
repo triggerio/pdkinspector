@@ -56,6 +56,10 @@ class _OsdiSlot:
     pair: npt.NDArray[np.int64]  # flattened (n+1)x(n+1) index for every local (i, j)
 
 
+#: conductance of a terminal short made by a model (``V(t) <+ 0`` on a terminal): 1 mOhm
+TERMINAL_SHORT_G = 1.0e3
+
+
 class System:
     def __init__(self, circuit: Circuit) -> None:
         self.circuit = circuit
@@ -77,6 +81,7 @@ class System:
                 kinds.append("A")
         # OSDI instances and their internal unknowns
         self.osdi: list[_OsdiSlot] = []
+        self._shorts: list[tuple[str, str]] = []  # terminal pairs the model shorts
         pending: list[tuple[OsdiElement, OsdiInstance, list[int]]] = []
         for el in circuit.elements.values():
             if not isinstance(el, OsdiElement):
@@ -98,8 +103,13 @@ class System:
                 if inst.unknown_is_flow[i]:
                     kinds.append("A")
                 else:
-                    units = el.model.device.nodes[el.model.device.node_index(nm)].units
+                    units = el.model.device.node_units(nm)
                     kinds.append({"V": "V", "K": "K"}.get(units, "?"))
+            for a, b in inst.terminal_shorts:
+                # the model shorts two terminals (or one to ground, HICUM's tnode without
+                # self-heating): a 1 mOhm conductance, which unlike an ideal branch does not
+                # conflict with a source the bench puts on the same terminal
+                self._shorts.append((el.nodes[a], GROUND if b < 0 else el.nodes[b]))
             pending.append((el, inst, loc))
         self.n = len(names)
         self.unknown_names = names
@@ -178,6 +188,8 @@ class System:
                 G[p, cm] -= el.gm
                 G[m, cp] -= el.gm
                 G[m, cm] += el.gm
+        for plus, minus in self._shorts:
+            _stamp2(G, self._idx(plus), self._idx(minus), TERMINAL_SHORT_G)
         self.G_lin = G
         self.C_lin = C
         self._update_sources()

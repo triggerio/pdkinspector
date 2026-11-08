@@ -169,3 +169,102 @@ def test_about_links_the_validation_report(window: MainWindow) -> None:
     assert report.as_uri() in text
     assert window.report_act.isEnabled()
     window.show_about()  # opens a non-modal box
+
+
+def test_plots_are_tall_and_markers_read_the_curve(window: MainWindow) -> None:
+    from pdkinspector.app.plots import PLOT_MIN_HEIGHT
+
+    select(window, "dio_a")
+    window.run_current()
+    window.wait()
+    tab = window.current_tab()
+    assert tab is not None and tab.groups
+    g = tab.groups[0]
+    assert g.minimumHeight() == PLOT_MIN_HEIGHT >= 400
+    c = g.curves[0]
+    x0 = float(c.x[len(c.x) // 3])
+    x1 = float(c.x[2 * len(c.x) // 3])
+    tab.marker_btn.setChecked(True)
+    assert tab.placing == "marker"
+    tab.place_marker(g, x0, float(c.y[len(c.x) // 3]))
+    assert tab.placing is None and not tab.marker_btn.isChecked()
+    tab.delta_btn.setChecked(True)
+    tab.place_marker(g, x1, float(c.y[2 * len(c.x) // 3]), delta=True)
+    assert [m.name for m in tab.markers] == ["M1", "D1"]
+    assert tab.markers[1].ref == "M1"
+    assert tab.marker_table.rowCount() == 2 and tab.marker_table.isVisible() is not None
+    vals = tab.marker_values()
+    assert vals["M1"][1] == pytest.approx(float(c.y[len(c.x) // 3]))
+    assert set(g.marker_items) == {"M1", "D1"}
+    # drag M1 beyond the end of the curve: it stays on the curve
+    tab.move_marker("M1", 1e9)
+    assert tab.markers[0].x == pytest.approx(float(max(c.x)))
+    # a log toggle redraws the plot and keeps the markers
+    tab.log_y.setChecked(True)
+    assert set(tab.groups[0].marker_items) == {"M1", "D1"}
+    tab.clear_markers()
+    assert not tab.markers and tab.marker_table.rowCount() == 0
+
+
+def test_history_records_runs_and_steps_back(window: MainWindow) -> None:
+    select(window, "dio_a")
+    window.run_current()
+    window.wait()
+    tab = window.current_tab()
+    assert tab is not None
+    first = tab.result
+    window.temp_box.setValue(80.0)
+    window.run_current()
+    window.wait()
+    second = tab.result
+    assert second is not first and len(tab.history) == 2
+    assert "80 °C" in tab.history.entries[-1].label
+    assert tab.back_btn.isEnabled() and not tab.fwd_btn.isEnabled()
+    tab.step_history(-1)
+    assert tab.result is first and tab.fwd_btn.isEnabled()
+    tab.overlay_history.setChecked(True)  # the other run is drawn behind
+    assert any(g.history for g in tab.groups)
+    tab.step_history(+1)
+    assert tab.result is second
+    # the same run again moves to the end instead of adding an entry
+    window.temp_box.setValue(27.0)
+    window.run_current()
+    window.wait()
+    assert len(tab.history) == 2 and tab.result is first
+
+
+def test_compare_with_another_device(window: MainWindow) -> None:
+    select(window, "dio_a")
+    panel = window.compare_panel
+    panel.mode.setCurrentText("Other device")
+    assert panel.device_pick.isVisibleTo(panel) and not panel.values.isVisibleTo(panel)
+    # the synthetic library has one diode only: nothing to compare with
+    assert panel.device_pick.count() == 0
+    panel.run()
+    assert "no other device" in panel.status.text()
+    panel.mode.setCurrentText("Temperatures")
+
+
+def test_hicum_demo_against_its_l0_counterpart(app: QApplication, tmp_path: Path) -> None:
+    from ..conftest import REPO
+
+    w = MainWindow(
+        osdi_dir=OSDI_DIR, settings=QSettings(str(tmp_path / "s.ini"), QSettings.Format.IniFormat)
+    )
+    w.open_folder(str(REPO / "examples" / "hicum_demo"))
+    w.wait()
+    select(w, "npn_hicum")
+    w.tab_widget.setCurrentWidget(w.tabs_by_bench["bjt.beta"])
+    w.run_current()
+    w.wait()
+    tab = w.current_tab()
+    assert tab is not None and tab.result is not None and tab.groups, tab.status.text()
+    panel = w.compare_panel
+    panel.mode.setCurrentText("Other device")
+    labels = [panel.device_pick.itemText(k) for k in range(panel.device_pick.count())]
+    assert labels == ["npn_hicum_5t", "npn_hicum_l0"]
+    panel.device_pick.setCurrentIndex(1)
+    panel.run()
+    w.wait()
+    assert tab.result.provenance["overlay"] == ["npn_hicum", "npn_hicum_l0"]
+    assert tab.history.entries[-1].label.startswith("compare npn_hicum / npn_hicum_l0")

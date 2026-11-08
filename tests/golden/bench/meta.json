@@ -234,6 +234,66 @@
    "device": "npn13g2",
    "temperature": 27.0,
    "deck_sha256": "c8a450092184f2232a2a79bcce4b534a585353bbe8f30ad52708bb41ba57133c"
+  },
+  "hic_npn_beta": {
+   "bench": "bjt.beta",
+   "device": "npn_hicum",
+   "temperature": 27.0,
+   "deck_sha256": "58fbcd50accb7634b5d764780f5065534816ad26df51c0872671dbae14b1c3c0"
+  },
+  "hic_npn_beta_isothermal": {
+   "bench": "bjt.beta",
+   "device": "npn_hicum",
+   "temperature": 27.0,
+   "deck_sha256": "b36ea36ee6ae1da9d425d7727e7c31fae0420e3cedf0b506e7788f9f0462fc2f"
+  },
+  "hic_npn_beta_125c": {
+   "bench": "bjt.beta",
+   "device": "npn_hicum",
+   "temperature": 125.0,
+   "deck_sha256": "c959fa7c10f188296a44764523c27221581db68136f668e1d9f26261aa2d612e"
+  },
+  "hic_npn_beta_m40c": {
+   "bench": "bjt.beta",
+   "device": "npn_hicum",
+   "temperature": -40.0,
+   "deck_sha256": "05990ee518009b514d6e64a00071ddc8ec74743f966ac79361b42c425a72f8f8"
+  },
+  "hic_npn_beta_wcs_nx4": {
+   "bench": "bjt.beta",
+   "device": "npn_hicum",
+   "temperature": 27.0,
+   "deck_sha256": "28e813044066c382d9740f3bedc9c3588a61ba1a5f4084dea6331f488724eb8a"
+  },
+  "hic_npn_mag": {
+   "bench": "bjt.mag",
+   "device": "npn_hicum",
+   "temperature": 27.0,
+   "deck_sha256": "2c80acbaa67fbeb0751dbadaf90658c79d63c605afe387f827c524ce0641d964"
+  },
+  "hic_npn_mag_isothermal": {
+   "bench": "bjt.mag",
+   "device": "npn_hicum",
+   "temperature": 27.0,
+   "deck_sha256": "b71b69f7e5a18e36c185904d4044df482a4a60ce4e89ce5275cd5af87d60a8aa"
+  },
+  "hic_npn5t_mag": {
+   "bench": "bjt.mag",
+   "device": "npn_hicum_5t",
+   "temperature": 27.0,
+   "deck_sha256": "bae527fb866479c15aebc2eab465b24885146cdac4a8e6a674dcd708f4bca8a8"
+  },
+  "hic_npn_nf": {
+   "bench": "bjt.nf",
+   "device": "npn_hicum",
+   "temperature": 27.0,
+   "deck_sha256": "d3ecdd6438743b091254dd4ae12cc57445fcb6d5ad8bae968f814304e881bd39"
+  },
+  "hic_npn_noise": {
+   "bench": "bjt.noise",
+   "device": "npn_hicum",
+   "temperature": 27.0,
+   "deck_sha256": "397ecce6e9ea06f609f2e9abb05b4335097662a0c5665d5976da297bea3662e1"
   }
  }
 }

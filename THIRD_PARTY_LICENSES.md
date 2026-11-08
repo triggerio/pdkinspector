@@ -17,7 +17,21 @@ defines, see `models/osdi/manifest.json`). The sources ship with every release.
 | mosvar (PSP-based MOS varactor) | `models/va/ihp/mosvar/` | IHP SG13G2 PDK | Arizona State University, Si2 and others | Si2/ASU permissive licence in the file header |
 | cap_cmomi, cap_cmomf | `models/va/ihp/cap_cmom*/` | IHP SG13G2 PDK | IHP PDK Authors | Apache-2.0 |
 | bsim4v8, diode, bjt (generated from ngspice-47 by "Verilog-A Distiller") | `models/va/vacask/spice/` | VACASK `devices/spice` (commit fb8cc20) | Árpád Bűrmen | AGPL-3.0-or-later (compatible with GPL-3.0 via §13) |
+| HICUM/L2 v2.4.0 | `models/va/hicum/l2/` | TU Dresden HICUM group, via `dwarning/VA-Models` commit 739f167 (`code/hicum2/vacode`) | Michael Schroter | HICUM/L2 licence in the file header: free use, modification and redistribution; no charge for the model code itself; the copyright notice and conditions are kept, and Michael Schroter is acknowledged as the developer of the model (below) |
+| HICUM/L0 v2.1.0 (CMC release) | `models/va/hicum/l0/` | Si2 CMC release, via `dwarning/VA-Models` commit 739f167 (`code/hicum0/vacode`) | Michael Schroter | Educational Community License 2.0 (`LICENSE.txt`, `NOTICE.txt`); `constants.h`/`discipline.h` are two-line include shims added by pdkInspector |
+| `constants.vams`, `disciplines.vams` | `models/va/hicum/*/` | Accellera Verilog-AMS standard header files, via `dwarning/VA-Models` | Accellera | Accellera standard headers, freely redistributable |
 | Analytic test devices | `models/test_va/` | pdkInspector | pdkInspector authors | GPL-3.0-or-later |
+
+## Example data (`examples/`)
+
+| Component | Path | Origin | Licence |
+|-----------|------|--------|---------|
+| HICUM/L2 example parameter set ("hicumL2V2p40") | `examples/hicum_demo/` | ngspice `examples/hicum2/model-card-examples.lib` (commit a80f6e3), HICUM group of TU Dresden | ngspice: modified BSD licence. The corners, the Nx scaling and the HICUM/L0 counterpart are pdkInspector additions (GPL-3.0-or-later). Not a process model. |
+
+### Acknowledgement
+
+The HICUM compact model (HICUM/L2 and HICUM/L0) was developed by Michael Schroter and his team
+(TU Dresden, UC San Diego); see <https://www.iee.et.tu-dresden.de/iee/eb/hic_new/hic_intro.html>.
 
 ## Interface header
 

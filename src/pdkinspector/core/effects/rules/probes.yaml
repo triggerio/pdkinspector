@@ -46,7 +46,9 @@ bjt:
   ic_qsat:   {measure: current, role: c, bias: {c: 0.4, b: 0.95, e: 0, s: 0}, floor: 1.0e-15, description: "Ic deep in quasi-saturation"}
   is_sub:    {measure: current, role: s, bias: {c: 1.0, b: 0.8, e: 0, s: 0}, floor: 1.0e-18, description: "substrate current"}
   cbb:       {measure: capacitance, i: b, j: b, f: 1.0e6, bias: {c: 1.0, b: 0.8, e: 0, s: 0}, floor: 1.0e-21, description: "Cbb, active region"}
+  cbb_hi:    {measure: capacitance, i: b, j: b, f: 1.0e9, bias: {c: 0.6, b: 0.9, e: 0, s: 0}, floor: 1.0e-21, description: "Cbb at Vbe = 0.9 V, Vce = 0.6 V, 1 GHz (base push-out; above thermal poles)"}
   cbc:       {measure: capacitance, i: b, j: c, f: 1.0e6, bias: {c: 1.0, b: 0.8, e: 0, s: 0}, floor: 1.0e-21, description: "Cbc, active region"}
+  yss_re_hf: {measure: conductance, i: s, j: s, f: 2.0e10, bias: {c: 1.0, b: 0.8, e: 0, s: 0}, floor: 1.0e-12, description: "Re Yss at 20 GHz (substrate network)"}
   css:       {measure: capacitance, i: s, j: s, f: 1.0e6, bias: {c: 1.0, b: 0.8, e: 0, s: 0}, floor: 1.0e-21, description: "Css"}
   y21_ph_hf: {measure: yphase, i: c, j: b, f: 2.0e10, bias: {c: 1.0, b: 0.75, e: 0, s: 0}, floor: 0.0, description: "arg Y21 at 20 GHz (excess phase)"}
   y11_re_hf: {measure: conductance, i: b, j: b, f: 2.0e10, bias: {c: 1.0, b: 0.75, e: 0, s: 0}, floor: 1.0e-9, description: "Re Y11 at 20 GHz (base resistance)"}

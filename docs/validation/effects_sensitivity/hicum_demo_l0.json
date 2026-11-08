@@ -1,0 +1,52 @@
+{
+ "influential": 42,
+ "model": "hicum_l0",
+ "parameters_tested": 81,
+ "seconds": 3,
+ "target": "hicum_demo_l0",
+ "unreferenced_influential": {
+  "ibes": {
+   "cbb": 0.4146,
+   "cbc": 0.0118,
+   "ib_hi": 0.0883,
+   "ib_on": 0.0988,
+   "sib_flicker": 0.0747
+  },
+  "mbe": {
+   "cbb": 1.3521,
+   "cbc": 0.7014,
+   "ib_hi": 0.9152,
+   "ib_low": 0.2361,
+   "ib_on": 0.962,
+   "ic_hi": 0.3763,
+   "ic_hot": 0.3456,
+   "ic_on": 0.0213,
+   "ic_sat": 0.0709,
+   "ic_vce": 0.0355,
+   "sib_flicker": 0.9098,
+   "sic_shot": 0.0391
+  },
+  "mcf": {
+   "cbb": 1.4169,
+   "cbc": 0.6904,
+   "css": 0.0117,
+   "ib_aval": 0.9247,
+   "ib_hi": 0.2851,
+   "ib_low": 0.0262,
+   "ib_on": 0.245,
+   "ic_hi": 0.7771,
+   "ic_hot": 0.829,
+   "ic_low": 0.924,
+   "ic_on": 0.9347,
+   "ic_sat": 0.9504,
+   "ic_vce": 0.9457,
+   "is_sub": 0.9076,
+   "sib_flicker": 0.1966,
+   "sic_shot": 0.9554,
+   "y21_ph_hf": 0.765
+  },
+  "mcr": {
+   "ic_sat": 0.6696
+  }
+ }
+}

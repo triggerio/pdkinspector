@@ -1,0 +1,113 @@
+{
+  "case": {
+    "name": "hicum_l0",
+    "lib": "hicum_l0",
+    "module": "hicumL0va",
+    "terminals": [
+      "c",
+      "b",
+      "e",
+      "s"
+    ],
+    "model": {
+      "is": 7e-17,
+      "vef": 28.2,
+      "ver": 11.4,
+      "iqf": 0.03,
+      "iqr": 1000000.0,
+      "ibes": 2.9e-19,
+      "mbe": 1.03,
+      "ires": 3.3e-15,
+      "mre": 1.87,
+      "ibcs": 4.603e-17,
+      "mbc": 1.15,
+      "favl": 18.96,
+      "qavl": 5.092e-14,
+      "rbi0": 4.444,
+      "rbx": 2.568,
+      "fgeo": 0.7409,
+      "re": 1.511,
+      "rcx": 2.483,
+      "itss": 1.143e-17,
+      "msf": 1.056,
+      "iscs": 4.60106e-15,
+      "msc": 1.018,
+      "cje0": 1.1047e-14,
+      "vde": 0.714,
+      "ze": 0.2489,
+      "aje": 1.65,
+      "cjci0": 3.58e-15,
+      "vdci": 0.8201,
+      "zci": 0.2857,
+      "vptci": 1.79,
+      "cjcx0": 6.299e-15,
+      "vdcx": 0.8201,
+      "zcx": 0.2863,
+      "vptcx": 1.977,
+      "cjs0": 2.6e-14,
+      "vds": 0.9997,
+      "zs": 0.4295,
+      "vpts": 100.0,
+      "t0": 2.089e-13,
+      "dt0h": 8e-14,
+      "tbvl": 8.25e-14,
+      "tef0": 3.271e-13,
+      "gte": 3.548,
+      "thcs": 5.001e-12,
+      "ahc": 0.05,
+      "rci0": 9.523,
+      "vlim": 0.6999,
+      "vpt": 2.0,
+      "vces": 0.01,
+      "aick": 0.001,
+      "delck": 2.0,
+      "cbepar": 2.609e-14,
+      "cbcpar": 1.64512e-14,
+      "kf": 3e-17,
+      "af": 0.75,
+      "flsh": 1,
+      "rth": 1113.4,
+      "cth": 6.841e-12,
+      "alrth": 0.002,
+      "tnom": 26.85
+    },
+    "instance": {},
+    "opvars": [],
+    "seed": 7,
+    "ref_options": {}
+  },
+  "omega": 1.0,
+  "options": {
+    "temp": 27.0,
+    "tnom": 27.0,
+    "gmin": 1e-12,
+    "reltol": 1e-10,
+    "vntol": 1e-12,
+    "abstol": 1e-14
+  },
+  "npoints": 50,
+  "nnoise": 10,
+  "osdi": {
+    "args": [],
+    "outputs": {
+      "linux_x64": {
+        "file": "models/osdi/linux_x64/hicum_l0.osdi",
+        "sha256": "c45bb7689eccd63042ec70db395c9b934283f7caeb9aa2b2bfab4cf4680802c6"
+      },
+      "win_x64": {
+        "file": "models/osdi/win_x64/hicum_l0.osdi",
+        "sha256": "80850859e5f5eed44bdfe6a9883bc5f0164cffa3547bc82ebc3e2f36e60b2041"
+      }
+    },
+    "source": "models/va/hicum/l0/hicumL0_v2p1p0.va",
+    "source_sha256": "92d8b38e86582e1847d1939bd14912d89badd101230373962fb8ea3acf120897"
+  },
+  "compiler": "OpenVAF-Reloaded osdi_0.5_20260820-26-gdd05b5e-dirty",
+  "runtime_s": 1.04,
+  "tools": {
+    "vacask": "This is vacask fb8cc20.",
+    "ngspice": "ngspice-47",
+    "xyce": "Xyce Release 7.10-opensource",
+    "openvaf": "OpenVAF-Reloaded osdi_0.5_20260820-26-gdd05b5e-dirty"
+  }
+}

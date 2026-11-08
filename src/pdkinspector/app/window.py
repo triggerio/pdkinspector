@@ -94,7 +94,7 @@ class MainWindow(QMainWindow):
     ) -> None:
         super().__init__()
         self.setWindowTitle(f"pdkInspector {__version__}")
-        self.resize(1500, 900)
+        self.resize(1680, 1020)
         self.setAcceptDrops(True)
         self.osdi_dir = Path(osdi_dir) if osdi_dir else default_osdi_dir()
         self.reference = ReferenceStore(reference_dir or default_reference_dir())
@@ -193,7 +193,7 @@ class MainWindow(QMainWindow):
         split.addWidget(self.tab_widget)
         split.addWidget(right)
         split.setStretchFactor(1, 1)
-        split.setSizes([280, 900, 340])
+        split.setSizes([260, 1100, 320])
         self.setCentralWidget(split)
 
         self.op_table = QTableWidget(0, 2)
@@ -215,6 +215,7 @@ class MainWindow(QMainWindow):
         dock = QDockWidget("Details", self)
         dock.setWidget(bottom)
         self.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, dock)
+        self.resizeDocks([dock], [200], Qt.Orientation.Vertical)  # leave the height to the plots
 
         self.progress = QProgressBar()
         self.progress.setMaximumWidth(220)
@@ -447,6 +448,8 @@ class MainWindow(QMainWindow):
         self.corner_box.blockSignals(False)
         self._build_param_edits()
         self._build_tabs()
+        if self.compare_panel.mode.currentText() == "Other device":
+            self.compare_panel.refresh_devices()
         self.schedule_run()
 
     def _corner_changed(self, corner: str) -> None:
@@ -578,7 +581,7 @@ class MainWindow(QMainWindow):
             ),
         )
         if key in self.results:
-            self._apply(tab.bench_id, key, self.results[key])
+            self._apply(tab.bench_id, key, self.results[key], label=self._run_label(key))
             return
         if self.run_token is not None:
             self.run_token.cancel()
@@ -603,9 +606,22 @@ class MainWindow(QMainWindow):
             result, op, dut = payload
             result.provenance["pdk_entry"] = str(session.entry.path)
             self.results[key] = result
-            self._apply(bench_id, key, result, op=op, dut=dut)
+            self._apply(bench_id, key, result, op=op, dut=dut, label=self._run_label(key))
 
         self.start(task, done, token=token, busy=f"computing {tab.title} ...")
+
+    def _run_label(self, key: tuple[str, str]) -> str:
+        """Short history label of a run: device, corner, temperature, changed parameters and
+        whether the bench settings differ from the defaults."""
+        try:
+            dev, corner, temperature, params, settings = json.loads(key[1])
+        except (ValueError, TypeError):
+            return key[0]
+        parts = [str(dev), str(corner), f"{float(temperature):g} °C"]
+        parts += [f"{k}={v:.4g}" for k, v in sorted(params.items())]
+        if settings != _plain(get_bench(key[0]).default_settings()):
+            parts.append("custom settings")
+        return ", ".join(parts)
 
     def _apply(
         self,
@@ -614,12 +630,18 @@ class MainWindow(QMainWindow):
         result: BenchResult,
         op: Any = None,
         dut: Any = None,
+        label: str | None = None,
     ) -> None:
         tab = self.tabs_by_bench.get(bench_id)
         if tab is None:
             return
         ref = self.reference.find(result) if self.overlay_btn.isChecked() else []
-        tab.show_result(result, [*ref, *self.compare_panel.pins.for_bench(bench_id)])
+        tab.show_result(
+            result,
+            [*ref, *self.compare_panel.pins.for_bench(bench_id)],
+            history_label=label,
+            history_key=key[1],
+        )
         self._show_details(result, op, dut)
         if dut is not None:
             self.duts[key] = dut
@@ -793,6 +815,11 @@ def token_check(token: CancelToken) -> None:
 
     if token.cancelled:
         raise Cancelled
+
+
+def _plain(settings: dict[str, Any]) -> Any:
+    """Settings as they come back from the YAML editor (for comparing with the defaults)."""
+    return yaml.safe_load(_settings_text(settings)) or {}
 
 
 def _settings_text(settings: dict[str, Any]) -> str:

@@ -146,7 +146,14 @@ JAC_CASES = sorted(p.name for p in (GOLDEN / "osdi_single").iterdir() if (p / "m
 # noise through the noise-only branch NOII. The compiled residual omits the term
 # migid*I(NOII) (I(NOII) is zero at every DC point) while the Jacobian keeps it for the noise
 # analysis. Harmless for DC/AC; noise agrees with VACASK (test_osdi_noise_vs_vacask).
-FD_SKIP_COLUMNS = {"PSP103VA": {"flow(NOII)"}, "PSPNQS103VA": {"flow(NOII)"}}
+# HICUM/L2 likewise: the noise-only nodes n1/n2 of the correlated shot noise get
+# I(n) <+ V(n) inside the noise block; the Jacobian has the 1 S entry, the DC residual does not
+# (the nodes stay at 0 V either way).
+FD_SKIP_COLUMNS = {
+    "PSP103VA": {"flow(NOII)"},
+    "PSPNQS103VA": {"flow(NOII)"},
+    "hicumL2va": {"n1", "n2"},
+}
 
 
 def _fd_jacobian(inst, x, flags, which, h_scale):  # type: ignore[no-untyped-def]

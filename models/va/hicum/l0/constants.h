@@ -1,0 +1,2 @@
+// Include shim: the CMC release of HICUM/L0 includes "constants.h" (added by pdkInspector).
+`include "constants.vams"

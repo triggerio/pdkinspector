@@ -1,0 +1,29 @@
+* pdkInspector HICUM demonstration library (ngspice syntax)
+*
+* NOT A PROCESS MODEL. The HICUM/L2 card is the "example parameter test set" that ships with
+* ngspice (examples/hicum2/model-card-examples.lib, from the HICUM group of TU Dresden). It is
+* used to demonstrate and verify pdkInspector's HICUM support; it does not describe any real
+* transistor. The corners, the emitter-count scaling (Nx) and the HICUM/L0 counterpart are
+* additions of pdkInspector (see README.md):
+*   - Nx scales the device area linearly (currents, charges, capacitances x Nx; c10 x Nx^2;
+*     resistances and the thermal resistance / Nx),
+*   - npn_hicum_l0 is a rough HICUM/L0 counterpart of the same card, made for model-to-model
+*     comparisons in the GUI; it is not an extraction and it is not equivalent to the L2 card.
+*
+* Devices: npn_hicum (c b e bn), npn_hicum_5t (c b e bn t, thermal node), npn_hicum_l0 (c b e bn)
+* Corners: hbt_typ (nominal), hbt_bcs, hbt_wcs
+
+.lib hbt_typ
+.param hic_is=1.0 hic_cj=1.0 hic_t0=1.0 hic_r=1.0
+.include hicum_demo_mod.lib
+.endl hbt_typ
+
+.lib hbt_bcs
+.param hic_is=1.2 hic_cj=0.9 hic_t0=0.9 hic_r=0.9
+.include hicum_demo_mod.lib
+.endl hbt_bcs
+
+.lib hbt_wcs
+.param hic_is=0.8 hic_cj=1.1 hic_t0=1.1 hic_r=1.1
+.include hicum_demo_mod.lib
+.endl hbt_wcs

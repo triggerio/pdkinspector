@@ -413,13 +413,29 @@ pin the OpenVAF version and vendor the header.
 
 **Total v1: ≈ 20 weeks.** The MVP (phases 0–5) is ≈ 11.5 weeks.
 
-### Phase 11+ — Extensions (backlog, in suggested order)
+### Phase 11 — HICUM, markers and history (2026-11-08, D-6)
+
+| Task | Detail |
+|------|--------|
+| P11-1 | HICUM/L2 v2.4.0 and HICUM/L0 v2.1.0 Verilog-A compiled to OSDI; ngspice `level=8` / `level=7` mapping (3/4/5 terminals, polarity). |
+| P11-2 | Demonstration library `examples/hicum_demo` (ngspice's HICUM/L2 example card, corners, Nx scaling, an L0 counterpart). |
+| P11-3 | Golden data: single device vs. VACASK (DC, AC, noise), benches vs. ngspice's built-in HICUM/L2, HB vs. VACASK. |
+| P11-4 | Effect rules `hicum_l2.yaml`, `hicum_l0.yaml` (proofs, sensitivity sweep, source review). |
+| P11-5 | Comparison with another device of the same class (FR-CMP-02, FR-CAT-05). |
+| P11-6 | GUI: taller plots, markers and delta markers (FR-GUI-02), result history (FR-GUI-06). |
+
+**Gate:** VER-OSDI-01/03 for `hicum_l2`, `hicum_l2_sh`, `hicum_l0`; VER-REF-DC/AC/NOISE for the
+`hic_*` cases; VER-REF-HB for `hicum_*`; VER-EFF-01…03 for the two demo targets; VER-HIC-01…03 and
+VER-GUI-05/06 (VERIFICATION §3.12); full suite, ruff, mypy clean.
+
+### Phase 12+ — Extensions (backlog, in suggested order)
 
 1. Spectre dialect (D-2), ≈ 3 weeks, verified per VERIFICATION §3.11.
 2. Varactors, diodes, inductors, transmission lines, taps.
 3. Mismatch and Monte Carlo (σ bands on plots).
 4. Measurement data overlay (CSV, Touchstone `.s2p`).
-5. HICUM/L2 (Verilog-A from the CMC release) + HICUM model cards → VBIC-vs-HICUM comparison (D-4: later).
+5. HICUM model cards of a real process → VBIC-vs-HICUM comparison of the same transistor (the
+   models are in since phase 11; the open PDKs have no HICUM card).
 6. Mextram, BSIM-CMG, BSIM-SOI, BSIM-BULK (`bsimbulk106` already exists in VACASK).
 7. HSPICE dialect.
 8. Runtime compilation of PDK-supplied Verilog-A (bundled OpenVAF-Reloaded).
@@ -656,3 +672,43 @@ Recorded as they come up; each entry says what changed and why.
     by verification area, extracts the measured deviations printed by the comparison tests, adds two
     overlay/error plots, benchmarks and the discrepancy log; `summary.md` is committed per version.
 48. **Benchmarks** (`tools/benchmarks.py`, `tests/perf/`): NFR-02/03 timings.
+
+### Phase 11 (2026-11-08)
+
+49. **HICUM sources** (`models/va/hicum/`): HICUM/L2 v2.4.0 (same version as ngspice's built-in
+    level 8) and the HICUM/L0 v2.1.0 CMC release from `dwarning/VA-Models`, unmodified; the L0
+    release includes `constants.h`/`discipline.h`, provided as two-line shims. Compiled without
+    defines (like VBIC: the `__NGSPICE__` `$limit` blocks stay off).
+50. **Binding:** `level=8` → `hicum_l2`, `level=7` → `hicum_l0` (ngspice ADMS/OSDI convention; the
+    ngspice release has no HICUM/L0), both with 5 OSDI terminals and `type` from npn/pnp; a
+    3-node instance gets the substrate at ground (as the Gummel-Poon binding), a 4-node instance
+    leaves `tnode` unconnected (internal, as ngspice does).
+51. **Electrical thermal node:** HICUM declares `tnode` with the *electrical* discipline. It was
+    damped like a voltage (0.3/0.5 V per Newton step), which scaled the whole Newton step down
+    when the temperature had to move by tens of kelvin, and Newton stalled.
+    `OsdiDevice.node_units` reports such nodes (`ELECTRICAL_THERMAL_NODES`) as `K`; internal
+    thermal unknowns are then undamped and, as VBIC's, held at their DC value in HB. Circuit nodes
+    on a thermal *terminal* stay `V` (making them `K` changed the VBIC HB result by 2e-3).
+52. **Model-made terminal shorts:** without self-heating HICUM writes `V(br_sht) <+ 0`, i.e. it
+    collapses the thermal terminal to ground. A 5-terminal instance failed with "terminals collapsed
+    together". `OsdiInstance` now records such pairs in `terminal_shorts` instead of merging
+    external nets, and the circuit ties them with 1 mOhm (an ideal branch would be singular in
+    parallel with a bench source on the same terminal).
+53. **Effects-matrix targets with their own parameters:** `tools.effects_matrix.build` ignored
+    `Target.params` for case-based targets, so the VBIC HB case (`selft = 0`) and its exported deck
+    actually ran with self-heating (consistently on both sides). Fixed; `vbic_1tone` and
+    `export_bjt_hb_vbic` regenerated.
+54. **Demonstration library** (`examples/hicum_demo`, shipped in the zip): no open PDK has a HICUM
+    card, so the ngspice HICUM/L2 example set is used with made-up corners and Nx scaling. With
+    rth = 1.1 kK/W there is no stable operating point above about Vbe = 0.85 V at Vce = 2-3 V
+    (VACASK returns a TMAX-clamped runaway solution there); the self-heating golden cases stay
+    below 0.82 V.
+55. **Comparison with another device** (`compare.device_variants`, `Variant.device/session`): the
+    other device gets the base instance parameters it also has (e.g. `Nx`, `selft`); GUI mode
+    "Other device" lists the devices of the same class from all loaded libraries.
+56. **Markers and history** (`core/markers.py`, `core/history.py`, `app/plots.py`): markers snap
+    to a curve (nearest in lin or log y), interpolate in log x on log-x curves, can be dragged
+    along the curve, survive redraws and new results (dropped if their curve disappears); delta
+    markers report Δx, Δy and 20 log10 of the ratio. The history keeps 30 results per bench (a
+    re-run with the same key moves to the end); the last five others can be overlaid dotted.
+    Plots are 400 px high (was 300), the window 1680 x 1020, the details dock starts at 200 px.

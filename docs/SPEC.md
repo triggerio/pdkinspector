@@ -47,7 +47,7 @@ in a separate "Model QA" tab and are not shown by default.
 | PDKs used for development and acceptance | IHP SG13G2 (incl. SG13CMOS5L), SkyWater sky130A, GlobalFoundries gf180mcuD — as shipped in IIC-OSIC-TOOLS 2026.10. |
 | Netlist dialect | ngspice dialect as used by those PDKs (incl. `.lib` sections, `.param`, `.func`, `.if/.elseif/.else/.endif`, subcircuits with parameters, binning, `N` instances for OSDI models). |
 | Device classes | MOSFET, bipolar/HBT, resistor, capacitor (MIM, MOM, MOS-cap as capacitor). |
-| Compact models | BSIM4 (v4.5–4.8 model cards), PSP 103 (QS and NQS, incl. JUNCAP200), VBIC 1.3 (3/4/5-terminal), R3_CMC, SPICE diode / Gummel-Poon / simple R, C, L. |
+| Compact models | BSIM4 (v4.5–4.8 model cards), PSP 103 (QS and NQS, incl. JUNCAP200), VBIC 1.3 (3/4/5-terminal), HICUM/L2 v2.4.0 and HICUM/L0 v2.1.0 (ngspice `level=8` / `level=7`, 3/4/5 terminals; D-6), R3_CMC, SPICE diode / Gummel-Poon / simple R, C, L. |
 | Analyses | DC operating point and sweeps, small-signal AC (Y/Z/S/H), noise (spot and swept, two-port noise parameters), weakly nonlinear (Taylor), harmonic balance (single- and two-tone). |
 | Output | Interactive plots, data tables, effects report, export (CSV, PNG/SVG, HTML report, JSON, reference netlist). |
 
@@ -58,7 +58,7 @@ In priority order:
 1. Spectre dialect (decision D-2), incl. `inline subckt`, `section`/`library`, `simulator lang` switching,
    `parameters`, binned `model` groups, case sensitivity.
 2. More device classes: varactors, diodes, inductors, transmission lines, substrate taps, ESD devices.
-3. More models: HICUM/L2 and L0 (decision D-4: later), Mextram, BSIM-CMG, BSIM-SOI, BSIM-BULK, HiSIM.
+3. More models: Mextram, BSIM-CMG, BSIM-SOI, BSIM-BULK, HiSIM (HICUM/L2 and L0: added, D-6).
 4. HSPICE dialect.
 - Statistics: mismatch and Monte Carlo.
 - Overlay of measurement data.
@@ -131,7 +131,7 @@ level 9 → VBIC 1.3) are handled by an explicit mapping table per model. Unmapp
 | FR-CAT-02 | Classify each device (MOS, BJT/HBT, resistor, capacitor, other). Classification comes from the primitives inside the device (e.g. a subcircuit wrapping a PSP instance is a MOSFET), not only from its name. |
 | FR-CAT-03 | Assign terminal roles (e.g. `d g s b`, `c b e bn t`, `plus minus bn`) from names and structure. The user can override them, and overrides are stored in a per-PDK sidecar file. |
 | FR-CAT-04 | Show for each device: instance parameters with defaults, geometry limits (from bins or from the PDK), available corners, the model(s) inside, the wrapper structure (extra R/C/diodes), and file locations. |
-| FR-CAT-05 | Group devices that have alternative models (e.g. `npn13G2` VBIC vs. a HICUM variant, `psp` vs. `psp_rf`) so they can be compared directly. |
+| FR-CAT-05 | Group devices that have alternative models (e.g. `npn13G2` VBIC vs. a HICUM variant, `psp` vs. `psp_rf`) so they can be compared directly; any device can be compared with any other device of the same class from any loaded library (FR-CMP-02). |
 
 ### 4.4 Effects inspection (FR-EFF)
 
@@ -202,7 +202,7 @@ Results are recomputed when the user changes an input, with a visible "computing
 | ID | Requirement |
 |----|-------------|
 | FR-CMP-01 | Overlay any plot for several corners, temperatures or geometries. |
-| FR-CMP-02 | Compare two models of the same device side by side and as a difference plot (v1: e.g. PSP QS vs. NQS (`sg13_lv_nmos` with `rfmode` 0/1), VBIC 4T vs. 5T; later: VBIC vs. HICUM). |
+| FR-CMP-02 | Compare two models of the same device side by side and as a difference plot (e.g. PSP QS vs. NQS (`sg13_lv_nmos` with `rfmode` 0/1), VBIC 4T vs. 5T), and a device with another device of the same class, also from another library (e.g. VBIC vs. HICUM; shared instance parameters such as `Nx` are passed on). |
 | FR-CMP-03 | "Pin" a curve and keep it while changing settings, including after switching to another device or PDK folder (PDK version comparison). |
 
 ### 4.7 Export (FR-EXP)
@@ -220,10 +220,11 @@ Results are recomputed when the user changes an input, with a visible "computing
 | ID | Requirement |
 |----|-------------|
 | FR-GUI-01 | Layout: left — device tree (PDK → class → device); centre — plot tabs per characteristic; right — settings (geometry, bias, temperature, corner, model variant, sweep); bottom — effects, operating point, diagnostics, log. |
-| FR-GUI-02 | Plots: zoom/pan, lin/log axes, cursors with read-out, SI-prefixed units, legend, copy to clipboard. |
+| FR-GUI-02 | Plots: zoom/pan, lin/log axes, cursors with read-out, SI-prefixed units, legend, copy to clipboard. Markers that sit on a curve (placed by click or double-click, draggable along the curve) and delta markers relative to a reference marker (Δx, Δy, ratio in dB), listed in a table. Plots are at least 400 px high. |
 | FR-GUI-03 | Long computations run in a worker thread with progress and cancel. |
 | FR-GUI-04 | Every plot shows its settings (bias, temperature, corner, test-bench conditions) in a caption so a screenshot is self-explanatory. |
 | FR-GUI-05 | A "reference overlay" toggle shows stored reference-simulator data for the same case when available (development and validation aid). |
+| FR-GUI-06 | History: every bench keeps its last 30 results (runs and comparisons) with a short label (device, corner, temperature, changed parameters); earlier results can be shown again (back/forward, list) or overlaid on the current one. |
 
 ## 5. Non-functional requirements
 
@@ -257,7 +258,7 @@ Results are recomputed when the user changes an input, with a visible "computing
   with a Windows build of OpenVAF-Reloaded of the same version.
 - sky130A and gf180mcuD model cards are BSIM4 `version = 4.5` and run on the `bsim4v8` code (as in
   ngspice). Version-dependent differences are part of the validation.
-- The open IHP SG13G2 PDK models its HBTs with VBIC only. HICUM support is deferred (D-4).
+- The open IHP SG13G2 PDK models its HBTs with VBIC only. No open PDK of the reference set has a HICUM card; HICUM is verified with a demonstration card (`examples/hicum_demo`, D-6).
 
 ## 8. Decisions and open questions
 
@@ -268,7 +269,8 @@ Results are recomputed when the user changes an input, with a visible "computing
 | D-1 | 2026-11-07 | Primary user is the circuit designer. | Designer-oriented defaults; model-QA features in a separate tab (§2). |
 | D-2 | 2026-11-07 | Next netlist dialect after ngspice is Spectre. | The front-end is built dialect-neutral from the start (IMPLEMENTATION_PLAN §4.8); Spectre is the first post-v1 item. |
 | D-3 | 2026-11-07 | pdkInspector is open source, as long as that does not compromise the goals of this spec. Licence problems are raised with the project owner. | Licence choice: D-5. |
-| D-4 | 2026-11-07 | HICUM later. | Not in v1; VBIC-vs-HICUM comparison moves to the backlog. |
+| D-4 | 2026-11-07 | HICUM later. | Superseded by D-6. |
+| D-6 | 2026-11-08 | HICUM/L2 v2.4.0 and HICUM/L0 v2.1.0 are added (owner's request), compiled from the official Verilog-A like the other models. Verified with a demonstration card (ngspice's HICUM/L2 example parameter set) against ngspice's built-in HICUM/L2 v2.4.0 and against VACASK on the same OSDI. | VBIC-vs-HICUM comparison via "Other device" (FR-CMP-02); real-process comparison needs a HICUM card (not in the open PDKs). HICUM/L0 has no ngspice reference (VACASK only). |
 | D-5 | 2026-11-07 | pdkInspector licence: **GPL-3.0-or-later**. | Combination with the AGPL-3.0 model code (`bsim4v8`, `diode`, `bjt` from VACASK) is allowed by GPLv3 §13; their source ships with each release. Compatible with bundling OpenVAF-Reloaded (GPL-3.0) later. ECL-2.0 models (VBIC, R3_CMC) and LGPL PySide6 are compatible. Others cannot embed pdkInspector code in closed-source tools. |
 
 ### 8.2 Open questions

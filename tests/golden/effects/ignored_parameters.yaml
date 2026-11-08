@@ -25,6 +25,16 @@ vbic_1p3:
   core_dc:
     reason: Ideality factors of the main transistor and the partition of the BE recombination.
     names: [nf, nr, wbe]
+hicum_l2:
+  core_dc:
+    reason: Ideal base-emitter current of the internal junction and the transfer-current
+      ideality factor; the model always has them, there is nothing to switch.
+    names: [ibeis, mbei, mcf]
+hicum_l0:
+  core_dc:
+    reason: Ideal base-emitter current and the forward/reverse transfer-current ideality
+      factors; the model always has them, there is nothing to switch.
+    names: [ibes, mbe, mcf, mcr]
 bjt:
   core_dc:
     reason: Current gain and ideality factors of the main transistor.

@@ -190,6 +190,7 @@ class OsdiInstance:
         self.n = 0  # local unknowns (without ground slot)
         self.node_map = np.zeros(0, dtype=np.int64)  # device node -> local unknown, -1 = ground
         self.unknown_names: list[str] = []
+        self.terminal_shorts: list[tuple[int, int]] = []
         self.num_connected = dev.num_terminals
         for k, v in (params or {}).items():
             self.set_param(k, v)
@@ -308,6 +309,10 @@ class OsdiInstance:
         collapsed = (C.c_bool * max(len(dev.collapsible), 1)).from_address(
             self.ptr + d.collapsed_offset
         )
+        # Two connected terminals collapsed together, or a terminal collapsed to ground (e.g.
+        # HICUM's ``V(tnode) <+ 0`` without self-heating), would merge external nets: such a pair
+        # is not merged but reported in ``terminal_shorts``; the circuit adds a 1 mOhm short.
+        shorts: list[tuple[int, int]] = []
         for k, (n1, n2) in enumerate(dev.collapsible):
             if not collapsed[k]:
                 continue
@@ -315,17 +320,22 @@ class OsdiInstance:
             b = find(GND if n2 == abi.UINT32_MAX else n2)
             if a == b:
                 continue
+            if rank(a)[0] <= 1 and rank(b)[0] <= 1:  # both sets hold a terminal or ground
+                pair = (min(a, b), max(a, b))
+                if pair not in shorts:
+                    shorts.append(pair)
+                continue
             if rank(a) < rank(b):
                 parent[b] = a
             else:
                 parent[a] = b
 
         roots = [find(i) for i in range(nn)]
-        # two connected terminals collapsed together, or a terminal collapsed to ground, would
-        # short external nets; not supported.
         term_roots = [roots[i] for i in range(self.num_connected)]
-        if GND in term_roots or len(set(term_roots)) != len(term_roots):
+        if GND in term_roots or len(set(term_roots)) != len(term_roots):  # pragma: no cover
             raise OsdiError(f"{dev.name}: terminals collapsed together (zero-ohm terminal short)")
+        #: (terminal, terminal or -1 for ground) pairs that the model shorts with V(..) <+ 0
+        self.terminal_shorts = [(a, -1 if b == GND else b) for a, b in shorts]
         local: dict[int, int] = {}
         names: list[str] = []
         for i in range(self.num_connected):

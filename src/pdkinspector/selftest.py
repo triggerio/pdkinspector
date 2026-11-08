@@ -54,7 +54,7 @@ def _lib(stem: str):  # type: ignore[no-untyped-def]
 def check_osdi_libraries() -> str:
     names = [
         "bsim4v8", "psp103", "psp103_nqs", "vbic_1p3_3t", "vbic_1p3_4t", "vbic_1p3_5t",
-        "r3_cmc", "diode", "bjt", "mosvar", "cap_cmomi", "cap_cmomf",
+        "r3_cmc", "diode", "bjt", "mosvar", "cap_cmomi", "cap_cmomf", "hicum_l2", "hicum_l0",
     ]  # fmt: skip
     for n in names:
         dev = _lib(n).device()

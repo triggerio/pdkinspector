@@ -1,0 +1,133 @@
+model: hicum_l0
+class: bjt
+title: HICUM/L0 v2.1.0 (CMC)
+effects:
+  - id: early_forward
+    category: dc
+    label: Forward Early effect (VEF)
+    modelled_if: "vef < 1.0e+5"
+    evidence: [vef]
+    note: VEF defaults to 1e6 V (no Early effect).
+    perturb: {disable: {vef: 1.0e+6}, enable: {vef: 20}, expect_change: [ic_vce]}
+  - id: early_reverse
+    category: dc
+    label: Reverse Early effect (VER, AVER)
+    modelled_if: "ver < 1.0e+5"
+    evidence: [ver, aver]
+    perturb: {disable: {ver: 1.0e+6}, enable: {ver: 5}, expect_change: [ic_low]}
+  - id: high_injection
+    category: dc
+    label: High-injection roll-off (IQF, IQR, AHQ, IQFH, TFH)
+    modelled_if: "iqf < 1.0e+5"
+    evidence: [iqf, fiqf, iqr, ahq, iqfh, tfh]
+    perturb: {disable: {iqf: 1.0e+6}, enable: {iqf: 1.0e-4}, expect_change: [ic_hi], expect_same: [ic_low]}
+  - id: be_recombination
+    category: dc
+    label: Base-emitter recombination current (IRES, MRE)
+    modelled_if: "ires > 0"
+    evidence: [ires, mre]
+    perturb: {disable: {ires: 0}, enable: {ires: 1.0e-14}, expect_change: [ib_low], expect_same: [ic_on]}
+  - id: bc_current
+    category: dc
+    label: Base-collector diode current (IBCS, MBC)
+    modelled_if: "ibcs > 1.0e-30"
+    evidence: [ibcs, mbc]
+    perturb: {disable: {ibcs: 1.0e-40}, enable: {ibcs: 1.0e-16}, expect_change: [ib_bc]}
+  - id: kirk_effect
+    category: capacitance
+    label: Critical current (Kirk effect) of the transit time (RCI0, VLIM, VPT, VCES)
+    modelled_if: "rci0 > 0"
+    evidence: [rci0, vlim, vpt, vces, vdck, aick, delck]
+    note: In HICUM/L0 the critical current acts on the transit time only, not on the d.c. current.
+    perturb: {disable: {rci0: 1.0e-3}, expect_change: [cbb_hi], expect_same: [ic_low]}
+  - id: base_pushout
+    category: capacitance
+    label: High-current transit time and base push-out (THCS, AHC)
+    modelled_if: "thcs > 0"
+    evidence: [thcs, ahc]
+    note: The proof stresses the effect with THCS = 50 ps.
+    perturb: {with: {thcs: 5.0e-11}, disable: {thcs: 0}, enable: {thcs: 5.0e-11}, expect_change: [cbb_hi], expect_same: [ic_low]}
+  - id: avalanche
+    category: breakdown
+    label: Avalanche multiplication (FAVL, QAVL)
+    modelled_if: "favl > 0"
+    evidence: [favl, qavl, alfav, alqav]
+    perturb: {disable: {favl: 0}, enable: {favl: 20, qavl: 5.0e-14}, expect_change: [ib_aval], expect_same: [ic_low]}
+  - id: parasitic_pnp
+    category: parasitics
+    label: Parasitic substrate transistor and SC diode (ITSS, MSF, ISCS)
+    modelled_if: "itss > 0 or iscs > 0"
+    evidence: [itss, msf, iscs, msc]
+    perturb: {disable: {itss: 0, iscs: 0}, enable: {itss: 1.0e-16}, expect_change: [is_sat], expect_same: [ic_low]}
+  - id: depletion_capacitance
+    category: capacitance
+    label: BE and BC depletion capacitances (CJE0, CJCI0, CJCX0)
+    modelled_if: "cje0 > 1.0e-18 or cjci0 > 1.0e-18 or cjcx0 > 0"
+    evidence: [cje0, vde, ze, aje, cjci0, vdci, zci, vptci, cjcx0, fbc]
+    note: CJE0 and CJCI0 must stay positive; the proof sets them to 1e-20 F.
+    perturb: {disable: {cje0: 1.0e-20, cjci0: 1.0e-20, cjcx0: 0}, expect_change: [cbb, cbc]}
+  - id: substrate_junction
+    category: capacitance
+    label: Substrate-collector depletion capacitance (CJS0)
+    modelled_if: "cjs0 > 0"
+    evidence: [cjs0, vds, zs, vpts]
+    perturb: {disable: {cjs0: 0}, expect_change: [css]}
+  - id: isolation_capacitance
+    category: capacitance
+    label: BE and BC isolation (oxide) capacitances (CBEPAR, CBCPAR)
+    modelled_if: "cbepar > 0 or cbcpar > 0"
+    evidence: [cbepar, cbcpar]
+    perturb: {disable: {cbepar: 0, cbcpar: 0}, expect_change: [cbb, cbc], expect_same: [ic_on]}
+  - id: transit_time
+    category: capacitance
+    label: Low-current and emitter transit time (T0, DT0H, TBVL, TEF0, GTE)
+    modelled_if: "t0 > 0 or tef0 > 0"
+    evidence: [t0, dt0h, tbvl, tef0, gte]
+    perturb: {disable: {t0: 0, dt0h: 0, tbvl: 0, tef0: 0}, enable: {t0: 2.0e-13}, expect_change: [cbb]}
+  - id: nqs
+    category: dynamic
+    label: Vertical non-quasi-static effects (FLNQS, ALQF, ALIT)
+    modelled_if: "flnqs > 0 and (alit > 0 or alqf > 0)"
+    evidence: [flnqs, alqf, alit]
+    perturb: {disable: {flnqs: 0}, enable: {flnqs: 1, alit: 0.333, alqf: 0.167}, expect_change: [y21_ph_hf], expect_same: [ic_on]}
+  - id: base_resistance
+    category: parasitics
+    label: Base resistance, internal bias dependent and external (RBI0, RBX, FGEO, VR0E, VR0C)
+    modelled_if: "rbx > 0 or rbi0 > 0"
+    evidence: [rbx, rbi0, fgeo, vr0e, vr0c]
+    perturb: {disable: {rbx: 0, rbi0: 0}, expect_change: [y11_re_hf]}
+  - id: emitter_resistance
+    category: parasitics
+    label: Emitter resistance (RE)
+    modelled_if: "re > 0"
+    evidence: [re]
+    perturb: {disable: {re: 0}, enable: {re: 5}, expect_change: [ic_hi]}
+  - id: collector_resistance
+    category: parasitics
+    label: External collector resistance (RCX)
+    modelled_if: "rcx > 0"
+    evidence: [rcx]
+    perturb: {disable: {rcx: 0}, enable: {rcx: 20}, expect_change: [ic_sat]}
+  - id: self_heating
+    category: thermal
+    label: Self-heating (FLSH, RTH, CTH on the thermal node)
+    modelled_if: "flsh > 0 and rth > 0"
+    evidence: [flsh, rth, cth, zetarth, alrth]
+    perturb: {disable: {flsh: 0}, enable: {flsh: 1, rth: 5.0e+3}, expect_change: [ic_self], expect_same: [ic_low]}
+  - id: flicker_noise
+    category: noise
+    label: Flicker (1/f) noise of the base current (KF, AF)
+    modelled_if: "kf > 0"
+    evidence: [kf, af]
+    perturb: {disable: {kf: 0}, enable: {kf: 1.0e-9, af: 2}, expect_change: [sib_flicker], expect_same: [sic_shot, ic_on]}
+  - id: shot_noise
+    category: noise
+    label: Shot noise of all junction currents; thermal noise of the resistances
+    modelled_if: "is > 0"
+    evidence: [is]
+  - id: temperature_scaling
+    category: temperature
+    label: Temperature scaling (VGB, ZETACT, ZETABET, ALT0, KT0, ZETA*)
+    modelled_if: "zetact != 0 or vgb > 0"
+    evidence: [vgb, vge, vgc, vgs, zetact, zetabet, alt0, kt0, zetaci, alvs, alces, zetarbi, zetarbx, zetarcx, zetare]
+    perturb: {disable: {zetact: 0, zetabet: 0, vgb: 1.0e-3, vge: 1.0e-3, vgc: 1.0e-3}, expect_change: [ic_hot]}

@@ -79,6 +79,12 @@ CASES: list[HbCase] = [
            "b", "c", (1e9, 1.001e9), (5, 5), "diamond", (-50.0, -38.0)),
     HbCase("vbic_1tone", "ihp_npn13g2", {"c": 1.5, "b": 0.85, "e": 0.0, "s": 0.0},
            "b", "c", (1e9,), (8,), "box", (-50.0, -40.0, -30.0), params={"selft": 0.0}),
+    HbCase("hicum_1tone", "hicum_demo_l2", {"c": 1.5, "b": 0.85, "e": 0.0, "s": 0.0},
+           "b", "c", (1e9,), (8,), "box", (-50.0, -40.0, -30.0), params={"selft": 0.0}),
+    HbCase("hicum_2tone", "hicum_demo_l2", {"c": 1.5, "b": 0.85, "e": 0.0, "s": 0.0},
+           "b", "c", (1e9, 1.001e9), (5, 5), "diamond", (-50.0, -38.0), params={"selft": 0.0}),
+    HbCase("hicum_l0_1tone", "hicum_demo_l0", {"c": 1.5, "b": 0.85, "e": 0.0, "s": 0.0},
+           "b", "c", (1e9,), (8,), "box", (-50.0, -40.0, -30.0), params={"selft": 0.0}),
 ]  # fmt: skip
 CASE_BY_NAME = {c.name: c for c in CASES}
 
@@ -211,6 +217,7 @@ EXPORT_CASES: list[tuple[str, str, str, dict[str, float]]] = [
     # (case name, bench id, target, instance parameters); drive level: EXPORT_LEVEL[bench]
     ("export_bjt_im3", "bjt.im3", "sky130_npn_05v5", {}),
     ("export_bjt_hb_vbic", "bjt.hb", "ihp_npn13g2", {"selft": 0.0}),
+    ("export_bjt_hb_hicum", "bjt.hb", "hicum_demo_l2", {"selft": 0.0}),
     ("export_mos_hb", "mos.hb", "sky130_nfet_fixture", {}),
 ]
 #: a moderate level: at the highest default level the truncated spectra of the two solvers differ

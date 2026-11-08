@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Comparison panel (FR-CMP-01…03): overlay of corners, temperatures, geometries, an instance
-parameter or alternative compact models; difference plot; pinned curves."""
+parameter, alternative compact models or another device; difference plot; pinned curves."""
 
 from __future__ import annotations
 
@@ -22,6 +22,7 @@ from ..core.compare import (
     Variant,
     alternative_models,
     corner_variants,
+    device_variants,
     difference,
     geometry_variants,
     overlay,
@@ -34,13 +35,21 @@ from ..core.results import BenchResult
 if TYPE_CHECKING:
     from .window import MainWindow
 
-MODES = ("Corners", "Temperatures", "Geometry presets", "Instance parameter", "Compact model")
+MODES = (
+    "Corners",
+    "Temperatures",
+    "Geometry presets",
+    "Instance parameter",
+    "Compact model",
+    "Other device",
+)
 HINTS = {
     "Temperatures": "values in °C, e.g. -40, 27, 125",
     "Instance parameter": "name and values, e.g. w: 1u, 2u, 4u (instance units)",
     "Corners": "empty = all corners of the device",
     "Geometry presets": "minimum, typical and large of the device",
     "Compact model": "alternative compiled model of the same device (PSP103 QS/NQS, VBIC 4T/5T)",
+    "Other device": "a device of the same class from any loaded library (e.g. VBIC vs. HICUM)",
 }
 
 
@@ -68,6 +77,10 @@ class ComparePanel(QWidget):
         self.mode.addItems(MODES)
         self.mode.currentTextChanged.connect(self._mode_changed)
         self.values = QLineEdit()
+        self.device_pick = QComboBox()  # "Other device": devices of the same class
+        self.device_pick.setMinimumWidth(220)
+        self.device_pick.setVisible(False)
+        self._device_choices: list[Variant] = []
         self.run_btn = QPushButton("Compare")
         self.run_btn.clicked.connect(self.run)
         self.diff_box = QCheckBox("show difference to the first")
@@ -80,7 +93,7 @@ class ComparePanel(QWidget):
         self.status.setWordWrap(True)
         row1 = QHBoxLayout()
         row1.addWidget(QLabel("Compare:"))
-        for w1 in (self.mode, self.values, self.run_btn):
+        for w1 in (self.mode, self.values, self.device_pick, self.run_btn):
             row1.addWidget(w1)
         row2 = QHBoxLayout()
         for w2 in (self.diff_box, self.rel_box, self.pin_btn, self.clear_btn):
@@ -96,6 +109,28 @@ class ComparePanel(QWidget):
     def _mode_changed(self, mode: str) -> None:
         self.values.setPlaceholderText(HINTS.get(mode, ""))
         self.values.setEnabled(mode in ("Temperatures", "Instance parameter", "Corners"))
+        other = mode == "Other device"
+        self.values.setVisible(not other)
+        self.device_pick.setVisible(other)
+        self.device_pick.setToolTip(HINTS["Other device"])
+        if other:
+            self.refresh_devices()
+
+    def refresh_devices(self) -> None:
+        """Fill the device list with the devices of the selected device's class."""
+        w = self.owner
+        self.device_pick.clear()
+        self._device_choices = []
+        if w.session is None or w.device is None:
+            return
+        base = {str(s.entry.path): s for s in w.sessions.values()}
+        base.setdefault(str(w.session.entry.path), w.session)
+        self._device_choices = device_variants(
+            list(base.values()),
+            w.device.device_class,
+            exclude=(base[str(w.session.entry.path)], w.device.name),
+        )
+        self.device_pick.addItems([v.label for v in self._device_choices])
 
     # --- variants ----------------------------------------------------------------------------
     def variants(self) -> list[Variant]:
@@ -116,6 +151,11 @@ class ComparePanel(QWidget):
             if not rest:
                 raise ValueError("write the parameter as 'name: v1, v2, ...'")
             return parameter_variants(name.strip().lower(), parse_numbers(rest))
+        if mode == "Other device":
+            k = self.device_pick.currentIndex()
+            if not 0 <= k < len(self._device_choices):
+                raise ValueError("no other device of this class is loaded")
+            return [Variant(w.device.name), self._device_choices[k]]
         dut = w.session.instantiate(
             w.device.name, w.instance_params(), temperature=float(w.temp_box.value())
         )
@@ -139,6 +179,9 @@ class ComparePanel(QWidget):
         if len(variants) < 2:
             self.status.setText("need at least two variants to compare")
             return
+        w.debounce.stop()  # a pending single-device run must not replace the comparison
+        if w.run_token is not None:
+            w.run_token.cancel()
         session, device, bench_id = w.session, w.device.name, tab.bench_id  # type: ignore[union-attr]
         temperature = float(w.temp_box.value())
         show_diff, rel = self.diff_box.isChecked(), self.rel_box.isChecked()
@@ -163,7 +206,11 @@ class ComparePanel(QWidget):
         def done(payload: Any) -> None:
             result, labels = payload
             self.last = result
-            tab.show_result(result, self.pins.for_bench(bench_id))
+            tab.show_result(
+                result,
+                self.pins.for_bench(bench_id),
+                history_label=("difference " if show_diff else "compare ") + " / ".join(labels),
+            )
             self.status.setText(
                 ("difference " if show_diff else "overlay ")
                 + " / ".join(labels)

@@ -45,6 +45,7 @@ class Gate:
     nf50_db: float | None = None
     sopt: float | None = None
     fmax: float = 1e12  # frequencies above are not compared (excess phase etc.)
+    fmin: float = 0.0  # frequencies below are not compared
 
 
 SAME = Gate(cy=5e-3, ratio=2e-2, ratio_all=True, nfmin_db=0.01, rn=5e-3, nf50_db=0.02, sopt=1e-3)
@@ -69,6 +70,11 @@ GATES: dict[str, Gate] = {
     # built-in VBIC vs OSDI (DISC-009, DISC-012)
     "ihp_npn_nf": Gate(cy=0.3, nfmin_db=0.2, rn=0.35, nf50_db=1.3, sopt=3e-2, fmax=1e10),
     "ihp_npn_nf_isothermal": Gate(cy=0.3, nfmin_db=0.2, rn=0.35, nf50_db=1.3, sopt=3e-2, fmax=1e10),
+    # OSDI HICUM/L2 v2.4.0 vs ngspice's built-in HICUM/L2 v2.4.0 (demo card): white collector
+    # and thermal noise agree; ngspice's base-emitter noise sources (ibei, ibep, flicker) and
+    # avalanche noise reach the output with a different gain (DISC-014), so flicker is not compared
+    "hic_npn_nf": Gate(cy=3e-2, nfmin_db=0.05, rn=5e-3, nf50_db=0.03, sopt=2e-2),
+    "hic_npn_noise": Gate(cy=1e-2, ratio=5e-3, ratio_all=True, fmin=1e5, fmax=1e9),
 }  # fmt: skip
 
 
@@ -109,7 +115,7 @@ def test_noise_matches_ngspice(name: str) -> None:
     gate = GATES[name]
     _, dut, run, f, sp, full = ours(name)
     ref = np.load(GOLD / f"{name}.npz")
-    keep = f <= gate.fmax
+    keep = (f >= gate.fmin) & (f <= gate.fmax)
     n = len(run.ports)
     worst: dict[str, float] = {}
     if gate.cy is not None:

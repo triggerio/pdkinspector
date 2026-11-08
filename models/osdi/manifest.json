@@ -56,6 +56,36 @@
       "source": "models/va/vacask/spice/diode.va",
       "source_sha256": "45f136833a540cdc7dd771406ad9ccf2c88736653164486065c7c64cf9d97e7e"
     },
+    "hicum_l0": {
+      "args": [],
+      "outputs": {
+        "linux_x64": {
+          "file": "models/osdi/linux_x64/hicum_l0.osdi",
+          "sha256": "c45bb7689eccd63042ec70db395c9b934283f7caeb9aa2b2bfab4cf4680802c6"
+        },
+        "win_x64": {
+          "file": "models/osdi/win_x64/hicum_l0.osdi",
+          "sha256": "80850859e5f5eed44bdfe6a9883bc5f0164cffa3547bc82ebc3e2f36e60b2041"
+        }
+      },
+      "source": "models/va/hicum/l0/hicumL0_v2p1p0.va",
+      "source_sha256": "92d8b38e86582e1847d1939bd14912d89badd101230373962fb8ea3acf120897"
+    },
+    "hicum_l2": {
+      "args": [],
+      "outputs": {
+        "linux_x64": {
+          "file": "models/osdi/linux_x64/hicum_l2.osdi",
+          "sha256": "0d67c3ba1f6427348fb6e52b27b8050a52fac011963227f78f405a88d6de8a48"
+        },
+        "win_x64": {
+          "file": "models/osdi/win_x64/hicum_l2.osdi",
+          "sha256": "cae3f1b9fe28b3a60074fec77aa90f989335a979790a807051dd91e293d52543"
+        }
+      },
+      "source": "models/va/hicum/l2/hicumL2V2p4p0.va",
+      "source_sha256": "cefc4a126524ed110960511c92a9269cf8aff7372878a17b8bcf60a06ce650a5"
+    },
     "mosvar": {
       "args": [],
       "outputs": {

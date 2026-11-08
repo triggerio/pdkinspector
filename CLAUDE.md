@@ -24,6 +24,8 @@ changes made during implementation), `docs/VERIFICATION.md`. Phase gates are har
 - Reports/export: `uv run pdkinspector report LIB -s SEC -d DEV -o dev.html`,
   `... reference LIB -s SEC -d DEV -b mos.id_vgs -o deck.cir` (ngspice deck). The golden bench data
   is produced by running exactly `reference_netlist`; `tools.refsim.ngspice_bench` regenerates it.
+- HICUM: `level=8` → `hicum_l2`, `level=7` → `hicum_l0`; demo library `examples/hicum_demo`
+  (no open PDK has a HICUM card); golden cases `hic_*` (ngspice), `hicum_*` (VACASK).
 - Scanner/catalogue: `uv run pdkinspector scan FOLDER`, `... list FOLDER --class mos --json`;
   `uv run python -m tools.catalog_golden` refreezes the device lists (review the diff first)
 
@@ -43,5 +45,7 @@ changes made during implementation), `docs/VERIFICATION.md`. Phase gates are har
 - Effect rules: PyYAML reads `1e6` (no sign in the exponent) as a *string* (the loader converts
   perturbation values, write `1.0e+6` elsewhere); `is` is a Python keyword (the evaluator maps it);
   PSP103 cards use geometry families (`themuo`, `themul`, …): use `fam(x)` / `"~x"`.
+- Thermal nodes declared `electrical` (HICUM `tnode`) must be listed in
+  `osdi.library.ELECTRICAL_THERMAL_NODES`, or Newton damps temperature steps like voltages.
 - Backslash escapes (newline, word boundary) inside Python source passed through shell heredocs
   get eaten; make such edits with the Edit/Write tools.

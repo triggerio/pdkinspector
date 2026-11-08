@@ -63,7 +63,9 @@ def test_missing_parameter_and_names() -> None:
 # --- rule files ----------------------------------------------------------------------------------
 def test_rule_files_load_and_cover_the_models() -> None:
     sets = load_rulesets()
-    assert set(sets) == {"bsim4v8", "psp103", "vbic_1p3", "r3_cmc", "diode", "bjt"}
+    assert set(sets) == {
+        "bsim4v8", "psp103", "vbic_1p3", "r3_cmc", "diode", "bjt", "hicum_l2", "hicum_l0",
+    }  # fmt: skip
     assert set(RULESET_OF_OSDI.values()) == set(sets)
     for rs in sets.values():
         ids = [r.id for r in rs.rules]
@@ -84,6 +86,12 @@ def test_malformed_rules_are_rejected() -> None:
     base["effects"].append(dict(base["effects"][0]))
     with pytest.raises(RuleError):
         parse_ruleset(base)  # duplicate id
+
+
+#: rule set -> an OSDI library that has all of its parameters
+STEMS = {"bsim4v8": "bsim4v8", "psp103": "psp103", "vbic_1p3": "vbic_1p3_5t",
+         "r3_cmc": "r3_cmc", "diode": "diode", "bjt": "bjt", "hicum_l2": "hicum_l2",
+         "hicum_l0": "hicum_l0"}  # fmt: skip
 
 
 def _model_params(stem: str) -> set[str]:
@@ -109,8 +117,7 @@ def _all_names(rs, stem: str):  # type: ignore[no-untyped-def]
 
 def test_rule_parameters_exist_in_the_compiled_models() -> None:
     """Catches typos and renamed parameters: every name must be in the OSDI descriptor."""
-    stems = {"bsim4v8": "bsim4v8", "psp103": "psp103", "vbic_1p3": "vbic_1p3_5t",
-             "r3_cmc": "r3_cmc", "diode": "diode", "bjt": "bjt"}  # fmt: skip
+    stems = STEMS
     problems: list[str] = []
     for model, stem in stems.items():
         rs = load_rulesets()[model]
@@ -244,8 +251,7 @@ def test_influential_parameters_are_covered_or_ignored() -> None:
     from ..conftest import GOLDEN, REPO
 
     ignored = yaml.safe_load((GOLDEN / "effects" / "ignored_parameters.yaml").read_text("utf-8"))
-    stems = {"bsim4v8": "bsim4v8", "psp103": "psp103", "vbic_1p3": "vbic_1p3_5t",
-             "r3_cmc": "r3_cmc", "diode": "diode", "bjt": "bjt"}  # fmt: skip
+    stems = STEMS
     files = sorted((REPO / "docs" / "validation" / "effects_sensitivity").glob("*.json"))
     assert len(files) >= 8
     uncovered: list[str] = []
