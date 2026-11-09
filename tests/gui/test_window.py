@@ -171,6 +171,54 @@ def test_about_links_the_validation_report(window: MainWindow) -> None:
     window.show_about()  # opens a non-modal box
 
 
+def test_fit_columns() -> None:
+    from pdkinspector.app.plots import fit_columns
+
+    assert fit_columns(1, 1600, 900) == 1
+    assert fit_columns(2, 1600, 900) == 2  # wide area: side by side
+    assert fit_columns(2, 800, 1200) == 1  # tall area: stacked
+    assert fit_columns(4, 1600, 1000) == 2  # 2 x 2
+    assert fit_columns(3, 0, 0) == 1  # not shown yet
+
+
+def test_fit_to_window_tiles_the_plots(app: QApplication) -> None:
+    import numpy as np
+
+    from pdkinspector.app.plots import FIT_MIN_HEIGHT, PLOT_MIN_HEIGHT, BenchTab
+    from pdkinspector.core.results import BenchResult, Curve
+
+    x = np.linspace(0.0, 1.0, 11)
+    curves = [Curve(f"c{k}", x, x**k, "x", "y", group=f"g{k}") for k in range(4)]
+    tab = BenchTab("t", "t")
+    tab.resize(1600, 1000)
+    tab.show()
+    app.processEvents()
+    tab.show_result(BenchResult("t", "t", curves=curves))
+    lay = tab.body_layout
+    assert [lay.getItemPosition(lay.indexOf(g))[:2] for g in tab.groups] == [
+        (i, 0) for i in range(4)
+    ]
+    assert all(g.minimumHeight() == PLOT_MIN_HEIGHT for g in tab.groups)
+    tab.groups[0].getPlotItem().vb.setXRange(0.2, 0.3)  # zoomed in
+    tab.fit_btn.click()
+    app.processEvents()
+    assert tab.fit_btn.isChecked()
+    assert [lay.getItemPosition(lay.indexOf(g))[:2] for g in tab.groups] == [
+        (0, 0),
+        (0, 1),
+        (1, 0),
+        (1, 1),
+    ]
+    assert all(g.minimumHeight() == FIT_MIN_HEIGHT for g in tab.groups)
+    assert all(tab.groups[0].getPlotItem().vb.autoRangeEnabled())
+    tab.show_result(BenchResult("t", "t", curves=curves[:2]))  # new result keeps the mode
+    assert [lay.getItemPosition(lay.indexOf(g))[:2] for g in tab.groups] == [(0, 0), (0, 1)]
+    tab.fit_btn.click()
+    assert [lay.getItemPosition(lay.indexOf(g))[:2] for g in tab.groups] == [(0, 0), (1, 0)]
+    assert all(g.minimumHeight() == PLOT_MIN_HEIGHT for g in tab.groups)
+    tab.close()
+
+
 def test_plots_are_tall_and_markers_read_the_curve(window: MainWindow) -> None:
     from pdkinspector.app.plots import PLOT_MIN_HEIGHT
 

@@ -8,11 +8,12 @@ import math
 
 import numpy as np
 import pyqtgraph as pg
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QEvent, QObject, Qt
 from PySide6.QtGui import QBrush, QColor
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
+    QGridLayout,
     QHBoxLayout,
     QLabel,
     QPushButton,
@@ -41,8 +42,24 @@ from ..core.results import BenchResult, Curve
 pg.setConfigOptions(antialias=True, background="w", foreground="k")
 
 PLOT_MIN_HEIGHT = 400  # px per plot group
+FIT_MIN_HEIGHT = 160  # px per plot group in the "fit to window" grid
+PLOT_ASPECT = 1.6  # preferred width / height of a plot when tiling
 MARKER_COLOR = "#c2185b"
 DELTA_COLOR = "#00796b"
+
+
+def fit_columns(n: int, width: float, height: float, aspect: float = PLOT_ASPECT) -> int:
+    """Number of grid columns that gives ``n`` plots in a ``width`` x ``height`` area the largest
+    size at the preferred aspect ratio (fewer columns on a tie)."""
+    if n <= 1 or width <= 0 or height <= 0:
+        return 1
+    best, best_size = 1, -1.0
+    for cols in range(1, n + 1):
+        rows = math.ceil(n / cols)
+        size = min(width / cols / aspect, height / rows)  # plot height at the preferred aspect
+        if size > best_size * (1 + 1e-9):
+            best, best_size = cols, size
+    return best
 
 
 def _si(value: float, unit: str) -> str:
@@ -299,13 +316,24 @@ class BenchTab(QWidget):
         self.clear_markers_btn.clicked.connect(self.clear_markers)
         for w in (self.marker_btn, self.delta_btn, self.clear_markers_btn):
             tools.addWidget(w)
+        tools.addSpacing(16)
+        self.fit_btn = QPushButton("Fit to window")
+        self.fit_btn.setCheckable(True)
+        self.fit_btn.setToolTip(
+            "tile the plots so that they all fit into the visible area and zoom each plot to its"
+            " curves; click again for the stacked layout"
+        )
+        self.fit_btn.toggled.connect(self.set_fit)
+        tools.addWidget(self.fit_btn)
         tools.addStretch(1)
         outer.addLayout(tools)
 
         self.area = QScrollArea()
         self.area.setWidgetResizable(True)
+        self.area.viewport().installEventFilter(self)
         self.body = QWidget()
-        self.body_layout = QVBoxLayout(self.body)
+        self.body_layout = QGridLayout(self.body)
+        self._columns = 1
         self.area.setWidget(self.body)
         outer.addWidget(self.area, 1)
         self.marker_table = QTableWidget(0, 8)
@@ -328,6 +356,44 @@ class BenchTab(QWidget):
     def _set_log(self, x: bool | None = None, y: bool | None = None) -> None:
         for g in self.groups:
             g.set_log(x=x, y=y)
+
+    # --- layout --------------------------------------------------------------------------------
+    def set_fit(self, on: bool) -> None:
+        """Tile the plots into the visible area (``on``) or stack them at full height."""
+        if self.fit_btn.isChecked() != on:
+            self.fit_btn.setChecked(on)  # emits toggled -> set_fit again
+            return
+        self._arrange(force=True)
+        if on:
+            for g in self.groups:
+                g.getPlotItem().enableAutoRange()
+
+    def _arrange(self, force: bool = False) -> None:
+        """Place the plot groups in the grid: one column at full height, or as many columns as
+        fill the visible area best in "fit to window" mode."""
+        fit = self.fit_btn.isChecked()
+        vp = self.area.viewport().size()
+        cols = fit_columns(len(self.groups), vp.width(), vp.height()) if fit else 1
+        if not force and cols == self._columns:
+            return
+        self._columns = cols
+        lay = self.body_layout
+        for g in self.groups:
+            lay.removeWidget(g)
+        for r in range(lay.rowCount()):
+            lay.setRowStretch(r, 0)
+        for c in range(lay.columnCount()):
+            lay.setColumnStretch(c, 0)
+        for i, g in enumerate(self.groups):
+            g.setMinimumHeight(FIT_MIN_HEIGHT if fit else PLOT_MIN_HEIGHT)
+            lay.addWidget(g, i // cols, i % cols)
+            lay.setRowStretch(i // cols, 1)
+            lay.setColumnStretch(i % cols, 1)
+
+    def eventFilter(self, obj: QObject, event: QEvent) -> bool:
+        if event.type() == QEvent.Type.Resize and self.fit_btn.isChecked():
+            self._arrange()
+        return super().eventFilter(obj, event)
 
     def _clear(self) -> None:
         for g in self.groups:
@@ -508,13 +574,12 @@ class BenchTab(QWidget):
             g = PlotGroup(
                 name, curves, ref_by_group.get(name, []), hist_by_group.get(name, []), tab=self
             )
-            g.setMinimumHeight(PLOT_MIN_HEIGHT)
             if self.log_x.isChecked():
                 g.set_log(x=True)
             if self.log_y.isChecked():
                 g.set_log(y=True)
-            self.body_layout.addWidget(g)
             self.groups.append(g)
+        self._arrange(force=True)
         self.refresh_markers()
         self._fill_scalars(result)
         self._update_history_buttons()
@@ -549,4 +614,4 @@ class BenchTab(QWidget):
             )
 
 
-__all__ = ["PLOT_MIN_HEIGHT", "BenchTab", "PlotGroup"]
+__all__ = ["FIT_MIN_HEIGHT", "PLOT_MIN_HEIGHT", "BenchTab", "PlotGroup", "fit_columns"]
