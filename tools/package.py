@@ -31,7 +31,8 @@ Inspector for the compact models of a PDK: DC, AC, noise and linearity test benc
 inspection, comparison, reports.
 
   pdkinspector-gui.exe   the application
-  pdkinspector.exe       command line (scan, list, effects, report, reference, selftest, ...)
+  pdkinspector.exe       command line (scan, list, effects, report, reference, compare, diff,
+                         selftest, ...)
   pdkinspector.exe --selftest   checks this installation (about 15 s, no Python or simulator needed)
 
 No installation is required: unzip and run. Nothing is sent anywhere; PDK files are only read.
