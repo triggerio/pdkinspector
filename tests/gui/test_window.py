@@ -316,3 +316,90 @@ def test_hicum_demo_against_its_l0_counterpart(app: QApplication, tmp_path: Path
     w.wait()
     assert tab.result.provenance["overlay"] == ["npn_hicum", "npn_hicum_l0"]
     assert tab.history.entries[-1].label.startswith("compare npn_hicum / npn_hicum_l0")
+
+
+def _tree_items(w: MainWindow) -> dict[str, tuple[str, str]]:
+    """``device -> (column B text, group)`` of every device in the tree."""
+    out: dict[str, tuple[str, str]] = {}
+    for i in range(w.tree.topLevelItemCount()):
+        top = w.tree.topLevelItem(i)
+        assert top is not None
+        for j in range(top.childCount()):
+            child = top.child(j)
+            assert child is not None
+            out[child.text(0)] = (child.text(1), top.text(0))
+    return out
+
+
+def test_pdk_version_b_in_plots_tree_and_summary(app: QApplication, tmp_path: Path) -> None:
+    """VER-PDKV-05: load B, A/B plots that stay on, Δ plots, tree badges, summary export."""
+    from pdkinspector.core.export.report import check_self_contained
+
+    from ..versions_fixture import write_versions
+
+    pa, pb = write_versions(tmp_path)
+    w = MainWindow(
+        osdi_dir=OSDI_DIR, settings=QSettings(str(tmp_path / "s.ini"), QSettings.Format.IniFormat)
+    )
+    w.open_folder(str(pa))
+    w.wait()
+    assert not w.show_b.isEnabled() and w.tree.isColumnHidden(1)
+    w.open_version_b(str(pb))
+    w.wait()
+    assert w.version_b is not None and w.show_b.isChecked() and not w.tree.isColumnHidden(1)
+    items = _tree_items(w)
+    assert items["npn_hicum"][0] == "changed" and items["npn_hicum_5t"][0] == "="
+    assert items["res_gone"][0] == "missing" and items["res_new"] == ("new", "New in version B")
+
+    select(w, "npn_hicum")
+    w.tab_widget.setCurrentWidget(w.tabs_by_bench["bjt.gummel"])
+    w.run_current()
+    w.wait()
+    tab = w.current_tab()
+    assert tab is not None and tab.result is not None, tab.status.text()
+    assert {c.variant for c in tab.result.curves} == {"A", "B"}, tab.status.text()
+    assert any(k.startswith("Δ ") for k in tab.result.scalars)
+    assert "A = pdk_a, B = pdk_b" in tab.status.text()
+    assert tab.history.entries[-1].label.endswith("A/B")
+
+    w.delta_box.setCurrentIndex(2)  # relative difference
+    w.run_current()
+    w.wait()
+    assert any(g.group.startswith("Δ") for g in tab.groups)
+
+    select(w, "npn_hicum_l0")  # another device: the switch stays on
+    w.tab_widget.setCurrentWidget(w.tabs_by_bench["bjt.gummel"])
+    w.run_current()
+    w.wait()
+    tab = w.current_tab()
+    assert tab is not None and tab.result is not None and w.show_b.isChecked()
+    # A, B and the Δ curves (no variant: the difference setting is still on)
+    assert {c.variant for c in tab.result.curves} == {"A", "B", ""}
+    w.corner_box.setCurrentText("hbt_wcs")  # renamed in B
+    w.run_current()
+    w.wait()
+    assert "version B has no corner hbt_wcs" in tab.status.text()
+
+    panel = w.versions_panel
+    assert panel.table.rowCount() == 5  # 3 changed, 1 missing, 1 new
+    panel.only_changed.setChecked(False)
+    assert panel.table.rowCount() == 8
+    out = tmp_path / "summary.html"
+    panel.export_html(str(out))
+    w.wait()
+    assert panel.diff is not None and panel.diff.level == "electrical"
+    text = out.read_text(encoding="utf-8")
+    assert check_self_contained(text) == [] and "npn_hicum" in text
+
+    row = next(
+        r
+        for r in range(panel.table.rowCount())
+        if panel.table.item(r, 0).text() == "res_poly"  # type: ignore[union-attr]
+    )
+    panel._row_activated(row, 0)
+    assert w.device is not None and w.device.name == "res_poly"
+
+    w.close_version_b()
+    assert w.version_b is None and not w.show_b.isEnabled() and w.tree.isColumnHidden(1)
+    assert "res_new" not in _tree_items(w)
+    w.close()

@@ -226,6 +226,19 @@ Results are recomputed when the user changes an input, with a visible "computing
 | FR-GUI-05 | A "reference overlay" toggle shows stored reference-simulator data for the same case when available (development and validation aid). |
 | FR-GUI-06 | History: every bench keeps its last 30 results (runs and comparisons) with a short label (device, corner, temperature, changed parameters); earlier results can be shown again (back/forward, list) or overlaid on the current one. |
 
+### 4.9 PDK version comparison (FR-PDKV, decision D-7)
+
+Two releases of the same PDK are given as two folders: **A** (baseline, the opened folder) and
+**B** (candidate).
+
+| ID | Requirement |
+|----|-------------|
+| FR-PDKV-01 | Load a second folder as version B. Libraries are paired by their path relative to the folder (then by file name), corners and devices by name; added, removed and changed items are listed. |
+| FR-PDKV-02 | "Show version B" overlays B on every plot of the selected device with the current settings (geometry, temperature, bench settings; the corner if B has it): A solid, B dashed, one colour per curve. Optional Δ B−A (absolute or relative) as extra plots and as Δ of every scalar. The switch stays on while settings, tabs and devices change. A device or corner missing in B, or instance parameters B does not know, are reported in the plot. |
+| FR-PDKV-03 | After B is loaded the device tree marks every device of A as identical, changed or missing in B, and lists the devices new in B. |
+| FR-PDKV-04 | Version summary at the nominal corner, the "typical" geometry preset and 27 °C. **Files:** model files added, removed or changed (SHA-256); libraries and corners added or removed. **Model:** per device, changes of the interface (class, ports and roles, instance parameters and defaults, geometry limits), of the model and element parameters after elaboration (ranked by relative change), effects whose status changed and the effects whose rules use a changed parameter. **Electrical:** for every device whose elaborated netlist differs, the standard benches of its class on both versions: scalars A, B, Δ and the largest curve deviation, sorted by size. A device whose elaborated netlist is identical is reported identical without simulation. |
+| FR-PDKV-05 | The summary is exported as one self-contained HTML page (as FR-EXP-03) with A/B plots of the largest changes, from the GUI and with `pdkinspector diff A B -o diff.html`. |
+
 ## 5. Non-functional requirements
 
 | ID | Requirement |
@@ -271,6 +284,7 @@ Results are recomputed when the user changes an input, with a visible "computing
 | D-3 | 2026-11-07 | pdkInspector is open source, as long as that does not compromise the goals of this spec. Licence problems are raised with the project owner. | Licence choice: D-5. |
 | D-4 | 2026-11-07 | HICUM later. | Superseded by D-6. |
 | D-6 | 2026-11-08 | HICUM/L2 v2.4.0 and HICUM/L0 v2.1.0 are added (owner's request), compiled from the official Verilog-A like the other models. Verified with a demonstration card (ngspice's HICUM/L2 example parameter set) against ngspice's built-in HICUM/L2 v2.4.0 and against VACASK on the same OSDI. | VBIC-vs-HICUM comparison via "Other device" (FR-CMP-02); real-process comparison needs a HICUM card (not in the open PDKs). HICUM/L0 has no ngspice reference (VACASK only). |
+| D-7 | 2026-11-09 | PDK version comparison (owner's request): two folders (a git repository with two tags may follow later); the summary is computed at the nominal corner and the typical geometry only; HTML export only; no combination with the other comparison modes (corners, temperatures, ...). | FR-PDKV-01…05, VERIFICATION §3.13. |
 | D-5 | 2026-11-07 | pdkInspector licence: **GPL-3.0-or-later**. | Combination with the AGPL-3.0 model code (`bsim4v8`, `diode`, `bjt` from VACASK) is allowed by GPLv3 §13; their source ships with each release. Compatible with bundling OpenVAF-Reloaded (GPL-3.0) later. ECL-2.0 models (VBIC, R3_CMC) and LGPL PySide6 are compatible. Others cannot embed pdkInspector code in closed-source tools. |
 
 ### 8.2 Open questions

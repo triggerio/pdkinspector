@@ -26,6 +26,8 @@ changes made during implementation), `docs/VERIFICATION.md`. Phase gates are har
   is produced by running exactly `reference_netlist`; `tools.refsim.ngspice_bench` regenerates it.
 - HICUM: `level=8` → `hicum_l2`, `level=7` → `hicum_l0`; demo library `examples/hicum_demo`
   (no open PDK has a HICUM card); golden cases `hic_*` (ngspice), `hicum_*` (VACASK).
+- PDK versions (phase 12): `uv run pdkinspector diff FOLDER_A FOLDER_B -o diff.html`;
+  `core/versions.py`, `core/export/version_report.py`; test fixture `tests/versions_fixture.py`
 - Scanner/catalogue: `uv run pdkinspector scan FOLDER`, `... list FOLDER --class mos --json`;
   `uv run python -m tools.catalog_golden` refreezes the device lists (review the diff first)
 

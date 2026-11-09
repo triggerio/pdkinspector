@@ -70,3 +70,41 @@ def test_report_of_a_pdk_device() -> None:
     assert check_self_contained(html) == []
     assert "psp103" in html and html.count("<svg") >= 2
     assert get_bench("mos.op").title in html
+
+
+def test_real_pdk_against_itself_is_empty() -> None:
+    """VER-PDKV-06: a full PDK copy against itself, model level with effects: no difference."""
+    import time
+
+    from pdkinspector.core.versions import IDENTICAL, compare_versions, load_version
+
+    from ..conftest import OSDI_DIR
+
+    root = PDK_DIR / "ihp-sg13g2"
+    a, b = load_version(root, OSDI_DIR), load_version(root, OSDI_DIR)
+    t0 = time.perf_counter()
+    diff = compare_versions(a, b, level="electrical")
+    seconds = time.perf_counter() - t0
+    print(f"VER-PDKV-06: ihp-sg13g2 against itself, {len(diff.devices)} devices, {seconds:.2f} s")
+    assert diff.is_empty and not diff.files
+    assert sum(d.status == IDENTICAL for d in diff.devices) >= 30
+    assert all(not d.benches for d in diff.devices)  # nothing simulated
+
+
+def test_two_related_ihp_pdks() -> None:
+    """Real-data check of the pairing: sg13g2 against sg13cmos5l (the PNP library moved from
+    cornerHBT.lib to cornerPNP.lib and is still paired; the MOM capacitors changed)."""
+    from pdkinspector.core.versions import CHANGED, IDENTICAL, REMOVED, compare_versions
+    from pdkinspector.core.versions import load_version as load
+
+    from ..conftest import OSDI_DIR
+
+    a = load(PDK_DIR / "ihp-sg13g2", OSDI_DIR)
+    b = load(PDK_DIR / "ihp-sg13cmos5l", OSDI_DIR)
+    diff = compare_versions(a, b, level="model", effects=False)
+    keys = {(lib.key_a, lib.key_b) for lib in diff.libraries}
+    hbt = "libs.tech/ngspice/models/cornerHBT.lib"
+    assert (hbt, "libs.tech/ngspice/models/cornerPNP.lib") in keys
+    status = {d.name: d.status for d in diff.devices}
+    assert status["pnpmpa"] == IDENTICAL and status["npn13g2"] == REMOVED
+    assert status["cap_cmomi"] == CHANGED

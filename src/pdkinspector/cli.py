@@ -221,6 +221,47 @@ def _cmd_effects(ns: argparse.Namespace) -> int:
     return 1 if failed else 0
 
 
+def _cmd_diff(ns: argparse.Namespace) -> int:
+    """PDK version comparison (FR-PDKV-04/05): folder A (baseline) against folder B."""
+    from pathlib import Path
+
+    from .core.export.version_report import version_report
+    from .core.paths import default_osdi_dir
+    from .core.versions import load_version
+
+    for folder in (ns.folder_a, ns.folder_b):
+        if not Path(folder).is_dir():
+            raise UsageError(f"{folder}: no such folder")
+    if not ns.threshold > 0:
+        raise UsageError("--threshold must be positive (percent)")
+    osdi = ns.osdi or default_osdi_dir()
+    a = load_version(ns.folder_a, osdi, label="A")
+    b = load_version(ns.folder_b, osdi, label="B")
+    if not a.sessions or not b.sessions:
+        print("error: no corner library found in one of the folders", file=sys.stderr)
+        return 2
+
+    def progress(fraction: float, text: str) -> None:
+        if not ns.quiet:
+            print(f"\r{100 * fraction:5.1f} % {text[:60]:60s}", end="", file=sys.stderr)
+
+    from .core.versions import compare_versions
+
+    diff = compare_versions(
+        a, b, level=ns.level, devices=ns.device, threshold_pct=ns.threshold, progress=progress
+    )
+    if not ns.quiet:
+        print(file=sys.stderr)
+    text = version_report(diff, plot_devices=ns.plots)
+    Path(ns.output).write_text(text, encoding="utf-8", newline="\n")
+    counts = ", ".join(f"{v} {k}" for k, v in diff.counts().items() if v)
+    print(
+        f"{ns.output}: {len(diff.devices)} devices ({counts or 'none'}), "
+        f"{len(diff.files)} files differ, {diff.seconds:.1f} s"
+    )
+    return 0
+
+
 def _scan(ns: argparse.Namespace):  # type: ignore[no-untyped-def]
     from pathlib import Path
 
@@ -366,6 +407,23 @@ def build_parser() -> argparse.ArgumentParser:
         else:
             p.add_argument("--bench", "-b", required=True, help="bench id, e.g. mos.id_vgs")
         p.set_defaults(func=fn)
+    p = sub.add_parser(
+        "diff",
+        help="compare two versions of a PDK (folders A and B) and write an HTML summary",
+        description="Nominal corner, typical geometry, 27 degC. Levels: files (files, "
+        "libraries, corners), model (+ parameters after elaboration, effects), electrical (+ the "
+        "standard benches of every device whose elaborated netlist differs).",
+    )
+    p.add_argument("folder_a", help="version A (baseline)")
+    p.add_argument("folder_b", help="version B (candidate)")
+    p.add_argument("--output", "-o", required=True, help="HTML file to write")
+    p.add_argument("--level", choices=("files", "model", "electrical"), default="electrical")
+    p.add_argument("--device", "-d", action="append", help="only this device (repeatable)")
+    p.add_argument("--threshold", type=float, default=1.0, help="significant change in %%")
+    p.add_argument("--plots", type=int, default=10, help="devices with A/B plots (default 10)")
+    p.add_argument("--osdi", help="folder with the compiled .osdi models")
+    p.add_argument("--quiet", "-q", action="store_true", help="no progress output")
+    p.set_defaults(func=_cmd_diff)
     p = sub.add_parser("selftest", help="check the installation (analytic tests, one golden case)")
     p.set_defaults(func=_cmd_selftest)
     p = sub.add_parser("scan", help="scan a PDK folder: model files, entry points, corners")

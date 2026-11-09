@@ -24,6 +24,7 @@ pdkinspector.exe list  C:\pdk\ihp-sg13g2 --class mos
 pdkinspector.exe effects LIB.lib -s mos_tt -d sg13_lv_nmos --prove   # which effects, proven by perturbation
 pdkinspector.exe report  LIB.lib -s mos_tt -d sg13_lv_nmos -o device.html
 pdkinspector.exe reference LIB.lib -s mos_tt -d sg13_lv_nmos -b mos.id_vgs -o deck.cir   # ngspice deck
+pdkinspector.exe diff  C:\pdk\ihp-old C:\pdk\ihp-new -o versions.html   # compare two PDK versions
 ```
 
 | Document | Content |

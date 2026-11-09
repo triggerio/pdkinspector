@@ -185,6 +185,22 @@ HICUM is verified on the demonstration card `examples/hicum_demo` (no open PDK h
 | VER-GUI-05 | Markers / delta markers: snapping, log-x interpolation, nearest curve in lin/log y, Δx/Δy/ratio, survival of redraws and new results (`tests/unit/test_markers_history.py`, `tests/gui/test_window.py`). | All pass. |
 | VER-GUI-06 | History: ordering, de-duplication by run key, limit, overlay; back/forward in the window; compare results are recorded. | All pass. |
 
+### 3.13 PDK version comparison (phase 12, D-7)
+
+The fixture is generated per test run: two folders with copies of `examples/hicum_demo` and the
+sky130 nfet fixture, B with planned changes (one model parameter, `vth0` + 10 mV in every bin, one
+device added, one removed, one corner renamed, one instance-parameter default changed, one
+comment-only file change).
+
+| ID | Check | Pass criterion |
+|----|-------|----------------|
+| VER-PDKV-01 | Matching and static diff: the planned changes are found and nothing else; diff(A, A) is empty; diff(B, A) is the mirror image of diff(A, B) (added ↔ removed, a ↔ b). | Exact. |
+| VER-PDKV-02 | The "identical" shortcut is sound: for every device reported identical (including the one behind the comment-only file change), the benches of both versions agree. | Bit-identical results. |
+| VER-PDKV-03 | Electrical level: `vth0` + 10 mV gives ΔVth of the `mos.id_vgs` bench of 10 mV; the changed HICUM parameter gives a β change above the threshold; unchanged scalars have Δ = 0. | ΔVth within 0.5 mV of 10 mV. |
+| VER-PDKV-04 | HTML summary: self-contained (`check_self_contained`), lists every changed device and file, contains the A/B plots; CLI `pdkinspector diff` writes it and exits with 2 on bad folders. | All pass. |
+| VER-PDKV-05 | GUI (offscreen): load B, "Show version B" overlays A and B and stays on across a device and a setting change, Δ plots, tree badges, summary dock builds and exports. | All pass. |
+| VER-PDKV-06 | A real PDK copy (`.pdk/ihp-sg13g2`) against itself: every device identical, no simulation, run time recorded (skipped without `.pdk/`). | Empty diff. |
+
 ### 3.11 Spectre front-end (post-v1, decision D-2)
 
 Spectre is not available in the IIC-OSIC-TOOLS container, so the reference has to come from elsewhere:
@@ -315,6 +331,7 @@ Expected early entries: BSIM4 v4.5 cards on `bsim4v8` code vs. ngspice built-in;
 | FR-CMP-01…03 | VER-REF-* (same engine, overlays only), VER-HIC-03 (other device), manual GUI test |
 | FR-GUI-02, -06 | VER-GUI-05, VER-GUI-06 |
 | HICUM (D-6) | VER-HIC-01…03 |
+| FR-PDKV-01…05 (D-7) | VER-PDKV-01…06 |
 | FR-EXP-01…05 | VER-EXP-01…03 |
 | NFR-01 | VER-PKG-01 |
 | NFR-02, -03 | VER-PKG-02 |

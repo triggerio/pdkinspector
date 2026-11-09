@@ -234,6 +234,13 @@ def test_report_plots_keep_their_text(session) -> None:  # type: ignore[no-untyp
     assert refs and all('href="#' in u for u in refs)
     ids = set(re.findall(r'\sid="([^"]+)"', html))
     assert {r for r in re.findall(r'href="#([^"]+)"', html)} <= ids
+    # labels are real text (open defect D-1): axis and tick labels can be found in the page
+    texts = re.findall(r"<text\b[^>]*>([^<]*)</text>", html)
+    assert any("Vgs" in t for t in texts), texts
+    assert sum(1 for t in texts if t.strip()) > 10
+    html2 = device_report(dut, ["mos.id_vgs"], {"mos.id_vgs": {**QUICK, "vds": [0.1, 1.8]}})
+    legend = re.findall(r"<text\b[^>]*>([^<]*)</text>", html2)
+    assert any("Vds" in t and "0.1" in t for t in legend), legend
 
 
 def test_standard_benches_exist_for_every_class() -> None:

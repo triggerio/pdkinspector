@@ -57,12 +57,15 @@ def svg_of(result: BenchResult, group: str) -> str:
     matplotlib.use("Agg", force=False)
     import matplotlib.pyplot as plt
 
-    fig, ax = plt.subplots(figsize=(6.4, 4.4))
-    plot_group(result, group, ax)
-    fig.tight_layout()
-    buf = io.StringIO()
-    fig.savefig(buf, format="svg", metadata={"Date": None, "Creator": "pdkInspector"})
-    plt.close(fig)
+    # text as <text> elements, not as glyph shapes reused through <use href>: some viewers
+    # dropped every label of inline plots that way (plan §5 open defect D-1)
+    with matplotlib.rc_context({"svg.fonttype": "none"}):
+        fig, ax = plt.subplots(figsize=(6.4, 4.4))
+        plot_group(result, group, ax)
+        fig.tight_layout()
+        buf = io.StringIO()
+        fig.savefig(buf, format="svg", metadata={"Date": None, "Creator": "pdkInspector"})
+        plt.close(fig)
     return strip_svg(buf.getvalue())
 
 

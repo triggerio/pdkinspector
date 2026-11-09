@@ -428,7 +428,18 @@ pin the OpenVAF version and vendor the header.
 `hic_*` cases; VER-REF-HB for `hicum_*`; VER-EFF-01…03 for the two demo targets; VER-HIC-01…03 and
 VER-GUI-05/06 (VERIFICATION §3.12); full suite, ruff, mypy clean.
 
-### Phase 12+ — Extensions (backlog, in suggested order)
+### Phase 12 — PDK version comparison (2026-11-09, D-7)
+
+| Task | Detail |
+|------|--------|
+| P12-1 | `core/versions.py`: load a folder as a PDK version, pair libraries / corners / devices, canonical form of the elaborated netlist, file / model / electrical levels of the version diff. |
+| P12-2 | `core/export/version_report.py`: self-contained HTML summary; CLI `pdkinspector diff A B -o diff.html`. |
+| P12-3 | GUI: "Compare with PDK version..." (folder B), "Show version B" with Δ plots and Δ scalars, tree badges, "Versions" tab with the summary table and the HTML export. |
+| P12-4 | Generated A/B fixture and tests (VERIFICATION §3.13). |
+
+**Gate:** VER-PDKV-01…06; full suite, ruff, mypy clean.
+
+### Phase 13+ — Extensions (backlog, in suggested order)
 
 1. Spectre dialect (D-2), ≈ 3 weeks, verified per VERIFICATION §3.11.
 2. Varactors, diodes, inductors, transmission lines, taps.
@@ -439,6 +450,13 @@ VER-GUI-05/06 (VERIFICATION §3.12); full suite, ruff, mypy clean.
 6. Mextram, BSIM-CMG, BSIM-SOI, BSIM-BULK (`bsimbulk106` already exists in VACASK).
 7. HSPICE dialect.
 8. Runtime compilation of PDK-supplied Verilog-A (bundled OpenVAF-Reloaded).
+
+### Open defects (noted for later)
+
+- ~~**D-1 (2026-11-09) Device-report plots show no text.**~~ Fixed in phase 12: `svg_of`
+  writes text as `<text>` elements (`svg.fonttype = "none"`) instead of glyph shapes reused
+  through `<use href>`; `test_report_plots_keep_their_text` checks axis and legend labels.
+  The release build in `build/dist` predates both fixes: rebuild before re-checking.
 
 ## 6. Risks
 
@@ -734,3 +752,36 @@ fixed and tested.
     can be exported as ngspice reference decks.
 61. **CLI:** bad values (`-p`, `--section`, `--bench`, missing files/folders, `--depth`) give a
     one-line error and exit code 2 instead of a traceback.
+
+### Phase 12 (2026-11-09, D-7)
+
+62. **Versions** (`core/versions.py`): a `PdkVersion` is a folder with one session per corner
+    library, keyed by the library's path relative to the folder. Libraries are paired by that
+    path, then by unique file name, then a single leftover on each side (IHP sg13g2 vs.
+    sg13cmos5l: `cornerHBT.lib` ↔ `cornerPNP.lib`, whose `pnpmpa` is then identical).
+63. **Identical without simulation:** `canonical(dut)` writes every element of the elaborated
+    device (letter, nodes, value, instance and model parameters as `repr(float)`, model type,
+    not the model-card name: bins may be renamed). Equal forms mean equal circuits, so the
+    electrical level only runs devices whose form differs; VER-PDKV-02 checks this on the
+    fixture (bit-identical bench results). A real PDK against itself takes 0.04 s (IHP,
+    35 devices) and 0.9 s (sky130, 218 devices) at the model level.
+64. **Summary geometry:** the typical preset, else minimum, large, default (sky130 bins do not
+    cover the typical preset of some devices; the report says which geometry was used). A device
+    that fails in both versions is reported (`failed`, "fails in A and B") but is no difference.
+65. **Ranking:** a scalar's change is (B − A) / |A|; a curve's deviation is the largest |B − A|
+    in % of its largest |A|, on log-y curves the largest pointwise relative deviation (a 10 mV
+    Vth shift changes subthreshold current by ~ 10 %, the maximum current by ~ 3 %). Positions
+    of an extremum (`Ic_at_beta_max`, `current_at_*`) are listed but not ranked: on a flat peak
+    a +10 % `ibeis` moved the β peak by 26 %.
+66. **A/B plots** (`ab_result`, `run_ab`): `overlay` with variants `A`/`B` (shared colours,
+    dashed B), optional Δ curves from `difference` as extra plot groups, `Δ <scalar>` rows. The
+    run key of the GUI cache and history includes B, the Δ mode and B's folder; B uses the same
+    library and corner name as A and the instance parameters its device accepts (the dropped
+    ones are named in the status line).
+67. **GUI:** File → "Compare with PDK version (folder B)…" loads B and runs the model-level diff
+    without effects (tree column "B": `=`, `changed`, `missing`, a group "New in version B");
+    box "PDK version B" (show B, Δ mode); tab "PDK versions" (table, "Build summary",
+    "Export HTML…", double-click shows the device with B). The summary and the HTML page are
+    built in a worker.
+68. **CLI:** `pdkinspector diff A B -o diff.html [--level files|model|electrical] [-d DEV]
+    [--threshold %] [--plots N]`.
