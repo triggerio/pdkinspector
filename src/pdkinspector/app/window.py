@@ -401,10 +401,18 @@ class MainWindow(QMainWindow):
             r.token.cancel()
 
     def wait(self, timeout_ms: int = 120_000) -> None:
-        """Block until all tasks have finished and their results are processed (tests)."""
-        self.pool.waitForDone(timeout_ms)
-        for _ in range(5):
-            QApplication.processEvents()
+        """Block until all tasks have finished and their results are processed (tests),
+        including tasks that a finished task's result handler starts (opening a version
+        starts the quick version diff)."""
+        import time
+
+        deadline = time.monotonic() + timeout_ms / 1000.0
+        while True:
+            self.pool.waitForDone(max(int(1000 * (deadline - time.monotonic())), 0))
+            for _ in range(5):
+                QApplication.processEvents()
+            if not self.active or time.monotonic() > deadline:
+                return
 
     # --- folders / catalogue ------------------------------------------------------------------
     def choose_folder(self) -> None:

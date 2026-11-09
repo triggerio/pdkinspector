@@ -5,7 +5,7 @@ bench sky130_fd_pr__pfet_01v8 / mos.nf
 * The control section writes the raw vectors with wrdata (sw_*: DC sweeps of the plan,
 * ac_<run>_<port>: current of every port for 1 V AC at one port = column of Y,
 * nz_*/sp_*: noise spectra and Y/Cy/NF/NFmin/Rn/Sopt of ngspice sp).
-* model file sha256 4a6c43fd25c57a07  fixture.lib
+* model file sha256 dfaa784d88946d36  fixture.lib
 * model file sha256 6200b50c14eebb68  lod.spice
 * model file sha256 24a3b29d7d7f26f9  sky130_fd_pr__nfet_01v8__mismatch.corner.spice
 * model file sha256 459eca963a134574  sky130_fd_pr__nfet_01v8__tt.pm3.spice

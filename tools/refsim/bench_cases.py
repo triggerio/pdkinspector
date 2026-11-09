@@ -9,6 +9,7 @@ same flat netlist the engine uses, so the two sides cannot drift apart.
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -176,13 +177,14 @@ OTHER_CASES = {c.name: c for c in (_demo("hic_l0_beta", "bjt.beta", "npn_hicum_l
 def fixture_session() -> Session:
     """Session on the committed sky130 excerpt (binned BSIM4 nfet/pfet, ``.option scale=1u``)."""
     LIB_DIR.mkdir(parents=True, exist_ok=True)
+    # includes relative to the library file: its text (and the SHA-256 the reference decks
+    # record) does not depend on where the repository is checked out
+    rel = Path(os.path.relpath(FIXTURE, LIB_DIR)).as_posix()
     inc = ".option scale=1.0u\n.param mc_mm_switch=0 mc_pr_switch=0\n"
-    inc += f'.include "{(FIXTURE / "lod.spice").as_posix()}"\n'
+    inc += f'.include "{rel}/lod.spice"\n'
     for dev in ("nfet_01v8", "pfet_01v8"):
-        inc += (
-            f'.include "{(FIXTURE / f"sky130_fd_pr__{dev}__mismatch.corner.spice").as_posix()}"\n'
-        )
-        inc += f'.include "{(FIXTURE / f"sky130_fd_pr__{dev}__tt.pm3.spice").as_posix()}"\n'
+        inc += f'.include "{rel}/sky130_fd_pr__{dev}__mismatch.corner.spice"\n'
+        inc += f'.include "{rel}/sky130_fd_pr__{dev}__tt.pm3.spice"\n'
     (LIB_DIR / "fixture.lib").write_text(
         f".lib tt\n{inc}.endl tt\n", encoding="utf-8", newline="\n"
     )
