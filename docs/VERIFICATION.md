@@ -198,8 +198,23 @@ comment-only file change).
 | VER-PDKV-02 | The "identical" shortcut is sound: for every device reported identical (including the one behind the comment-only file change), the benches of both versions agree. | Bit-identical results. |
 | VER-PDKV-03 | Electrical level: `vth0` + 10 mV gives ΔVth of the `mos.id_vgs` bench of 10 mV; the changed HICUM parameter gives a β change above the threshold; unchanged scalars have Δ = 0. | ΔVth within 0.5 mV of 10 mV. |
 | VER-PDKV-04 | HTML summary: self-contained (`check_self_contained`), lists every changed device and file, contains the A/B plots; CLI `pdkinspector diff` writes it and exits with 2 on bad folders. | All pass. |
-| VER-PDKV-05 | GUI (offscreen): load B, "Show version B" overlays A and B and stays on across a device and a setting change, Δ plots, tree badges, summary dock builds and exports. | All pass. |
+| VER-PDKV-05 | GUI (offscreen): open B as a new version, the counterpart in B is compared and stays on across a device and a setting change (D-8: an ordinary comparison), Δ plots, tree badges on both folders, a corner B lacks is reported, summary dock builds and exports, closing B removes its badges and subject. | All pass. |
 | VER-PDKV-06 | A real PDK copy (`.pdk/ihp-sg13g2`) against itself: every device identical, no simulation, run time recorded (skipped without `.pdk/`). | Empty diff. |
+
+### 3.14 Comparisons and devices of different PDKs (phase 13, D-8)
+
+Fixtures: the same library (sky130 nfet fixture and generic devices) in two folders; a polysilicon
+resistor in two synthetic "PDKs", one in µm (`.option scale=1u`, corners `tt`/`ff`), one in metres
+(corners `typ`/`fast`), with different supply names; the real PDK copies in `.pdk/` for VER-CMP-06.
+
+| ID | Check | Pass criterion |
+|----|-------|----------------|
+| VER-CMP-01 | A device against itself in two folders, as other PDK and as version: the counterpart is found, gets the same instance parameters, and every curve, Δ curve and Δ scalar agrees. | Bit-identical; Δ = 0 exactly. |
+| VER-CMP-02 | Link rules: same physical W/L through two scales (instance values 20/2 µm → 20e-6/2e-6 m, the same R); clamping to the other device's limits with a note; each device's preset or default; bias scaled (Vdd 1.8 / 1.2 V) or absolute (1.8 / 1.8 V). | R equal within 1e-9; exact parameter values. |
+| VER-CMP-03 | Normalisation: the per-µm drain current of the sky130 nfet at W = 1 and 2 µm; voltages (Vth) unchanged; gm/Id's x axis (already per W/L) unchanged; resistance per square = rsh; a class without unit size is left alone with a note. | Within 5 % (W); exact otherwise. |
+| VER-CMP-04 | Matching and corners: name words, polarity, ranking (sky130 nfet → `sg13_lv_nmos` before `sg13_hv_nmos`, pmos last); a version gives only the same name; the user's choice wins; corner kinds and mapping (`ff` → `mos_ff`, exact for versions); devices × sweep: colour per sweep value, line style per device, Δ against the reference device at the same sweep value, the run limit (12). | All pass. |
+| VER-CMP-05 | Comparison report and CLI: self-contained, devices, effects, scalars and plots of both devices; `pdkinspector compare` writes it and exits with 2 on bad subjects; GUI (offscreen): a second PDK folder, counterpart by class, corner mapping in the notes, remembered choice, report export, closing the folder removes its subjects; the former modes (sweep, model alternative, fixed device, version B) as one live comparison. | All pass. |
+| VER-CMP-06 | Real PDKs (skipped without `.pdk/`): sky130, IHP SG13G2 and gf180 open together, none taken as a version; counterparts of the sky130 nfet/pfet (`sg13_lv_nmos`/`pmos`, `nfet_03v3`/`pfet_03v3`); the same physical W/L in µm (sky130) and m (IHP), gf180 L clamped to 0.28 µm; corners `tt` → `mos_tt` / `typical`; normalised on-currents in a plausible range. | All pass. |
 
 ### 3.11 Spectre front-end (post-v1, decision D-2)
 
@@ -328,7 +343,7 @@ Expected early entries: BSIM4 v4.5 cards on `bsim4v8` code vs. ngspice built-in;
 | FR-ANA-05 | VER-UNIT-NL-05, VER-SELF-12 |
 | FR-ANA-06, -07, -08 | VER-UNIT-NL-01…04, -06, VER-REF-HB, VER-SELF-10…14 |
 | FR-ANA-09 | VER-REF-* (temperature dimension), VER-UNIT-NOISE-01 |
-| FR-CMP-01…03 | VER-REF-* (same engine, overlays only), VER-HIC-03 (other device), manual GUI test |
+| FR-CMP-01…06 (D-8) | VER-CMP-01…06, VER-REF-* (same engine, overlays only), VER-HIC-03 (other device), VER-GUI-06 |
 | FR-GUI-02, -06 | VER-GUI-05, VER-GUI-06 |
 | HICUM (D-6) | VER-HIC-01…03 |
 | FR-PDKV-01…05 (D-7) | VER-PDKV-01…06 |

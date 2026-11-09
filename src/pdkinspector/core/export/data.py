@@ -133,6 +133,7 @@ def result_to_dict(result: BenchResult) -> dict[str, Any]:
                 "group": c.group,
                 "family": c.family,
                 "variant": c.variant,
+                "series": c.series,
                 "x_label": c.x_label,
                 "y_label": c.y_label,
                 "x_unit": c.x_unit,
@@ -173,6 +174,7 @@ def result_from_dict(d: dict[str, Any]) -> BenchResult:
                 c["group"],
                 c["family"],
                 c.get("variant", ""),
+                c.get("series", ""),
             )
         )
     return res

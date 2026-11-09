@@ -1,22 +1,19 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""PDK version comparison (FR-PDKV-01…04, decision D-7): two folders of the same PDK, version A
-(the baseline) and version B (the candidate).
+"""PDK version summary (FR-PDKV-01…05, decisions D-7, D-8): two folders of the same PDK, version
+A (the baseline) and version B (the candidate), both open in the :class:`~.workspace.Workspace`.
 
-* :func:`load_version` scans a folder into a :class:`PdkVersion` (its corner libraries);
-* :func:`pair_libraries` pairs the libraries of A and B (relative path, then file name);
 * :func:`canonical` writes an elaborated device as ``{element: {key: value text}}``; two versions
   of a device whose canonical forms are equal are electrically identical and need no simulation;
 * :func:`compare_versions` builds the :class:`VersionDiff` on three levels: files, model
-  (interface, parameters after elaboration, effects) and electrical (standard benches);
-* :func:`ab_result` merges a bench result of A and of B into one plot (A solid, B dashed) with
-  optional Δ curves and Δ scalars, the "Show version B" view of the GUI (FR-PDKV-02).
+  (interface, parameters after elaboration, effects) and electrical (standard benches).
 
+Folders and the pairing of their libraries live in :mod:`.workspace`; the A/B plots are an
+ordinary comparison with the counterpart in B as second subject (:mod:`.compare`).
 The summary is computed at the nominal corner, the "typical" geometry preset and 27 °C (D-7).
 """
 
 from __future__ import annotations
 
-import dataclasses
 import math
 import time
 from collections.abc import Callable, Iterable, Mapping, Sequence
@@ -26,9 +23,10 @@ from typing import Any
 
 import numpy as np
 
-from .compare import difference, overlay
+from .compare import accepted_params, relative_change
 from .results import BenchResult, Curve
 from .session import DeviceUnderTest, Session, SessionError
+from .workspace import PdkFolder, _check, library_key, pair_libraries
 
 IDENTICAL = "identical"
 CHANGED = "changed"
@@ -46,124 +44,6 @@ SUMMARY_TEMPERATURE = 27.0
 PARAM_RTOL = 1e-12
 
 Progress = Callable[[float, str], None]
-
-
-# --- versions --------------------------------------------------------------------------------
-def library_key(root: Path, path: Path) -> str:
-    """``path`` relative to ``root`` (POSIX form), or the absolute path if it is outside."""
-    try:
-        return Path(path).resolve().relative_to(Path(root).resolve()).as_posix()
-    except ValueError:
-        return Path(path).resolve().as_posix()
-
-
-@dataclass
-class PdkVersion:
-    """One version of a PDK: its folder and one session per corner library (nominal corner)."""
-
-    root: Path
-    sessions: dict[str, Session]  # library key (path relative to ``root``) -> session
-    label: str = ""
-    _corners: dict[tuple[str, str], Session] = field(default_factory=dict, repr=False)
-
-    @classmethod
-    def from_sessions(
-        cls, root: str | Path, sessions: Iterable[Session], label: str = ""
-    ) -> PdkVersion:
-        root = Path(root)
-        return cls(root, {library_key(root, s.entry.path): s for s in sessions}, label)
-
-    @property
-    def name(self) -> str:
-        return self.label or self.root.name
-
-    def key_of(self, session: Session) -> str:
-        return library_key(self.root, session.entry.path)
-
-    def session(self, key: str, corner: str | None = None) -> Session | None:
-        """The session of library ``key`` at ``corner`` (nominal if ``None``); ``None`` if the
-        library or the corner does not exist in this version."""
-        base = self.sessions.get(key)
-        if base is None:
-            return None
-        if corner is None or corner == base.corner:
-            return base
-        if corner not in base.entry.sections:
-            return None
-        s = self._corners.get((key, corner))
-        if s is None:
-            s = self._corners[(key, corner)] = base.with_corner(corner)
-        return s
-
-
-def load_version(
-    root: str | Path,
-    osdi_dir: str | Path,
-    *,
-    label: str = "",
-    progress: Progress | None = None,
-    cancel: Any = None,
-    scan_cache: Any = None,
-) -> PdkVersion:
-    """Scan ``root`` and build the catalogue of every corner library (as the GUI does)."""
-    from .scan.layouts import detect_entries
-    from .scan.scanner import ScanLimits, scan_folder
-
-    root = Path(root)
-    if not root.is_dir():
-        raise FileNotFoundError(f"{root}: no such folder")
-    if progress is not None:
-        progress(0.0, f"scanning {root.name} ...")
-    res = scan_folder(root, ScanLimits(), cancel=cancel, cache=scan_cache)
-    entries = [e for e in detect_entries(res) if e.kind == "corner-library"]
-    cache: dict = {}
-    sessions: list[Session] = []
-    for k, e in enumerate(entries):
-        _check(cancel)
-        if progress is not None:
-            progress(0.1 + 0.9 * k / max(len(entries), 1), f"reading {e.path.name} ...")
-        s = Session(e, osdi_dir=osdi_dir, parse_cache=cache)
-        _ = s.catalog
-        sessions.append(s)
-    return PdkVersion.from_sessions(root, sessions, label)
-
-
-def _check(cancel: Any) -> None:
-    if cancel is not None and getattr(cancel, "cancelled", False):
-        from .testbench.framework import Cancelled
-
-        raise Cancelled
-
-
-def pair_libraries(a: PdkVersion, b: PdkVersion) -> list[tuple[str | None, str | None]]:
-    """``(key in A, key in B)`` per library; ``None`` on the side that lacks it.
-
-    Libraries are paired by relative path, then by file name when that is unique on both sides,
-    then a single leftover library on each side is paired with the other."""
-    pairs: list[tuple[str | None, str | None]] = [(k, k) for k in a.sessions if k in b.sessions]
-    left_a = [k for k in a.sessions if k not in b.sessions]
-    left_b = [k for k in b.sessions if k not in a.sessions]
-    for ka in list(left_a):
-        name = Path(ka).name
-        same_a = [k for k in left_a if Path(k).name == name]
-        same_b = [k for k in left_b if Path(k).name == name]
-        if len(same_a) == 1 and len(same_b) == 1:
-            pairs.append((ka, same_b[0]))
-            left_a.remove(ka)
-            left_b.remove(same_b[0])
-    if len(left_a) == 1 and len(left_b) == 1:
-        pairs.append((left_a.pop(), left_b.pop()))
-    pairs += [(k, None) for k in left_a]
-    pairs += [(None, k) for k in left_b]
-    return pairs
-
-
-def counterpart(a: PdkVersion, b: PdkVersion, key_a: str) -> str | None:
-    """The library of B that corresponds to library ``key_a`` of A."""
-    for ka, kb in pair_libraries(a, b):
-        if ka == key_a:
-            return kb
-    return None
 
 
 # --- canonical form of an elaborated device ----------------------------------------------------
@@ -206,15 +86,6 @@ def _numeric(text: str) -> float | None:
         return float(text)
     except ValueError:
         return None
-
-
-def relative_change(a: float, b: float) -> float:
-    """``(b - a) / |a|``; ``inf`` if only ``a`` is zero, 0 if both are."""
-    if a == b:
-        return 0.0
-    if a == 0 or not math.isfinite(a):
-        return math.inf
-    return (b - a) / abs(a)
 
 
 @dataclass
@@ -569,15 +440,6 @@ def run_benches(
 
 
 # --- instantiation of the counterpart ----------------------------------------------------------
-def params_for(device: Any, params: Mapping[str, float]) -> tuple[dict[str, float], list[str]]:
-    """The instance parameters of ``params`` that ``device`` accepts, and the dropped names."""
-    if device.kind != "subckt":
-        return dict(params), []
-    known = {p.lower() for p in device.params} | {"m"}
-    kept = {k: v for k, v in params.items() if k.lower() in known}
-    return kept, sorted(k for k in params if k.lower() not in known)
-
-
 #: geometries tried in this order: binned PDKs (sky130) may not cover the "typical" preset
 GEOMETRY_ORDER = (SUMMARY_PRESET, "minimum", "large", "default")
 
@@ -612,8 +474,8 @@ def _build(
 
 # --- the diff ----------------------------------------------------------------------------------
 def compare_versions(
-    a: PdkVersion,
-    b: PdkVersion,
+    a: PdkFolder,
+    b: PdkFolder,
     *,
     level: str = "electrical",
     devices: Sequence[str] | None = None,
@@ -684,8 +546,8 @@ def _files(root: Path, session: Session) -> dict[str, str]:
 
 
 def _device_diff(
-    a: PdkVersion,
-    b: PdkVersion,
+    a: PdkFolder,
+    b: PdkFolder,
     ka: str | None,
     kb: str | None,
     name: str,
@@ -714,7 +576,7 @@ def _device_diff(
         out.status, out.failed_side = FAILED, "A" if dut_b is not None else "both"
         out.error = err_a
         return out
-    params_b, dropped = params_for(db, params)
+    params_b, dropped = accepted_params(db, params)
     if dropped:
         out.interface.append(Change("instance parameters", ", ".join(dropped), "not accepted"))
     dut_b, _, _, err_b = _build(sb, name, [(out.preset, params_b)])
@@ -735,97 +597,9 @@ def _device_diff(
     return out
 
 
-# --- A/B plots ---------------------------------------------------------------------------------
-DELTA_MODES = ("none", "absolute", "relative")
-
-
-def ab_result(
-    res_a: BenchResult,
-    res_b: BenchResult,
-    *,
-    labels: tuple[str, str] = ("A", "B"),
-    delta: str = "none",
-) -> BenchResult:
-    """One result with A and B overlaid; with ``delta`` the B − A curves are added as extra plot
-    groups. Δ of every common scalar is added in both cases."""
-    if delta not in DELTA_MODES:
-        raise ValueError(f"delta must be one of {', '.join(DELTA_MODES)}")
-    out = overlay([res_a, res_b], list(labels))
-    out.provenance["versions"] = list(labels)
-    if delta != "none":
-        try:
-            d = difference(
-                res_b, res_a, relative=delta == "relative", labels=(labels[1], labels[0])
-            )
-            out.curves += [dataclasses.replace(c, variant="") for c in d.curves]
-        except ValueError:
-            out.notes.append("no common curve for the difference")
-    for name, sa in res_a.scalars.items():
-        sb = res_b.scalars.get(name)
-        if sb is None:
-            continue
-        rel = 100.0 * relative_change(sa.value, sb.value)
-        out.add_scalar(
-            f"Δ {name}",
-            sb.value - sa.value,
-            sa.unit,
-            f"{labels[1]} − {labels[0]}" + (f" ({rel:+.3g} %)" if math.isfinite(rel) else ""),
-            sa.valid and sb.valid,
-        )
-    return out
-
-
-def run_ab(
-    a: PdkVersion,
-    b: PdkVersion,
-    session_a: Session,
-    device: str,
-    bench_id: str,
-    params: Mapping[str, float],
-    temperature: float,
-    settings: dict[str, Any] | None = None,
-    *,
-    delta: str = "none",
-    result_a: BenchResult | None = None,
-    cancel: Any = None,
-    progress: Progress | None = None,
-) -> BenchResult:
-    """The A/B view of one bench (FR-PDKV-02): ``device`` of ``session_a`` and its counterpart
-    in ``b`` (same library, same corner) with the same settings. If B has no counterpart the
-    result of A is returned with a note that says why."""
-    from .testbench import get_bench
-
-    bench = get_bench(bench_id)
-    if result_a is None:
-        dut_a = session_a.instantiate(device, dict(params), temperature=temperature)
-        result_a = bench.run(dut_a, settings, cancel=cancel, progress=progress)
-    kb = counterpart(a, b, a.key_of(session_a))
-    sb = b.session(kb, session_a.corner) if kb is not None else None
-    why = ""
-    if kb is None:
-        why = "the library is not in version B"
-    elif sb is None:
-        why = f"version B has no corner {session_a.corner}"
-    elif device not in sb.catalog.devices:
-        why = f"{device} is not in version B"
-    if why or sb is None:
-        return dataclasses.replace(result_a, notes=[f"version B: {why}", *result_a.notes])
-    params_b, dropped = params_for(sb.catalog.devices[device], params)
-    dut_b = sb.instantiate(device, params_b, temperature=temperature)
-    result_b = bench.run(dut_b, settings, cancel=cancel)
-    out = ab_result(result_a, result_b, delta=delta)
-    head = [f"A = {a.root.name}, B = {b.root.name}"]
-    if dropped:
-        head.append(f"version B has no parameter {', '.join(dropped)}; B runs without it")
-    out.notes = head + out.notes
-    out.provenance["version_roots"] = [str(a.root), str(b.root)]
-    return out
-
-
 __all__ = [
     "ADDED",
     "CHANGED",
-    "DELTA_MODES",
     "FAILED",
     "IDENTICAL",
     "LEVELS",
@@ -836,20 +610,12 @@ __all__ = [
     "FileChange",
     "LibraryDiff",
     "ParamChange",
-    "PdkVersion",
     "ScalarDelta",
     "VersionDiff",
-    "ab_result",
     "bench_delta",
     "canonical",
     "compare_versions",
-    "counterpart",
     "curve_deviation",
     "interface_changes",
-    "library_key",
-    "load_version",
     "netlist_changes",
-    "pair_libraries",
-    "params_for",
-    "run_ab",
 ]

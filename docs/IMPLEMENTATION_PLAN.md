@@ -277,6 +277,8 @@ The `perturb` section is executed by the verification suite (VER-EFF-01) and opt
   with cancellation tokens.
 - Debounced recomputation (300 ms) on setting changes; results cached by a settings hash.
 - Plot widgets: pyqtgraph with SI-unit axes, cursors, pinned curves, reference overlay.
+- Comparisons (phase 13, D-8): one live comparison (devices × sweep) drawn by the same plot code;
+  the run key of the result cache includes the comparison, so history entries are comparisons too.
 - Settings persisted with `QSettings` (recent folders, window layout, defaults).
 
 ## 5. Phases
@@ -439,7 +441,19 @@ VER-GUI-05/06 (VERIFICATION §3.12); full suite, ruff, mypy clean.
 
 **Gate:** VER-PDKV-01…06; full suite, ruff, mypy clean.
 
-### Phase 13+ — Extensions (backlog, in suggested order)
+### Phase 13 — One comparison model, devices of different PDKs (2026-11-09, D-8)
+
+| Task | Detail |
+|------|--------|
+| P13-1 | `core/workspace.py`: several open folders (`PdkFolder`, formerly `versions.PdkVersion`), the version relation, library pairing, counterparts across PDKs (class, polarity, supply, name; user's choice), corner mapping. |
+| P13-2 | `core/compare.py`: `Subject` × `Condition` sweep, `Link` (geometry, bias, normalisation), `resolve` / `run_all` / `merge` / `run_comparison`, one Δ implementation (`merge_results`); replaces `Variant`, `run_variants`, `versions.ab_result` / `run_ab`. |
+| P13-3 | `core/export/compare_report.py` and `pdkinspector compare`. |
+| P13-4 | GUI: several folders in the tree, live "Compare" panel (devices table, sweep, link, Δ, pins, report) replacing the former modes and the "PDK version B" box; version badges on both folders. |
+| P13-5 | Tests VER-CMP-01…06; the version, comparison and GUI tests ported to the new API. |
+
+**Gate:** VER-CMP-01…06 and the unchanged VER-PDKV-01…06; full suite, ruff, mypy clean.
+
+### Phase 14+ — Extensions (backlog, in suggested order)
 
 1. Spectre dialect (D-2), ≈ 3 weeks, verified per VERIFICATION §3.11.
 2. Varactors, diodes, inductors, transmission lines, taps.
@@ -785,3 +799,71 @@ fixed and tested.
     built in a worker.
 68. **CLI:** `pdkinspector diff A B -o diff.html [--level files|model|electrical] [-d DEV]
     [--threshold %] [--plots N]`.
+
+### Phase 13 (2026-11-09, D-8)
+
+69. **One model** (`core/compare.py`): a `Comparison` is subjects × at most one sweep with a
+    `Link` and a Δ mode. Former modes map onto it: corners / temperatures / geometry presets /
+    instance parameter → sweeps (`corner_sweep`, `temperature_sweep`, `preset_sweep`,
+    `parameter_sweep`); compact model → `Subject(osdi_map=…)` (`alternative_models`); other
+    device → `Subject(device=…)`; version B → `Subject(folder="B")` (counterpart). `Variant`,
+    `run_variants`, `device_variants`, `versions.ab_result`, `run_ab` and `params_for` are gone;
+    `merge_results` is the only Δ code (the version report uses it for its A/B plots).
+70. **Workspace** (`core/workspace.py`): `PdkFolder` (formerly `versions.PdkVersion`), `load_folder`,
+    `pair_libraries`, `counterpart` moved here. `Workspace.version_of` marks a folder as a version
+    of another; a second folder is taken as a version when at least half of the libraries pair
+    and half of A's device names exist in B (`looks_like_version`).
+71. **Counterparts across PDKs** (`find_counterpart`): versions: the same name in the paired
+    library or nothing. Other folders: the user's choice, the same name, else the best score:
+    4 × Jaccard of the name words (`nfet` = `nmos`, `pfet` = `pmos`) − |ln(Vdd_b / Vdd_a)| (nominal
+    supply guessed from the name) − 100 for the other polarity − 0.5 per variant word of the
+    candidate only (`rf`, `lvt`, `hvt`, `esd`, `dss`, `latch`, …; `special` 0.25) and per fixed
+    geometry code (`w1p65l0p15`) − 0.3 for an internal helper (candidates include helpers: sky130's
+    plain `nfet_01v8`/`pfet_01v8` are helpers of its `special_*` forms). MOS in all directions:
+    sky130 `nfet_01v8` ↔ IHP `sg13_lv_nmos` ↔ gf180 `nfet_03v3`, pfet ↔ pmos, `g5v0d10v5` ↔
+    `sg13_hv_*` (VER-CMP-06). Passives have no common naming (IHP `rsil` → sky130 `mrcl1`): the
+    user chooses once and the choice is remembered.
+72. **Corners** (`map_corner`): the same name; for another PDK the shortest corner of the same
+    kind (tt/typ/typical/nom, ff/fast/bcs, ss/slow/wcs, fs, sf), else the nominal corner, with a
+    note. For a version or a fixed corner only the same name (B without the corner: not run, noted).
+73. **Geometry link** (`transfer_geometry`, `subject_params`): the length / width parameters of
+    both devices (`geometry_names`: `l`/`w` or parameters whose default is `l`/`w`) are converted
+    through each library's `.option scale` (sky130 µm, IHP and gf180 m) and clamped to the target's
+    limits (gf180 L ≥ 0.28 µm). The same device at the same scale keeps the values bit for bit, so
+    a device against itself in two folders gives Δ = 0 exactly (VER-CMP-01). Other instance
+    parameters pass if the target declares them (IHP has `ng`, not `nf`: dropped with a note).
+    "Own default" falls back to the typical preset when the default is a placeholder (sky130 l = -1).
+74. **Bias link**: "scaled" passes the bench settings as they are (expressions in `vdd`, each device
+    its own `nominal_supply`); "absolute" resolves them once with the selection's device and passes
+    the numbers (including `vdd`) to all. Scalars named after a voltage (`Vth_cc (Vds = 0.9 V)`)
+    only get a Δ when the names agree, i.e. in absolute mode or at equal supplies.
+75. **Normalisation** (`normalise`, `unit_size`): by unit: A, S, F, C, A^2/Hz divided, ohm
+    multiplied (MOS: per µm of W × m; resistors: ohm per square; capacitors: per µm²). Axes whose
+    label already says `/(W/L)` (gm/Id chart) are left alone; voltages, frequencies, dB and ratios
+    are intensive. BJTs and diodes have no unit size yet (no emitter area in the catalogue).
+76. **Merge and styles**: a run label is the subject label (the parts in which the shown subjects
+    differ: folder, device, model), the sweep value, or both. With devices and a sweep, curves get
+    `Curve.series` (the sweep value): colour per curve and series, dash per device
+    (`plotstyle.curve_styles`); `series` is kept in the JSON export. Δ: each run against the
+    reference device at the same sweep value (without devices: the first sweep value). If only
+    one run succeeds its plain result is shown with the reasons for the others.
+77. **Run cache**: the GUI keeps up to 300 bench results keyed by folder, library, corner, device,
+    instance parameters, temperature, settings and model swap; a comparison re-runs only what
+    changed (e.g. adding a device runs one bench). The history key includes the comparison.
+78. **Comparison report** (`core/export/compare_report.py`): devices side by side, effects matched
+    by rule id across compact models (BSIM4 and PSP share ids such as `dibl`, `clm`; the row shows
+    the effect name without the model's parameter list), standard benches with overlay plots (at
+    most 4 groups + 4 Δ groups per bench) and a scalar table with the change against the
+    reference. Three PDKs, 7 MOS benches: 5 s.
+79. **GUI**: "Open PDK folder" adds a folder; the tree shows folder → class → device when more than
+    one is open; File → "Open folder as a new version of the selected one", "Close the selected
+    folder", "Export comparison report". The "Compare" tab holds the devices table (show, label,
+    device — a choice box for a counterpart in another PDK —, folder, how it was chosen), "Add
+    counterpart in", "Add device", "Add model alternative", "Remove", sweep, geometry, bias,
+    normalise, Δ and its reference, pins and the report. Opening a version adds its counterpart
+    subject (the former "Show version B" default). Counterpart choices persist in `QSettings`
+    ("matches", keyed by the folder paths).
+80. **CLI**: `pdkinspector compare FOLDER:DEVICE FOLDER[:DEVICE] ... -o cmp.html [-p NAME=VALUE]
+    [-c CORNER] [--temp T] [--geometry physical|preset:…|own] [--bias scaled|absolute]
+    [--normalise] [--delta …] [--temps …|--corners …] [--versions] [-b BENCH]`; the last colon
+    separates the device, so Windows paths work.

@@ -227,7 +227,7 @@ def _cmd_diff(ns: argparse.Namespace) -> int:
 
     from .core.export.version_report import version_report
     from .core.paths import default_osdi_dir
-    from .core.versions import load_version
+    from .core.workspace import load_folder
 
     for folder in (ns.folder_a, ns.folder_b):
         if not Path(folder).is_dir():
@@ -235,8 +235,8 @@ def _cmd_diff(ns: argparse.Namespace) -> int:
     if not ns.threshold > 0:
         raise UsageError("--threshold must be positive (percent)")
     osdi = ns.osdi or default_osdi_dir()
-    a = load_version(ns.folder_a, osdi, label="A")
-    b = load_version(ns.folder_b, osdi, label="B")
+    a = load_folder(ns.folder_a, osdi, label="A")
+    b = load_folder(ns.folder_b, osdi, label="B")
     if not a.sessions or not b.sessions:
         print("error: no corner library found in one of the folders", file=sys.stderr)
         return 2
@@ -259,6 +259,89 @@ def _cmd_diff(ns: argparse.Namespace) -> int:
         f"{ns.output}: {len(diff.devices)} devices ({counts or 'none'}), "
         f"{len(diff.files)} files differ, {diff.seconds:.1f} s"
     )
+    return 0
+
+
+def _split_subject(text: str) -> tuple[str, str | None]:
+    """``FOLDER`` (an existing folder: the counterpart of the first device) or
+    ``FOLDER:DEVICE`` (the last colon separates, so ``C:\\pdk:dev`` works)."""
+    from pathlib import Path
+
+    if Path(text).is_dir():
+        return text, None
+    folder, colon, device = text.rpartition(":")
+    if not colon or not device or not Path(folder).is_dir():
+        raise UsageError(f"{text!r}: expected FOLDER:DEVICE or an existing FOLDER")
+    return folder, device
+
+
+def _cmd_compare(ns: argparse.Namespace) -> int:
+    """Devices of one or more PDK folders side by side (FR-CMP-06): HTML report."""
+    from pathlib import Path
+
+    from .core.compare import (
+        Comparison,
+        Link,
+        Selection,
+        Subject,
+        corner_sweep,
+        temperature_sweep,
+    )
+    from .core.export.compare_report import compare_report
+    from .core.paths import default_osdi_dir
+    from .core.workspace import Workspace, load_folder
+
+    items = [_split_subject(t) for t in ns.subjects]
+    if items[0][1] is None:
+        raise UsageError("the first subject needs a device: FOLDER:DEVICE")
+    if len(items) < 2 and not (ns.temps or ns.corners):
+        raise UsageError("give at least two subjects, or a sweep (--temps, --corners)")
+    osdi = ns.osdi or default_osdi_dir()
+    ws = Workspace()
+    names: dict[str, str] = {}
+    for folder, _ in items:
+        key = str(Path(folder).resolve())
+        if key not in names:
+            names[key] = ws.add(load_folder(folder, osdi))
+    if ns.versions and len(ws.folders) == 2:
+        a, b = list(ws.folders)
+        ws.set_version(b, a)
+    first_folder, first_device = items[0]
+    fname = names[str(Path(first_folder).resolve())]
+    libs = ws.folders[fname].libraries_with(str(first_device))
+    if not libs:
+        raise UsageError(f"{first_folder}: no device {first_device}")
+    session = ws.folders[fname].sessions[libs[0]]
+    corner = ns.corner or session.corner
+    sel = Selection(fname, libs[0], str(first_device), corner, _numbers(ns.param, "--param"),
+                    ns.temp)  # fmt: skip
+    subjects = [Subject()]
+    for folder, device in items[1:]:
+        f = names[str(Path(folder).resolve())]
+        subjects.append(Subject(folder=f, device=device))
+    sweep = []
+    if ns.temps:
+        sweep = temperature_sweep([float(t) for t in ns.temps.split(",")])
+    elif ns.corners:
+        sweep = corner_sweep([c.strip() for c in ns.corners.split(",") if c.strip()])
+    try:
+        link = Link(ns.geometry, ns.bias, ns.normalise)
+        cmp = Comparison(subjects, sweep, link, ns.delta)
+    except ValueError as exc:
+        raise UsageError(str(exc)) from None
+
+    def progress(fraction: float, text: str) -> None:
+        if not ns.quiet:
+            print(f"\r{100 * fraction:5.1f} % {text[:60]:60s}", end="", file=sys.stderr)
+
+    try:
+        text = compare_report(ws, sel, cmp, ns.bench, progress=progress)
+    except ValueError as exc:
+        raise UsageError(str(exc)) from None
+    if not ns.quiet:
+        print(file=sys.stderr)
+    Path(ns.output).write_text(text, encoding="utf-8", newline="\n")
+    print(f"{ns.output}: {len(subjects)} devices, {len(sweep) or 1} conditions")
     return 0
 
 
@@ -424,6 +507,40 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--osdi", help="folder with the compiled .osdi models")
     p.add_argument("--quiet", "-q", action="store_true", help="no progress output")
     p.set_defaults(func=_cmd_diff)
+    p = sub.add_parser(
+        "compare",
+        help="compare devices of one or more PDK folders and write an HTML report",
+        description="Subjects are FOLDER:DEVICE, or FOLDER for the counterpart of the first "
+        "device (same name in a version, else the best match of the class). The first device "
+        "is the reference; its geometry (--param) carries over by --geometry.",
+    )
+    p.add_argument("subjects", nargs="+", metavar="FOLDER[:DEVICE]")
+    p.add_argument("--output", "-o", required=True, help="HTML file to write")
+    p.add_argument("--param", "-p", action="append", metavar="NAME=VALUE", help="instance param")
+    p.add_argument("--corner", "-c", help="corner of the first device (default: nominal)")
+    p.add_argument("--temp", type=float, default=27.0, help="temperature in degC (default 27)")
+    p.add_argument(
+        "--geometry",
+        choices=("physical", "preset:minimum", "preset:typical", "preset:large", "own"),
+        default="physical",
+        help="same physical W/L (default), each device's preset, or its default",
+    )
+    p.add_argument(
+        "--bias",
+        choices=("scaled", "absolute"),
+        default="scaled",
+        help="bias in vdd of each device (default) or the first device's voltages",
+    )
+    p.add_argument("--normalise", action="store_true", help="per µm of W, per square, per µm²")
+    p.add_argument("--delta", choices=("none", "absolute", "relative"), default="none")
+    p.add_argument("--temps", help="temperature sweep, e.g. -40,27,125")
+    p.add_argument("--corners", help="corner sweep, e.g. tt,ff,ss")
+    p.add_argument("--versions", action="store_true",
+                   help="two folders are versions of one PDK: pair by name only")  # fmt: skip
+    p.add_argument("--bench", "-b", action="append", help="bench id (default: the standard set)")
+    p.add_argument("--osdi", help="folder with the compiled .osdi models")
+    p.add_argument("--quiet", "-q", action="store_true", help="no progress output")
+    p.set_defaults(func=_cmd_compare)
     p = sub.add_parser("selftest", help="check the installation (analytic tests, one golden case)")
     p.set_defaults(func=_cmd_selftest)
     p = sub.add_parser("scan", help="scan a PDK folder: model files, entry points, corners")

@@ -50,15 +50,26 @@ def window(app: QApplication, tmp_path: Path) -> MainWindow:
     return w
 
 
-def select(w: MainWindow, name: str) -> None:
-    for i in range(w.tree.topLevelItemCount()):
-        top = w.tree.topLevelItem(i)
-        assert top is not None
-        for j in range(top.childCount()):
-            child = top.child(j)
-            if child is not None and child.text(0) == name:
-                w.tree.setCurrentItem(child)
-                return
+def _devices(w: MainWindow) -> list:  # type: ignore[type-arg]
+    """Every device item of the tree (folder > class > device or class > device)."""
+    out = []
+    stack = [w.tree.topLevelItem(i) for i in range(w.tree.topLevelItemCount())]
+    while stack:
+        it = stack.pop(0)
+        if it is None:
+            continue
+        if it.data(0, Qt.ItemDataRole.UserRole):
+            out.append(it)
+        stack += [it.child(j) for j in range(it.childCount())]
+    return out
+
+
+def select(w: MainWindow, name: str, folder: str | None = None) -> None:
+    for it in _devices(w):
+        data = it.data(0, Qt.ItemDataRole.UserRole)
+        if data[2] == name and (folder is None or data[0] == folder):
+            w.tree.setCurrentItem(it)
+            return
     raise AssertionError(name)
 
 
@@ -129,23 +140,30 @@ def test_compare_pin_and_exports(window: MainWindow, tmp_path: Path) -> None:
     window.run_current()
     window.wait()
     panel = window.compare_panel
-    panel.mode.setCurrentText("Temperatures")
-    panel.values.setText("0, 27, 100")
-    panel.run()
+    panel.sweep_kind.setCurrentText("temperatures")
+    panel.sweep_values.setText("0, 27, 100")
+    window.run_current()
     window.wait()
     tab = window.current_tab()
     assert tab is not None and tab.result is not None
     assert tab.result.provenance["overlay"] == ["0 °C", "27 °C", "100 °C"]
-    panel.diff_box.setChecked(True)
-    panel.run()
+    assert "sweep 0 °C, 27 °C, 100 °C" in tab.history.entries[-1].label
+    panel.delta_box.setCurrentIndex(2)  # relative: Δ against the first sweep value
+    window.run_current()
     window.wait()
-    assert tab.result.provenance["difference"]
-    panel.mode.setCurrentText("Compact model")
-    panel.run()
-    assert "no alternative" in panel.status.text()
+    assert any(g.group.startswith("Δ") for g in tab.groups)
+    window.temp_box.setValue(40.0)  # the comparison is live: it stays on
+    window.run_current()
+    window.wait()
+    assert tab.result.provenance["overlay"] == ["0 °C", "27 °C", "100 °C"]
+    panel.add_model_alternative()
+    assert "no (further) alternative" in panel.status.text()
+    panel.sweep_kind.setCurrentText("none")
+    panel.delta_box.setCurrentIndex(0)
     # pin: the curves of the current bench survive a change of the device
     window.run_current()
     window.wait()
+    assert "overlay" not in tab.result.provenance
     panel.pin_current()
     assert len(panel.pins) > 0
     window.export_report(str(tmp_path / "r.html"))
@@ -284,13 +302,13 @@ def test_history_records_runs_and_steps_back(window: MainWindow) -> None:
 def test_compare_with_another_device(window: MainWindow) -> None:
     select(window, "dio_a")
     panel = window.compare_panel
-    panel.mode.setCurrentText("Other device")
-    assert panel.device_pick.isVisibleTo(panel) and not panel.values.isVisibleTo(panel)
-    # the synthetic library has one diode only: nothing to compare with
-    assert panel.device_pick.count() == 0
-    panel.run()
+    # the synthetic library has one diode and one folder: nothing to compare with
+    assert panel.add_device.count() == 0 and panel.add_folder.count() == 0
+    panel.add_fixed_device()
     assert "no other device" in panel.status.text()
-    panel.mode.setCurrentText("Temperatures")
+    panel.add_counterpart()
+    assert "open another folder" in panel.status.text()
+    assert len(panel.subjects) == 1
 
 
 def test_hicum_demo_against_its_l0_counterpart(app: QApplication, tmp_path: Path) -> None:
@@ -308,31 +326,37 @@ def test_hicum_demo_against_its_l0_counterpart(app: QApplication, tmp_path: Path
     tab = w.current_tab()
     assert tab is not None and tab.result is not None and tab.groups, tab.status.text()
     panel = w.compare_panel
-    panel.mode.setCurrentText("Other device")
-    labels = [panel.device_pick.itemText(k) for k in range(panel.device_pick.count())]
+    labels = [panel.add_device.itemText(k) for k in range(panel.add_device.count())]
     assert labels == ["npn_hicum_5t", "npn_hicum_l0"]
-    panel.device_pick.setCurrentIndex(1)
-    panel.run()
+    panel.add_device.setCurrentIndex(1)
+    panel.add_fixed_device()
+    w.run_current()
     w.wait()
     assert tab.result.provenance["overlay"] == ["npn_hicum", "npn_hicum_l0"]
     assert tab.history.entries[-1].label.startswith("compare npn_hicum / npn_hicum_l0")
+    # the fixed device stays when the selection changes; hidden subjects are not run
+    select(w, "npn_hicum_5t")
+    w.tab_widget.setCurrentWidget(w.tabs_by_bench["bjt.beta"])
+    w.run_current()
+    w.wait()
+    tab = w.current_tab()
+    assert tab is not None and tab.result is not None
+    assert tab.result.provenance["overlay"] == ["npn_hicum_5t", "npn_hicum_l0"]
+    panel.set_shown(1, False)
+    w.run_current()
+    w.wait()
+    assert "overlay" not in tab.result.provenance
+    w.close()
 
 
-def _tree_items(w: MainWindow) -> dict[str, tuple[str, str]]:
-    """``device -> (column B text, group)`` of every device in the tree."""
-    out: dict[str, tuple[str, str]] = {}
-    for i in range(w.tree.topLevelItemCount()):
-        top = w.tree.topLevelItem(i)
-        assert top is not None
-        for j in range(top.childCount()):
-            child = top.child(j)
-            assert child is not None
-            out[child.text(0)] = (child.text(1), top.text(0))
-    return out
+def _tree_items(w: MainWindow) -> dict[tuple[str, str], str]:
+    """``(folder, device) -> column "vs" text`` of every device in the tree."""
+    return {(it.data(0, Qt.ItemDataRole.UserRole)[0], it.text(0)): it.text(1) for it in _devices(w)}
 
 
 def test_pdk_version_b_in_plots_tree_and_summary(app: QApplication, tmp_path: Path) -> None:
-    """VER-PDKV-05: load B, A/B plots that stay on, Δ plots, tree badges, summary export."""
+    """VER-PDKV-05: open B as a new version, A/B plots that stay on, Δ plots, tree badges,
+    summary export."""
     from pdkinspector.core.export.report import check_self_contained
 
     from ..versions_fixture import write_versions
@@ -343,63 +367,120 @@ def test_pdk_version_b_in_plots_tree_and_summary(app: QApplication, tmp_path: Pa
     )
     w.open_folder(str(pa))
     w.wait()
-    assert not w.show_b.isEnabled() and w.tree.isColumnHidden(1)
+    assert w.version_pair() is None and w.tree.isColumnHidden(1)
     w.open_version_b(str(pb))
     w.wait()
-    assert w.version_b is not None and w.show_b.isChecked() and not w.tree.isColumnHidden(1)
+    assert w.workspace.version_of == {"pdk_b": "pdk_a"} and not w.tree.isColumnHidden(1)
+    panel = w.compare_panel
+    assert [s.kind() for s in panel.subjects] == ["selection", "counterpart"]
     items = _tree_items(w)
-    assert items["npn_hicum"][0] == "changed" and items["npn_hicum_5t"][0] == "="
-    assert items["res_gone"][0] == "missing" and items["res_new"] == ("new", "New in version B")
+    assert items[("pdk_a", "npn_hicum")] == "changed" and items[("pdk_a", "npn_hicum_5t")] == "="
+    assert items[("pdk_a", "res_gone")] == "missing" and items[("pdk_b", "res_new")] == "new"
+    assert items[("pdk_b", "npn_hicum")] == "changed"
 
-    select(w, "npn_hicum")
+    select(w, "npn_hicum", "pdk_a")
     w.tab_widget.setCurrentWidget(w.tabs_by_bench["bjt.gummel"])
     w.run_current()
     w.wait()
     tab = w.current_tab()
     assert tab is not None and tab.result is not None, tab.status.text()
-    assert {c.variant for c in tab.result.curves} == {"A", "B"}, tab.status.text()
+    assert {c.variant for c in tab.result.curves} == {"pdk_a", "pdk_b"}, tab.status.text()
     assert any(k.startswith("Δ ") for k in tab.result.scalars)
-    assert "A = pdk_a, B = pdk_b" in tab.status.text()
-    assert tab.history.entries[-1].label.endswith("A/B")
+    assert tab.history.entries[-1].label.startswith("compare pdk_a / pdk_b")
 
-    w.delta_box.setCurrentIndex(2)  # relative difference
+    panel.delta_box.setCurrentIndex(2)  # relative difference
     w.run_current()
     w.wait()
     assert any(g.group.startswith("Δ") for g in tab.groups)
 
-    select(w, "npn_hicum_l0")  # another device: the switch stays on
+    select(w, "npn_hicum_l0", "pdk_a")  # another device: the counterpart follows
     w.tab_widget.setCurrentWidget(w.tabs_by_bench["bjt.gummel"])
     w.run_current()
     w.wait()
     tab = w.current_tab()
-    assert tab is not None and tab.result is not None and w.show_b.isChecked()
-    # A, B and the Δ curves (no variant: the difference setting is still on)
-    assert {c.variant for c in tab.result.curves} == {"A", "B", ""}
+    assert tab is not None and tab.result is not None
+    assert {c.variant for c in tab.result.curves} == {"pdk_a", "pdk_b"}
+    assert any(c.group.startswith("Δ") for c in tab.result.curves)
     w.corner_box.setCurrentText("hbt_wcs")  # renamed in B
     w.run_current()
     w.wait()
-    assert "version B has no corner hbt_wcs" in tab.status.text()
+    assert "pdk_b: no corner hbt_wcs" in tab.result.notes
 
-    panel = w.versions_panel
-    assert panel.table.rowCount() == 5  # 3 changed, 1 missing, 1 new
-    panel.only_changed.setChecked(False)
-    assert panel.table.rowCount() == 8
+    vpanel = w.versions_panel
+    assert vpanel.table.rowCount() == 5  # 3 changed, 1 missing, 1 new
+    vpanel.only_changed.setChecked(False)
+    assert vpanel.table.rowCount() == 8
     out = tmp_path / "summary.html"
-    panel.export_html(str(out))
+    vpanel.export_html(str(out))
     w.wait()
-    assert panel.diff is not None and panel.diff.level == "electrical"
+    assert vpanel.diff is not None and vpanel.diff.level == "electrical"
     text = out.read_text(encoding="utf-8")
     assert check_self_contained(text) == [] and "npn_hicum" in text
 
     row = next(
         r
-        for r in range(panel.table.rowCount())
-        if panel.table.item(r, 0).text() == "res_poly"  # type: ignore[union-attr]
+        for r in range(vpanel.table.rowCount())
+        if vpanel.table.item(r, 0).text() == "res_poly"  # type: ignore[union-attr]
     )
-    panel._row_activated(row, 0)
-    assert w.device is not None and w.device.name == "res_poly"
+    vpanel._row_activated(row, 0)
+    assert w.device is not None and w.device.name == "res_poly" and w.sel_folder == "pdk_a"
 
-    w.close_version_b()
-    assert w.version_b is None and not w.show_b.isEnabled() and w.tree.isColumnHidden(1)
-    assert "res_new" not in _tree_items(w)
+    w.close_folder("pdk_b")
+    assert w.version_pair() is None and w.tree.isColumnHidden(1)
+    assert ("pdk_b", "res_new") not in _tree_items(w)
+    assert [s.kind() for s in panel.subjects] == ["selection"]
     w.close()
+
+
+DIODES_B = """\
+.lib typical
+.model dx d is=2e-14 cjo=2p vj=0.7 m=0.5
+.subckt diode_x anode cathode
+d1 anode cathode dx
+.ends
+.endl typical
+"""
+
+
+def test_devices_of_two_pdks(window: MainWindow, tmp_path: Path) -> None:
+    """VER-CMP-05: a second PDK folder, the counterpart by class, corner mapping, the
+    comparison report."""
+    from pdkinspector.core.export.report import check_self_contained
+
+    other = tmp_path / "other_pdk"
+    other.mkdir()
+    (other / "diodes.lib").write_text(DIODES_B, encoding="utf-8", newline="\n")
+    window.open_folder(str(other))
+    window.wait()
+    assert list(window.workspace.folders) == ["pdk", "other_pdk"]
+    assert window.workspace.version_of == {}  # another PDK, not a version
+    select(window, "dio_a", "pdk")
+    panel = window.compare_panel
+    folders = [panel.add_folder.itemText(k) for k in range(panel.add_folder.count())]
+    assert folders == ["other_pdk"]
+    panel.add_counterpart("other_pdk")
+    window.run_current()
+    window.wait()
+    tab = window.current_tab()
+    assert tab is not None and tab.result is not None, tab.status.text()
+    assert tab.result.provenance["overlay"] == ["dio_a (pdk)", "diode_x (other_pdk)"]
+    assert "diode_x: corner typical for tt" in tab.result.notes
+    # the user's choice of counterpart is remembered for the pair of folders
+    assert not panel.match_box.isEnabled()  # no row selected
+    panel.table.selectRow(1)
+    assert panel.match_box.isEnabled() and panel.match_box.currentData() == (
+        "diodes.lib",
+        "diode_x",
+    )
+    panel._match_chosen()
+    assert window.workspace.matches[("pdk", "dio_a", "other_pdk")] == ("diodes.lib", "diode_x")
+    assert "diode_x" in str(window.qsettings.value("matches"))
+    panel.table.selectRow(0)
+    assert not panel.match_box.isEnabled()  # the selection itself has no choice
+    out = tmp_path / "cmp.html"
+    window.export_comparison_report(str(out))
+    window.wait()
+    html = out.read_text(encoding="utf-8")
+    assert check_self_contained(html) == [] and "diode_x" in html and "<svg" in html
+    window.close_folder("other_pdk")
+    assert [s.kind() for s in panel.subjects] == ["selection"]

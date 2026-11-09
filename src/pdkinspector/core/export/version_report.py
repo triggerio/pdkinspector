@@ -13,6 +13,7 @@ import sys
 from datetime import UTC, datetime
 
 from ... import __version__
+from ..compare import merge_results
 from ..versions import (
     ADDED,
     CHANGED,
@@ -22,7 +23,6 @@ from ..versions import (
     BenchDelta,
     DeviceDiff,
     VersionDiff,
-    ab_result,
 )
 from .image import caption
 from .report import _CSS, _esc, _table, svg_of
@@ -263,7 +263,7 @@ def _bench_detail(bd: BenchDelta, plots: bool) -> str:
             + "</details>"
         )
     if plots and bd.result_a is not None and bd.result_b is not None:
-        merged = ab_result(bd.result_a, bd.result_b)
+        merged = merge_results([bd.result_a, bd.result_b], ["A", "B"])
         parts.append("<div class='plots'>")
         for group in list(merged.groups())[:MAX_GROUPS_PER_DEVICE]:
             try:

@@ -6,7 +6,13 @@ from __future__ import annotations
 
 import pytest
 
-from pdkinspector.core.compare import device_variants, max_difference, run_variants
+from pdkinspector.core.compare import (
+    Comparison,
+    Subject,
+    max_difference,
+    run_all,
+    single_workspace,
+)
 from pdkinspector.core.scan.layouts import detect_entries
 from pdkinspector.core.scan.scanner import scan_folder
 from pdkinspector.core.session import Session
@@ -58,27 +64,17 @@ def test_corners_order_the_current(session: Session) -> None:
 
 
 def test_l2_and_its_l0_counterpart_compare_as_other_devices(session: Session) -> None:
-    variants = device_variants([session], "bjt", exclude=(session, "npn_hicum"))
-    assert [v.label for v in variants] == ["npn_hicum_5t", "npn_hicum_l0"]
-    l0 = variants[1]
     settings = {"vbe": {"start": 0.55, "stop": 0.70, "points": 7}, "vce": 1.5}
-    a, b = run_variants(
-        session,
-        "npn_hicum",
-        "bjt.beta",
-        [l0.__class__("npn_hicum"), l0],
-        base_params={"selft": 0.0, "nx": 2.0},  # both devices have Nx and selft
-        settings=settings,
-    )
-    assert a.provenance["variant"] == "npn_hicum" and b.provenance["variant"] == "npn_hicum_l0"
+    # both devices have Nx and selft: they carry over to the other device
+    ws, sel = single_workspace(session, "npn_hicum", {"selft": 0.0, "nx": 2.0})
+    cmp = Comparison([Subject(), Subject(device="npn_hicum_l0")])
+    runs = run_all(ws, sel, cmp, "bjt.beta", settings)
+    assert [r.label for r in runs] == ["npn_hicum", "npn_hicum_l0"]
+    a, b = (r.result for r in runs)
+    assert a is not None and b is not None
+    assert runs[1].dut is not None and runs[1].dut.params == {"selft": 0.0, "nx": 2.0}
     # a rough counterpart: within 25 % at low current (not an extraction)
     assert max_difference(a, b)["Ic"] < 25.0
-    assert (
-        b.curve("Ic").y[-1]
-        > 1.8
-        * run_variants(
-            session, "npn_hicum_l0", "bjt.beta", [l0], base_params={"selft": 0.0}, settings=settings
-        )[0]
-        .curve("Ic")
-        .y[-1]
-    )  # Nx = 2 reached the other device
+    single = session.instantiate("npn_hicum_l0", {"selft": 0.0})
+    one = get_bench("bjt.beta").run(single, settings)
+    assert b.curve("Ic").y[-1] > 1.8 * one.curve("Ic").y[-1]  # Nx = 2 reached the other device

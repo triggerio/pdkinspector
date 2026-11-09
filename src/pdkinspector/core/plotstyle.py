@@ -42,14 +42,19 @@ def curve_styles(curves: Sequence[Curve]) -> list[tuple[int, tuple[float, ...]]]
     """(colour index, dash pattern) per curve, in the order of ``curves``.
 
     The colour index counts distinct base labels, the dash pattern distinct variants (in order
-    of first appearance; patterns repeat after :data:`DASH_PATTERNS` is exhausted).
+    of first appearance; patterns repeat after :data:`DASH_PATTERNS` is exhausted). Curves of a
+    sweep over several devices (``series`` set) get a colour per base label and series and a
+    dash pattern per device (the variant without its series).
     """
-    colours: dict[str, int] = {}
+    colours: dict[tuple[str, str], int] = {}
     variants: dict[str, int] = {}
     out: list[tuple[int, tuple[float, ...]]] = []
     for c in curves:
-        ci = colours.setdefault(c.base_label, len(colours))
-        vi = variants.setdefault(c.variant, len(variants))
+        ci = colours.setdefault((c.base_label, c.series), len(colours))
+        device = c.variant
+        if c.series and device.endswith(f", {c.series}"):
+            device = device[: -len(c.series) - 2]
+        vi = variants.setdefault(device, len(variants))
         out.append((ci, DASH_PATTERNS[vi % len(DASH_PATTERNS)]))
     return out
 

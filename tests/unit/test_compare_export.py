@@ -8,16 +8,19 @@ import numpy as np
 import pytest
 
 from pdkinspector.core.compare import (
+    Comparison,
     Pinboard,
-    Variant,
+    Run,
+    Subject,
     alternative_models,
     difference,
-    geometry_variants,
     max_difference,
     overlay,
-    parameter_variants,
-    run_variants,
-    temperature_variants,
+    parameter_sweep,
+    preset_sweep,
+    run_all,
+    single_workspace,
+    temperature_sweep,
 )
 from pdkinspector.core.export.reference import (
     SUPPORTED_BENCHES,
@@ -48,11 +51,16 @@ PARAMS = {"w": 1.0, "l": 0.15}
 
 
 # --- comparison ----------------------------------------------------------------------------
+def runs_of(session, cmp: Comparison, params=PARAMS) -> list[Run]:  # type: ignore[no-untyped-def]
+    ws, sel = single_workspace(session, NFET, params)
+    return run_all(ws, sel, cmp, "mos.id_vgs", QUICK)
+
+
 def test_temperature_overlay_and_difference(session) -> None:  # type: ignore[no-untyped-def]
-    variants = temperature_variants([-40.0, 27.0, 125.0])
-    res = run_variants(session, NFET, "mos.id_vgs", variants, base_params=PARAMS, settings=QUICK)
+    runs = runs_of(session, Comparison(sweep=temperature_sweep([-40.0, 27.0, 125.0])))
+    res = [r.result for r in runs if r.result is not None]
     assert [r.provenance["temperature_C"] for r in res] == [-40.0, 27.0, 125.0]
-    ov = overlay(res, [v.label for v in variants])
+    ov = overlay(res, [r.label for r in runs])
     ids = [c for c in ov.curves if c.y_label == "Id"]
     assert len(ids) == 3
     assert {c.family.split(",")[0] for c in ids} == {"-40 °C", "27 °C", "125 °C"}
@@ -89,12 +97,15 @@ def test_interpolates_onto_the_first_grid() -> None:
     assert np.isnan(out.curves[0].y[-1])  # outside the common range
 
 
-def test_geometry_and_parameter_variants(session) -> None:  # type: ignore[no-untyped-def]
-    g = geometry_variants(session, NFET)
-    assert [v.label.split(" ")[0] for v in g] == ["minimum", "typical", "large"]
-    p = parameter_variants("w", [1.0, 2.0])
+def test_geometry_and_parameter_sweeps(session) -> None:  # type: ignore[no-untyped-def]
+    g = runs_of(session, Comparison(sweep=preset_sweep()))
+    assert [r.label for r in g] == ["minimum", "typical", "large"]
+    presets = session.geometry_presets(NFET)
+    assert [r.dut.params for r in g] == [presets[r.label] for r in g]  # type: ignore[union-attr]
+    p = parameter_sweep("w", [1.0, 2.0])
     assert p[1].params == {"w": 2.0}
-    res = run_variants(session, NFET, "mos.id_vgs", p, base_params={"l": 0.15}, settings=QUICK)
+    runs = runs_of(session, Comparison(sweep=p), params={"l": 0.15})
+    res = [r.result for r in runs if r.result is not None]
     i1 = next(c for c in res[0].curves if c.label.startswith("Id")).y[-1]
     i2 = next(c for c in res[1].curves if c.label.startswith("Id")).y[-1]
     assert i2 == pytest.approx(2 * i1, rel=0.05)  # twice the width, twice the current
@@ -151,7 +162,7 @@ def test_curve_variant_survives_json(tmp_path) -> None:  # type: ignore[no-untyp
 
 def test_no_alternative_model_for_bsim4(session) -> None:  # type: ignore[no-untyped-def]
     assert alternative_models(session.instantiate(NFET, PARAMS)) == []
-    assert Variant("x").osdi_map == {}
+    assert Subject().osdi_map == {} and Subject().kind() == "selection"
 
 
 # --- reference netlist ---------------------------------------------------------------------

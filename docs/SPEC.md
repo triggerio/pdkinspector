@@ -17,7 +17,8 @@ and for any selected device it shows:
 
 - which physical effects the model covers and which it does not,
 - the standard DC, small-signal RF, noise and linearity characteristics,
-- comparisons between corners, temperatures, geometries and alternative models (e.g. VBIC vs. HICUM).
+- comparisons between corners, temperatures, geometries and alternative models (e.g. VBIC vs. HICUM),
+  between two versions of a PDK, and between devices of different PDKs.
 
 It does this without an external circuit simulator. All numbers must nevertheless match what a
 circuit simulator computes for the same model, bias and settings, and that agreement is measured and
@@ -30,7 +31,7 @@ published (see [VERIFICATION.md](VERIFICATION.md)).
 | UC-1 | Analog designer | Choose device type, size and bias: gm/Id, intrinsic gain, fT vs. Id, Vth, matching information. |
 | UC-2 | RF designer | fT/fmax vs. bias, NFmin/Rn/Γopt, MAG, IP3/P1dB vs. bias, passive Q. |
 | UC-3 | Model / PDK engineer | Quick QA of a model library: which effects are enabled, continuity across bin boundaries, symmetry, corner ordering, temperature behaviour. |
-| UC-4 | Anyone | Compare two PDK versions, two models of the same device, or corners, and export the result for a report. |
+| UC-4 | Anyone | Compare two PDK versions, two models of the same device, devices of different PDKs (technology choice), or corners, and export the result for a report. |
 
 **Primary user: the circuit designer (UC-1, UC-2)** — decision D-1. Default views, default plots and
 wording are chosen for designers: gm/Id, fT, NFmin, IP3 and "what does this device do at my bias".
@@ -131,7 +132,7 @@ level 9 → VBIC 1.3) are handled by an explicit mapping table per model. Unmapp
 | FR-CAT-02 | Classify each device (MOS, BJT/HBT, resistor, capacitor, other). Classification comes from the primitives inside the device (e.g. a subcircuit wrapping a PSP instance is a MOSFET), not only from its name. |
 | FR-CAT-03 | Assign terminal roles (e.g. `d g s b`, `c b e bn t`, `plus minus bn`) from names and structure. The user can override them, and overrides are stored in a per-PDK sidecar file. |
 | FR-CAT-04 | Show for each device: instance parameters with defaults, geometry limits (from bins or from the PDK), available corners, the model(s) inside, the wrapper structure (extra R/C/diodes), and file locations. |
-| FR-CAT-05 | Group devices that have alternative models (e.g. `npn13G2` VBIC vs. a HICUM variant, `psp` vs. `psp_rf`) so they can be compared directly; any device can be compared with any other device of the same class from any loaded library (FR-CMP-02). |
+| FR-CAT-05 | Group devices that have alternative models (e.g. `npn13G2` VBIC vs. a HICUM variant, `psp` vs. `psp_rf`) so they can be compared directly; any device can be compared with any other device of the same class from any open folder (FR-CMP-02). |
 
 ### 4.4 Effects inspection (FR-EFF)
 
@@ -197,13 +198,23 @@ Results are recomputed when the user changes an input, with a visible "computing
   power point whose local slopes are within ±0.1 dB/dB of 1 and 3. Results outside that condition are
   flagged.
 
-### 4.6 Comparison (FR-CMP)
+### 4.6 Comparison (FR-CMP, decision D-8)
+
+Every comparison is one model: the same bench runs for several **devices** (subjects) under at
+most one **sweep**, and the results are overlaid. A subject is the selected device, its
+counterpart in another open folder (another version of the PDK or another PDK), a fixed device of
+any open folder, or the selected device with an alternative compact model. A sweep is a list of
+corners, temperatures, geometry presets or values of one instance parameter. **Link** rules say
+how the selection's geometry and bias carry over to the other devices.
 
 | ID | Requirement |
 |----|-------------|
-| FR-CMP-01 | Overlay any plot for several corners, temperatures or geometries. |
-| FR-CMP-02 | Compare two models of the same device side by side and as a difference plot (e.g. PSP QS vs. NQS (`sg13_lv_nmos` with `rfmode` 0/1), VBIC 4T vs. 5T), and a device with another device of the same class, also from another library (e.g. VBIC vs. HICUM; shared instance parameters such as `Nx` are passed on). |
-| FR-CMP-03 | "Pin" a curve and keep it while changing settings, including after switching to another device or PDK folder (PDK version comparison). |
+| FR-CMP-01 | Overlay any plot for several devices and/or one sweep (corners, temperatures, geometry presets, values of one instance parameter), at most 12 runs. The comparison is live: it stays on while settings, tabs, corner, temperature and the selected device change; subjects that follow the selection (its counterparts, model alternatives) follow it. Corresponding curves share a colour and devices differ by line style; with several devices *and* a sweep, the colour is the sweep value and the line style the device. Optional Δ (absolute or relative) against a chosen reference device (without devices: the first sweep value) as extra plots, and Δ of every common scalar. The plot caption names the compared devices. |
+| FR-CMP-02 | Subjects: alternative compiled models of the same device (e.g. PSP QS vs. NQS, VBIC 4T vs. 5T), any device of the same class of any open folder (e.g. VBIC vs. HICUM; shared instance parameters such as `Nx` are passed on), and the counterpart of the selection in another open folder (FR-CMP-04). A subject can be hidden without removing it. |
+| FR-CMP-03 | "Pin" a curve and keep it while changing settings, including after switching to another device or folder. |
+| FR-CMP-04 | Several PDK folders can be open at the same time; each has a short name. A folder is marked as a *version* of another one when the user opens it so (or automatically when most libraries pair and most device names match); then libraries are paired by path and devices by name only (FR-PDKV). Otherwise the counterpart of a device is the device of the same name in the paired library if there is one, else the best match of the same class: polarity, nominal supply, name. The user can choose another counterpart; the choice is remembered for that pair of folders. Corners map by name, then by kind (`tt` ↔ `mos_tt` ↔ `typical`, `ff` ↔ `fast`, ...), else the nominal corner; every mapping is reported in the plot notes. |
+| FR-CMP-05 | Link rules. **Geometry:** the same physical L and W (converted through `.option scale` of each library and clamped to the other device's limits, with a note), each device's own minimum / typical / large preset, or each device's default geometry. **Bias:** bench settings written in `vdd` are evaluated with each device's supply, or the selection's absolute voltages are used for all devices. **Normalise to unit size:** size-proportional quantities (currents, conductances, capacitances, charges, current-noise PSD; resistance inversely) are divided by the unit size: MOS per µm of width, resistors per square, capacitors per µm²; classes without a unit size are left as they are, with a note. Instance parameters a device does not accept are dropped with a note. |
+| FR-CMP-06 | Export a comparison as one self-contained HTML page (as FR-EXP-03): the devices side by side (folder, library, corner, compact model, terminals, instance parameters, geometry limits, supply), which effects each compact model covers (rows matched by effect across compact models), and the standard benches of the class with overlay plots and the scalars of every device next to each other (change against the reference in %). From the GUI and with `pdkinspector compare FOLDER:DEVICE FOLDER[:DEVICE] ... -o cmp.html`. |
 
 ### 4.7 Export (FR-EXP)
 
@@ -219,7 +230,7 @@ Results are recomputed when the user changes an input, with a visible "computing
 
 | ID | Requirement |
 |----|-------------|
-| FR-GUI-01 | Layout: left — device tree (PDK → class → device); centre — plot tabs per characteristic; right — settings (geometry, bias, temperature, corner, model variant, sweep); bottom — effects, operating point, diagnostics, log. |
+| FR-GUI-01 | Layout: left — device tree (open folder → class → device; several folders can be open, FR-CMP-04); centre — plot tabs per characteristic; right — settings (geometry, bias, temperature, corner, model variant, sweep); bottom — effects, operating point, diagnostics, log. |
 | FR-GUI-02 | Plots: zoom/pan, lin/log axes, cursors with read-out, SI-prefixed units, legend, copy to clipboard. Markers that sit on a curve (placed by click or double-click, draggable along the curve) and delta markers relative to a reference marker (Δx, Δy, ratio in dB), listed in a table. Plots are at least 400 px high. |
 | FR-GUI-03 | Long computations run in a worker thread with progress and cancel. |
 | FR-GUI-04 | Every plot shows its settings (bias, temperature, corner, test-bench conditions) in a caption so a screenshot is self-explanatory. |
@@ -228,14 +239,14 @@ Results are recomputed when the user changes an input, with a visible "computing
 
 ### 4.9 PDK version comparison (FR-PDKV, decision D-7)
 
-Two releases of the same PDK are given as two folders: **A** (baseline, the opened folder) and
-**B** (candidate).
+Two releases of the same PDK are two open folders (FR-CMP-04): **A** (baseline) and **B**
+(candidate), B marked as a version of A.
 
 | ID | Requirement |
 |----|-------------|
-| FR-PDKV-01 | Load a second folder as version B. Libraries are paired by their path relative to the folder (then by file name), corners and devices by name; added, removed and changed items are listed. |
-| FR-PDKV-02 | "Show version B" overlays B on every plot of the selected device with the current settings (geometry, temperature, bench settings; the corner if B has it): A solid, B dashed, one colour per curve. Optional Δ B−A (absolute or relative) as extra plots and as Δ of every scalar. The switch stays on while settings, tabs and devices change. A device or corner missing in B, or instance parameters B does not know, are reported in the plot. |
-| FR-PDKV-03 | After B is loaded the device tree marks every device of A as identical, changed or missing in B, and lists the devices new in B. |
+| FR-PDKV-01 | Open a second folder as a new version (or have it recognised as one). Libraries are paired by their path relative to the folder (then by file name), corners and devices by name; added, removed and changed items are listed. |
+| FR-PDKV-02 | The A/B plots are a comparison (FR-CMP-01) with the counterpart in B as second device, added when B is opened: the same device, the current settings (geometry, temperature, bench settings; the corner only if B has the same name), A solid, B dashed, optional Δ B−A and Δ of every scalar, live while settings, tabs and devices change; it can be combined with a sweep (e.g. A and B at every corner). A device or corner missing in B, or instance parameters B does not know, are reported in the plot. |
+| FR-PDKV-03 | After B is opened the device tree marks every device of A as identical, changed or missing in B and every device of B as changed or new. |
 | FR-PDKV-04 | Version summary at the nominal corner, the "typical" geometry preset and 27 °C. **Files:** model files added, removed or changed (SHA-256); libraries and corners added or removed. **Model:** per device, changes of the interface (class, ports and roles, instance parameters and defaults, geometry limits), of the model and element parameters after elaboration (ranked by relative change), effects whose status changed and the effects whose rules use a changed parameter. **Electrical:** for every device whose elaborated netlist differs, the standard benches of its class on both versions: scalars A, B, Δ and the largest curve deviation, sorted by size. A device whose elaborated netlist is identical is reported identical without simulation. |
 | FR-PDKV-05 | The summary is exported as one self-contained HTML page (as FR-EXP-03) with A/B plots of the largest changes, from the GUI and with `pdkinspector diff A B -o diff.html`. |
 
@@ -283,8 +294,9 @@ Two releases of the same PDK are given as two folders: **A** (baseline, the open
 | D-2 | 2026-11-07 | Next netlist dialect after ngspice is Spectre. | The front-end is built dialect-neutral from the start (IMPLEMENTATION_PLAN §4.8); Spectre is the first post-v1 item. |
 | D-3 | 2026-11-07 | pdkInspector is open source, as long as that does not compromise the goals of this spec. Licence problems are raised with the project owner. | Licence choice: D-5. |
 | D-4 | 2026-11-07 | HICUM later. | Superseded by D-6. |
-| D-6 | 2026-11-08 | HICUM/L2 v2.4.0 and HICUM/L0 v2.1.0 are added (owner's request), compiled from the official Verilog-A like the other models. Verified with a demonstration card (ngspice's HICUM/L2 example parameter set) against ngspice's built-in HICUM/L2 v2.4.0 and against VACASK on the same OSDI. | VBIC-vs-HICUM comparison via "Other device" (FR-CMP-02); real-process comparison needs a HICUM card (not in the open PDKs). HICUM/L0 has no ngspice reference (VACASK only). |
-| D-7 | 2026-11-09 | PDK version comparison (owner's request): two folders (a git repository with two tags may follow later); the summary is computed at the nominal corner and the typical geometry only; HTML export only; no combination with the other comparison modes (corners, temperatures, ...). | FR-PDKV-01…05, VERIFICATION §3.13. |
+| D-6 | 2026-11-08 | HICUM/L2 v2.4.0 and HICUM/L0 v2.1.0 are added (owner's request), compiled from the official Verilog-A like the other models. Verified with a demonstration card (ngspice's HICUM/L2 example parameter set) against ngspice's built-in HICUM/L2 v2.4.0 and against VACASK on the same OSDI. | VBIC-vs-HICUM comparison by adding the other device to the comparison (FR-CMP-02); real-process comparison needs a HICUM card (not in the open PDKs). HICUM/L0 has no ngspice reference (VACASK only). |
+| D-7 | 2026-11-09 | PDK version comparison (owner's request): two folders (a git repository with two tags may follow later); the summary is computed at the nominal corner and the typical geometry only; HTML export only. ~~No combination with the other comparison modes~~ (superseded by D-8: the A/B plots are a comparison and combine with a sweep). | FR-PDKV-01…05, VERIFICATION §3.13. |
+| D-8 | 2026-11-09 | One comparison model for everything (owner's request: compare devices of different PDKs, consolidate the comparison modes): several folders open at once; a comparison is N devices (selection, counterparts in other folders, fixed devices, model alternatives) × at most one sweep (≤ 12 runs), live like the former "Show version B"; link rules for geometry (same physical W/L by default), bias (scaled to each device's supply by default) and optional normalisation to unit size; one Δ implementation; a comparison report and `pdkinspector compare`. Pins and the history overlay stay as they are (frozen curves). | FR-CMP-01…06 replace the former "Compare / pin" modes and the "PDK version B" box; FR-PDKV-02 becomes a comparison; VERIFICATION §3.14. |
 | D-5 | 2026-11-07 | pdkInspector licence: **GPL-3.0-or-later**. | Combination with the AGPL-3.0 model code (`bsim4v8`, `diode`, `bjt` from VACASK) is allowed by GPLv3 §13; their source ships with each release. Compatible with bundling OpenVAF-Reloaded (GPL-3.0) later. ECL-2.0 models (VBIC, R3_CMC) and LGPL PySide6 are compatible. Others cannot embed pdkInspector code in closed-source tools. |
 
 ### 8.2 Open questions

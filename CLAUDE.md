@@ -28,6 +28,10 @@ changes made during implementation), `docs/VERIFICATION.md`. Phase gates are har
   (no open PDK has a HICUM card); golden cases `hic_*` (ngspice), `hicum_*` (VACASK).
 - PDK versions (phase 12): `uv run pdkinspector diff FOLDER_A FOLDER_B -o diff.html`;
   `core/versions.py`, `core/export/version_report.py`; test fixture `tests/versions_fixture.py`
+- Comparisons (phase 13, D-8): one model, devices × one sweep with link rules
+  (`core/compare.py`), open folders / counterparts / corner mapping (`core/workspace.py`),
+  `uv run pdkinspector compare FOLDER:DEVICE FOLDER[:DEVICE] ... -o cmp.html`. A/B version plots
+  are an ordinary comparison; do not add a separate comparison path.
 - Scanner/catalogue: `uv run pdkinspector scan FOLDER`, `... list FOLDER --class mos --json`;
   `uv run python -m tools.catalog_golden` refreezes the device lists (review the diff first)
 

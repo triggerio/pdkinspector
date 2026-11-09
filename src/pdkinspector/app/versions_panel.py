@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """PDK version comparison panel (FR-PDKV-03…05): the device table of the version diff, the
-summary build and its HTML export. Loading version B and the A/B plots live in the window."""
+summary build and its HTML export. The A/B plots are a comparison with the counterpart in the
+new version (Compare panel, FR-CMP)."""
 
 from __future__ import annotations
 
@@ -40,9 +41,11 @@ class VersionsPanel(QWidget):
         super().__init__()
         self.owner = window
         self.diff: VersionDiff | None = None
-        self.label = QLabel("No version B loaded (File > Compare with PDK version...).")
+        self.label = QLabel(
+            "No version pair: open two folders of one PDK (File > Open folder as a new version...)."
+        )
         self.label.setWordWrap(True)
-        self.open_btn = QPushButton("Load version B...")
+        self.open_btn = QPushButton("Open new version...")
         self.open_btn.clicked.connect(window.choose_version_b)
         self.build_btn = QPushButton("Build summary")
         self.build_btn.setToolTip(
@@ -64,7 +67,7 @@ class VersionsPanel(QWidget):
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.table.cellDoubleClicked.connect(self._row_activated)
-        self.table.setToolTip("double-click a device to show it with version B")
+        self.table.setToolTip("double-click a device to compare it with the new version")
         lay = QVBoxLayout(self)
         lay.addLayout(row)
         lay.addWidget(self.label)
@@ -73,7 +76,7 @@ class VersionsPanel(QWidget):
 
     # --- state ------------------------------------------------------------------------------
     def update_state(self) -> None:
-        has_b = self.owner.version_b is not None
+        has_b = self.owner.version_pair() is not None
         self.build_btn.setEnabled(has_b)
         self.export_btn.setEnabled(has_b)
 
@@ -86,7 +89,7 @@ class VersionsPanel(QWidget):
                 f"A = {diff.root_a}\nB = {diff.root_b}\n{what}: {counts or 'no devices'}; "
                 f"{len(diff.files)} model files differ"
             )
-        self.label.setText(text or "No version B loaded.")
+        self.label.setText(text or "No version pair.")
         self._fill()
         self.update_state()
 
@@ -127,9 +130,10 @@ class VersionsPanel(QWidget):
         """Build the full summary in a worker; with ``path`` also write the HTML page there (an
         existing full summary is reused)."""
         w = self.owner
-        a, b = w.version_a(), w.version_b
+        pair = w.version_pair()
+        a, b = pair if pair is not None else (None, None)
         if a is None or b is None:
-            self.label.setText("Load a PDK folder and a version B first.")
+            self.label.setText("Open a PDK folder and a new version of it first.")
             return
         known = self.diff if self.diff is not None and self.diff.level == "electrical" else None
 
@@ -155,7 +159,7 @@ class VersionsPanel(QWidget):
 
     def export_html(self, path: str | None = None) -> None:
         """Write the HTML summary (FR-PDKV-05); builds the summary first if needed."""
-        if self.owner.version_b is None:
+        if self.owner.version_pair() is None:
             return
         path = (
             path

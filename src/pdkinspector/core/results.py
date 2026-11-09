@@ -31,6 +31,10 @@ class Curve:
     #: member of a comparison (variant, pin, reference simulator); the label is then
     #: "<variant>: <label of the plain curve>" and plots tell variants apart by line style
     variant: str = ""
+    #: the sweep value (corner, temperature, ...) when several devices are compared under a
+    #: sweep: the variant is then "<device>, <series>"; plots give each series its own colour
+    #: and each device its own line style
+    series: str = ""
 
     def __post_init__(self) -> None:
         self.x = np.asarray(self.x, dtype=float)

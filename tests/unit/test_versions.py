@@ -10,6 +10,13 @@ import numpy as np
 import pytest
 
 from pdkinspector.cli import main
+from pdkinspector.core.compare import (
+    Comparison,
+    Selection,
+    Subject,
+    merge_results,
+    run_comparison,
+)
 from pdkinspector.core.export.report import check_self_contained
 from pdkinspector.core.export.version_report import version_report
 from pdkinspector.core.results import BenchResult, Curve
@@ -20,17 +27,13 @@ from pdkinspector.core.versions import (
     FAILED,
     IDENTICAL,
     REMOVED,
-    PdkVersion,
     VersionDiff,
-    ab_result,
     compare_versions,
     curve_deviation,
-    load_version,
     netlist_changes,
-    pair_libraries,
-    run_ab,
     summary_benches,
 )
+from pdkinspector.core.workspace import PdkFolder, Workspace, load_folder, pair_libraries
 
 from ..conftest import OSDI_DIR
 from ..versions_fixture import VTH0_SHIFT, write_versions
@@ -40,13 +43,13 @@ HIC, MOS = "hicum/hicum_demo.lib", "mos/pdk.lib"
 
 
 @pytest.fixture(scope="module")
-def versions(tmp_path_factory: pytest.TempPathFactory) -> tuple[PdkVersion, PdkVersion]:
+def versions(tmp_path_factory: pytest.TempPathFactory) -> tuple[PdkFolder, PdkFolder]:
     pa, pb = write_versions(tmp_path_factory.mktemp("versions"))
-    return load_version(pa, OSDI_DIR, label="A"), load_version(pb, OSDI_DIR, label="B")
+    return load_folder(pa, OSDI_DIR, label="A"), load_folder(pb, OSDI_DIR, label="B")
 
 
 @pytest.fixture(scope="module")
-def model_diff(versions: tuple[PdkVersion, PdkVersion]) -> VersionDiff:
+def model_diff(versions: tuple[PdkFolder, PdkFolder]) -> VersionDiff:
     return compare_versions(*versions, level="model")
 
 
@@ -97,14 +100,14 @@ def test_planned_changes_are_found_and_nothing_else(model_diff: VersionDiff) -> 
     assert model_diff.level == "model" and all(not d.benches for d in model_diff.devices)
 
 
-def test_self_comparison_is_empty(versions: tuple[PdkVersion, PdkVersion]) -> None:
+def test_self_comparison_is_empty(versions: tuple[PdkFolder, PdkFolder]) -> None:
     a = versions[0]
     diff = compare_versions(a, a, level="electrical")
     assert diff.is_empty and not diff.files
     assert all(d.status == IDENTICAL and not d.benches for d in diff.devices)
 
 
-def test_mirror_image(versions: tuple[PdkVersion, PdkVersion], model_diff: VersionDiff) -> None:
+def test_mirror_image(versions: tuple[PdkFolder, PdkFolder], model_diff: VersionDiff) -> None:
     back = compare_versions(versions[1], versions[0], level="model")
     swap = {ADDED: REMOVED, REMOVED: ADDED}
     assert _status(back) == {n: swap.get(s, s) for n, s in _status(model_diff).items()}
@@ -123,8 +126,8 @@ def test_mirror_image(versions: tuple[PdkVersion, PdkVersion], model_diff: Versi
 
 
 def test_library_pairing_by_name_and_leftover(tmp_path: Path) -> None:
-    def version(root: str, keys: list[str]) -> PdkVersion:
-        return PdkVersion(Path(root), dict.fromkeys(keys))  # type: ignore[arg-type]
+    def version(root: str, keys: list[str]) -> PdkFolder:
+        return PdkFolder(Path(root), dict.fromkeys(keys))  # type: ignore[arg-type]
 
     a = version("a", ["x/models.lib", "corner.lib", "old.lib", "gone/one.lib", "gone2/two.lib"])
     b = version("b", ["y/models.lib", "corner.lib", "new.lib"])
@@ -147,7 +150,7 @@ def test_netlist_changes_ignore_round_off_and_rank_by_size() -> None:
 
 # --- VER-PDKV-02: the identical shortcut is sound -------------------------------------------------
 def test_identical_devices_simulate_identically(
-    versions: tuple[PdkVersion, PdkVersion], model_diff: VersionDiff
+    versions: tuple[PdkFolder, PdkFolder], model_diff: VersionDiff
 ) -> None:
     a, b = versions
     same = [d for d in model_diff.devices if d.status == IDENTICAL]
@@ -169,7 +172,7 @@ def test_identical_devices_simulate_identically(
 
 # --- VER-PDKV-03: electrical level ----------------------------------------------------------------
 @pytest.fixture(scope="module")
-def electrical(versions: tuple[PdkVersion, PdkVersion]) -> VersionDiff:
+def electrical(versions: tuple[PdkFolder, PdkFolder]) -> VersionDiff:
     return compare_versions(*versions, level="electrical", devices=[NFET, "npn_hicum", "res_poly"])
 
 
@@ -214,43 +217,57 @@ def test_curve_deviation_linear_and_log() -> None:
     assert math.isnan(curve_deviation(a, Curve("I", x + 5.0, x)))  # no common x range
 
 
-def test_ab_result_overlay_delta_and_scalars() -> None:
+def test_ab_merge_overlay_delta_and_scalars() -> None:
     x = np.linspace(0.0, 1.0, 5)
     ra = BenchResult("b", "bench", curves=[Curve("Id", x, x, group="Id")])
     rb = BenchResult("b", "bench", curves=[Curve("Id", x, 1.1 * x, group="Id")])
     ra.add_scalar("gm", 2.0, "S")
     rb.add_scalar("gm", 2.2, "S")
-    out = ab_result(ra, rb)
+    out = merge_results([ra, rb], ["A", "B"])
     assert {c.variant for c in out.curves} == {"A", "B"} and len(out.groups()) == 1
     assert (
         out.scalars["Δ gm"].value == pytest.approx(0.2)
         and "+10 %" in out.scalars["Δ gm"].description
     )
-    rel = ab_result(ra, rb, delta="relative")
+    rel = merge_results([ra, rb], ["A", "B"], delta="relative")
     assert len(rel.groups()) == 2
     dc = next(c for c in rel.curves if c.group.startswith("Δ"))
     assert dc.y_unit == "%" and np.allclose(dc.y[1:], 10.0)
-    same = ab_result(ra, ra, delta="absolute")
+    same = merge_results([ra, ra], ["A", "B"], delta="absolute")
     assert same.scalars["Δ gm"].value == 0.0
     assert np.all(next(c for c in same.curves if c.group.startswith("Δ")).y == 0.0)
     with pytest.raises(ValueError):
-        ab_result(ra, rb, delta="log")
+        merge_results([ra, rb], ["A", "B"], delta="log")
 
 
-def test_run_ab_overlays_and_reports_what_b_lacks(versions: tuple[PdkVersion, PdkVersion]) -> None:
-    a, b = versions
-    sa = a.session(MOS)
-    assert sa is not None
-    res = run_ab(a, b, sa, NFET, "mos.op", {"w": 1.0, "l": 0.15}, 27.0)
+def version_workspace(versions: tuple[PdkFolder, PdkFolder]) -> Workspace:
+    ws = Workspace()
+    for f in versions:
+        ws.add(f)
+    ws.set_version("B", "A")
+    return ws
+
+
+def test_ab_plots_are_a_comparison_with_the_counterpart(
+    versions: tuple[PdkFolder, PdkFolder],
+) -> None:
+    """FR-PDKV-02 as a comparison: the counterpart in B by name, B's gaps are reported."""
+    ws = version_workspace(versions)
+    cmp = Comparison([Subject(), Subject(folder="B")])
+
+    def run(key: str, device: str, bench: str, corner: str | None = None, **p: float):  # type: ignore[no-untyped-def]
+        s = ws.folders["A"].session(key, corner)
+        assert s is not None
+        return run_comparison(ws, Selection("A", key, device, s.corner, dict(p)), cmp, bench)
+
+    res = run(MOS, NFET, "mos.op", w=1.0, l=0.15)
     assert {c.variant for c in res.curves} <= {"A", "B"} and "Δ Id" in res.scalars
-    assert res.notes[0] == "A = pdk_a, B = pdk_b"
-    gone = run_ab(a, b, sa, "res_gone", "res.r_vs_v", {}, 27.0)
-    assert gone.notes[0] == "version B: res_gone is not in version B"
+    assert res.notes[0] == "compared: A / B"
+    gone = run(MOS, "res_gone", "res.r_vs_v")
+    assert gone.notes[0] == "B: res_gone is not in this version"
     assert not any(c.variant for c in gone.curves)
-    hic = a.session(HIC, "hbt_wcs")
-    assert hic is not None
-    wcs = run_ab(a, b, hic, "npn_hicum", "bjt.op", {}, 27.0)
-    assert wcs.notes[0] == "version B: version B has no corner hbt_wcs"
+    wcs = run(HIC, "npn_hicum", "bjt.op", "hbt_wcs")
+    assert wcs.notes[0] == "B: no corner hbt_wcs"
 
 
 # --- VER-PDKV-04: HTML summary and CLI -------------------------------------------------------
@@ -272,15 +289,15 @@ def test_failed_devices_in_both_versions_do_not_count_as_change(tmp_path: Path) 
     for side in ("a", "b"):
         (tmp_path / side).mkdir()
         (tmp_path / side / "x.lib").write_text(lib, encoding="utf-8", newline="\n")
-    a = load_version(tmp_path / "a", OSDI_DIR)
-    b = load_version(tmp_path / "b", OSDI_DIR)
+    a = load_folder(tmp_path / "a", OSDI_DIR)
+    b = load_folder(tmp_path / "b", OSDI_DIR)
     diff = compare_versions(a, b, level="model")
     (d,) = diff.devices
     assert d.status == FAILED and d.failed_side == "both" and diff.is_empty
     assert d.summary().startswith("fails in A and B")
 
 
-def test_cli_diff(versions: tuple[PdkVersion, PdkVersion], tmp_path: Path, capsys) -> None:  # type: ignore[no-untyped-def]
+def test_cli_diff(versions: tuple[PdkFolder, PdkFolder], tmp_path: Path, capsys) -> None:  # type: ignore[no-untyped-def]
     a, b = versions
     out = tmp_path / "diff.html"
     code = main(["diff", str(a.root), str(b.root), "-o", str(out), "-q", "--level", "model"])

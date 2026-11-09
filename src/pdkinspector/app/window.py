@@ -23,7 +23,6 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import (
     QApplication,
-    QCheckBox,
     QComboBox,
     QDockWidget,
     QDoubleSpinBox,
@@ -50,6 +49,7 @@ from PySide6.QtWidgets import (
 
 from .. import __version__
 from ..core.catalog.catalog import Device
+from ..core.compare import Selection, Subject, run_comparison, subject_labels
 from ..core.export.data import write_csv, write_json
 from ..core.export.image import save_plot
 from ..core.export.reference import ReferenceExportError, reference_netlist
@@ -58,22 +58,12 @@ from ..core.netlist.expr import evaluate_text
 from ..core.paths import default_osdi_dir, default_reference_dir, validation_report
 from ..core.reference import ReferenceStore
 from ..core.results import BenchResult
-from ..core.scan.layouts import EntryPoint, detect_entries
-from ..core.scan.scanner import CancelToken, ScanCache, ScanLimits, default_cache_path, scan_folder
+from ..core.scan.layouts import EntryPoint
+from ..core.scan.scanner import CancelToken, ScanCache, default_cache_path
 from ..core.session import Session, SessionError
 from ..core.testbench import benches_for, get_bench
-from ..core.versions import (
-    ADDED,
-    CHANGED,
-    DELTA_MODES,
-    IDENTICAL,
-    REMOVED,
-    PdkVersion,
-    VersionDiff,
-    compare_versions,
-    load_version,
-    run_ab,
-)
+from ..core.versions import ADDED, CHANGED, IDENTICAL, REMOVED, VersionDiff, compare_versions
+from ..core.workspace import PdkFolder, Workspace, counterpart, load_folder, looks_like_version
 from .compare_panel import ComparePanel
 from .effects_panel import EffectsPanel
 from .plots import BenchTab
@@ -89,15 +79,17 @@ CLASS_LABELS = {
     "other": "Other",
 }
 GEOMETRY_PARAMS = ("l", "w", "nf", "m")
-#: text and colour of a device's status in version B (tree column "B")
+#: text and colour of a device's status in the other version (tree column "vs")
 B_BADGES = {
     IDENTICAL: ("=", "#2e7d32"),
     CHANGED: ("changed", "#ef6c00"),
     REMOVED: ("missing", "#b00020"),
+    ADDED: ("new", "#1565c0"),
     "failed": ("failed", "#b00020"),
 }
-DELTA_LABELS = ("no Δ", "Δ B−A absolute", "Δ B−A relative (%)")
 DEBOUNCE_MS = 300
+#: bench results kept for comparisons (a run that is part of several comparisons runs once)
+RUN_CACHE_SIZE = 300
 
 
 class _LogHandler(logging.Handler):
@@ -124,14 +116,13 @@ class MainWindow(QMainWindow):
         self.reference = ReferenceStore(reference_dir or default_reference_dir())
         self.qsettings = settings or QSettings("pdkInspector", "pdkInspector")
         self.pool = QThreadPool.globalInstance()
-        self.sessions: dict[str, Session] = {}  # entry file -> session of its nominal corner
-        self.session: Session | None = None
+        self.workspace = Workspace()  # the open PDK folders
+        self.session: Session | None = None  # the selected device's library at its corner
         self.device: Device | None = None
-        self.entry_of_device: dict[str, str] = {}
-        self.folder: str | None = None  # the opened folder: version A of a version comparison
-        self._version_a: PdkVersion | None = None
-        self.version_b: PdkVersion | None = None
-        self.version_diff: VersionDiff | None = None
+        self.sel_folder: str | None = None  # folder name and library key of the selection
+        self.sel_key: str | None = None
+        self.version_diff: VersionDiff | None = None  # of the version pair of the workspace
+        self.run_cache: dict[str, BenchResult] = {}
         self.tabs_by_bench: dict[str, BenchTab] = {}
         self.bench_texts: dict[str, str] = {}
         self.active: list[TaskRunner] = []
@@ -149,13 +140,15 @@ class MainWindow(QMainWindow):
     # --- construction -------------------------------------------------------------------------
     def _build_ui(self) -> None:
         self.tree = QTreeWidget()
-        self.tree.setHeaderLabels(["Device", "B"])
+        self.tree.setHeaderLabels(["Device", "vs"])
         self.tree.setColumnHidden(1, True)
+        self.tree.headerItem().setToolTip(1, "status of the device in the other version")
         self.tree.itemSelectionChanged.connect(self._device_selected)
         left = QWidget()
         lv = QVBoxLayout(left)
         row = QHBoxLayout()
         open_btn = QPushButton("Open PDK folder...")
+        open_btn.setToolTip("adds a folder; several folders (PDKs or versions) can be open")
         open_btn.clicked.connect(self.choose_folder)
         row.addWidget(open_btn)
         lv.addLayout(row)
@@ -216,22 +209,6 @@ class MainWindow(QMainWindow):
         self.overlay_btn.setEnabled(len(self.reference) > 0)
         self.overlay_btn.toggled.connect(lambda _: self._redraw_current())
         rv.addWidget(self.overlay_btn)
-        vbox = QGroupBox("PDK version B")
-        vform = QFormLayout(vbox)
-        self.b_label = QLabel("not loaded")
-        self.b_label.setWordWrap(True)
-        self.show_b = QCheckBox("Show version B in the plots")
-        self.show_b.setToolTip("A solid, B dashed; the same settings for both versions")
-        self.show_b.setEnabled(False)
-        self.show_b.toggled.connect(lambda _: self.schedule_run())
-        self.delta_box = QComboBox()
-        self.delta_box.addItems(DELTA_LABELS)
-        self.delta_box.setToolTip("extra plots with the difference B − A")
-        self.delta_box.currentIndexChanged.connect(lambda _: self.schedule_run())
-        vform.addRow(self.b_label)
-        vform.addRow(self.show_b)
-        vform.addRow("Difference", self.delta_box)
-        rv.addWidget(vbox)
 
         split = QSplitter()
         split.addWidget(left)
@@ -255,7 +232,7 @@ class MainWindow(QMainWindow):
         )
         bottom.addTab(self.effects_panel, "Effects")
         self.compare_panel = ComparePanel(self)
-        bottom.addTab(self.compare_panel, "Compare / pin")
+        bottom.addTab(self.compare_panel, "Compare")
         self.versions_panel = VersionsPanel(self)
         bottom.addTab(self.versions_panel, "PDK versions")
         bottom.addTab(self.log, "Log")
@@ -279,14 +256,17 @@ class MainWindow(QMainWindow):
         file_menu.addAction(act)
         self.recent_menu = file_menu.addMenu("Open &recent")
         self._refresh_recent()
-        file_menu.addSeparator()
-        act_b = QAction("Compare with PDK &version (folder B)...", self)
+        act_b = QAction("Open folder as a new &version of the selected one...", self)
+        act_b.setToolTip("pairs libraries and devices by name and compares the two versions")
         act_b.triggered.connect(self.choose_version_b)
         file_menu.addAction(act_b)
-        self.close_b_act = QAction("Close version B", self)
-        self.close_b_act.setEnabled(False)
-        self.close_b_act.triggered.connect(self.close_version_b)
-        file_menu.addAction(self.close_b_act)
+        self.close_act = QAction("&Close the selected folder", self)
+        self.close_act.triggered.connect(lambda: self.close_folder())
+        file_menu.addAction(self.close_act)
+        file_menu.addSeparator()
+        act_cmp = QAction("Export &comparison report (HTML)...", self)
+        act_cmp.triggered.connect(lambda: self.export_comparison_report())
+        file_menu.addAction(act_cmp)
         act_sum = QAction("Export PDK &version summary (HTML)...", self)
         act_sum.triggered.connect(lambda: self.versions_panel.export_html())
         file_menu.addAction(act_sum)
@@ -426,94 +406,145 @@ class MainWindow(QMainWindow):
         for _ in range(5):
             QApplication.processEvents()
 
-    # --- folder / catalogue -------------------------------------------------------------------
+    # --- folders / catalogue ------------------------------------------------------------------
     def choose_folder(self) -> None:
-        path = QFileDialog.getExistingDirectory(self, "Select the PDK folder")
+        path = QFileDialog.getExistingDirectory(self, "Select a PDK folder")
         if path:
             self.open_folder(path)
 
-    def open_folder(self, path: str) -> None:
+    def open_folder(self, path: str, *, version_of: str | None = None) -> None:
+        """Add the folder ``path`` to the workspace (an open folder with the same root is
+        reloaded). With ``version_of`` (a folder name) it is a new version of that folder;
+        otherwise a folder that looks like a version of an open one becomes one."""
         osdi = self.osdi_dir
 
         def task(progress, token):  # type: ignore[no-untyped-def]
-            progress(0.0, "scanning...")
-            res = scan_folder(
-                path, ScanLimits(), cancel=token, cache=ScanCache(default_cache_path())
+            return load_folder(
+                path,
+                osdi,
+                progress=progress,
+                cancel=token,
+                scan_cache=ScanCache(default_cache_path()),
             )
-            entries = [e for e in detect_entries(res) if e.kind == "corner-library"]
-            sessions: dict[str, Session] = {}
-            cache: dict = {}
-            for k, e in enumerate(entries):
-                progress(0.1 + 0.9 * k / max(len(entries), 1), f"reading {e.path.name}...")
-                token_check(token)
-                s = Session(e, osdi_dir=osdi, parse_cache=cache)
-                _ = s.catalog  # build in this thread
-                sessions[str(e.path)] = s
-            return path, res, sessions
 
         self.folder_label.setText(f"scanning {path} ...")
-        self.start(task, self._folder_loaded, busy="scanning...")
+        self.start(task, lambda f: self._folder_loaded(f, version_of), busy="scanning...")
 
-    def _folder_loaded(self, payload: Any) -> None:
-        path, res, sessions = payload
-        self.sessions = sessions
-        self.folder = path
-        self._version_a = None
-        self._remember(path)
-        n = sum(len(s.catalog.listed()) for s in sessions.values())
-        self.folder_label.setText(
-            f"{path}\n{len(res.files)} files, {len(sessions)} libraries, {n} devices"
-            + (f", {len(res.skipped)} skipped" if res.skipped else "")
-        )
+    def _folder_loaded(self, folder: PdkFolder, version_of: str | None = None) -> None:
+        ws = self.workspace
+        name = ws.add(folder)
+        self._remember(str(folder.root))
+        self.run_cache.clear()
+        self._restore_matches()
+        baseline = version_of
+        if baseline is None and name not in ws.version_of:
+            baseline = next(
+                (
+                    n
+                    for n, f in ws.folders.items()
+                    if n != name and n not in ws.version_of and looks_like_version(f, folder)
+                ),
+                None,
+            )
+        if baseline is not None and baseline in ws.folders:
+            ws.set_version(name, baseline)
+            if not any(s.folder == name and s.device is None for s in self.compare_panel.subjects):
+                self.compare_panel.subjects.append(Subject(folder=name))
+        self._show_folders()
         self._fill_tree()
-        self.statusBar().showMessage(f"{n} devices", 5000)
-        if self.version_b is not None:
+        self.compare_panel.refresh()
+        self.statusBar().showMessage(f"{name}: {folder.device_count()} devices", 5000)
+        if ws.version_pair() is not None:
             self._quick_version_diff()
+        elif self.version_diff is not None:
+            self.set_version_diff(None)
+        self.schedule_run()
+
+    def _show_folders(self) -> None:
+        ws = self.workspace
+        lines = []
+        for name, f in ws.folders.items():
+            files = len(f.scan.files) if f.scan is not None else 0
+            extra = f", version of {ws.version_of[name]}" if name in ws.version_of else ""
+            lines.append(
+                f"{name}: {len(f.sessions)} libraries, {f.device_count()} devices"
+                + (f", {files} files" if files else "")
+                + extra
+            )
+        self.folder_label.setText("\n".join(lines) or "no folder")
+
+    def close_folder(self, name: str | None = None) -> None:
+        """Close folder ``name`` (default: the selected device's folder)."""
+        ws = self.workspace
+        name = name or self.sel_folder or (list(ws.folders)[-1] if ws.folders else None)
+        if name is None or name not in ws.folders:
+            return
+        ws.remove(name)
+        self.run_cache.clear()
+        self.compare_panel.remove_folder(name)
+        if self.sel_folder == name:
+            self.session = self.device = None
+            self.sel_folder = self.sel_key = None
+            self.tab_widget.clear()
+            self.tabs_by_bench.clear()
+            self.device_label.setText("-")
+        if ws.version_pair() is None:
+            self.version_diff = None
+            self.versions_panel.show_diff(None)
+        self._show_folders()
+        self._fill_tree()
+        self.compare_panel.refresh()
+        self.versions_panel.update_state()
+        self.schedule_run()
 
     def _fill_tree(self) -> None:
         current = self.tree.currentItem()
         selected = current.data(0, Qt.ItemDataRole.UserRole) if current is not None else None
         self.tree.blockSignals(True)
         self.tree.clear()
-        self.entry_of_device.clear()
-        groups: dict[str, QTreeWidgetItem] = {}
-        badges = self._b_statuses()
+        ws = self.workspace
+        badges = self._version_badges()
         reselect: QTreeWidgetItem | None = None
-        for key, session in self.sessions.items():
-            rel = self.version_a().key_of(session) if self.folder else key  # type: ignore[union-attr]
-            for dev in session.catalog.listed(show_helpers=self.helpers_act.isChecked()):
-                parent = groups.get(dev.device_class)
-                if parent is None:
-                    parent = QTreeWidgetItem([CLASS_LABELS.get(dev.device_class, dev.device_class)])
-                    groups[dev.device_class] = parent
-                    self.tree.addTopLevelItem(parent)
-                item = QTreeWidgetItem([dev.name])
-                item.setData(0, Qt.ItemDataRole.UserRole, (key, dev.name))
-                roles = " ".join(f"{p}={r}" for p, r in dev.roles.items())
-                item.setToolTip(0, f"{dev.name}\nports: {roles}\n{Path(key).name}")
-                status = badges.get((rel, dev.name))
-                if status is not None:
-                    text, colour = B_BADGES.get(status[0], (status[0], "#000000"))
-                    item.setText(1, text)
-                    item.setForeground(1, QBrush(QColor(colour)))
-                    item.setToolTip(1, status[1])
-                parent.addChild(item)
-                if selected == (key, dev.name):
-                    reselect = item
-        for g in groups.values():
-            g.sortChildren(0, Qt.SortOrder.AscendingOrder)
-        self.tree.sortItems(0, Qt.SortOrder.AscendingOrder)
-        new = [
-            d for d in (self.version_diff.devices if self.version_diff else ()) if d.status == ADDED
-        ]
-        if new:  # devices only in version B: listed, not selectable
-            top = QTreeWidgetItem(["New in version B", f"{len(new)}"])
-            for d in sorted(new, key=lambda d: d.name):
-                child = QTreeWidgetItem([d.name, "new"])
-                child.setToolTip(0, f"{d.name} ({d.device_class}) exists only in version B")
-                child.setFlags(child.flags() & ~Qt.ItemFlag.ItemIsSelectable)
-                top.addChild(child)
-            self.tree.addTopLevelItem(top)
+        multi = len(ws.folders) > 1
+        for fname, folder in ws.folders.items():
+            top: QTreeWidgetItem | None = None
+            if multi:
+                extra = f"  (version of {ws.version_of[fname]})" if fname in ws.version_of else ""
+                top = QTreeWidgetItem([fname + extra])
+                top.setToolTip(0, str(folder.root))
+                self.tree.addTopLevelItem(top)
+            groups: dict[str, QTreeWidgetItem] = {}
+            for key, session in folder.sessions.items():
+                for dev in session.catalog.listed(show_helpers=self.helpers_act.isChecked()):
+                    parent = groups.get(dev.device_class)
+                    if parent is None:
+                        label = CLASS_LABELS.get(dev.device_class, dev.device_class)
+                        parent = QTreeWidgetItem([label])
+                        groups[dev.device_class] = parent
+                        if top is not None:
+                            top.addChild(parent)
+                        else:
+                            self.tree.addTopLevelItem(parent)
+                    item = QTreeWidgetItem([dev.name])
+                    data = (fname, key, dev.name)
+                    item.setData(0, Qt.ItemDataRole.UserRole, data)
+                    roles = " ".join(f"{p}={r}" for p, r in dev.roles.items())
+                    item.setToolTip(0, f"{dev.name}\nports: {roles}\n{fname}: {Path(key).name}")
+                    status = badges.get(data)
+                    if status is not None:
+                        text, colour = B_BADGES.get(status[0], (status[0], "#000000"))
+                        item.setText(1, text)
+                        item.setForeground(1, QBrush(QColor(colour)))
+                        item.setToolTip(1, status[1])
+                    parent.addChild(item)
+                    if selected == data:
+                        reselect = item
+            for g in groups.values():
+                g.sortChildren(0, Qt.SortOrder.AscendingOrder)
+            if top is not None:
+                top.sortChildren(0, Qt.SortOrder.AscendingOrder)
+        if not multi:
+            self.tree.sortItems(0, Qt.SortOrder.AscendingOrder)
         self.tree.setColumnHidden(1, self.version_diff is None)
         self.tree.expandAll()
         if reselect is not None:
@@ -521,87 +552,84 @@ class MainWindow(QMainWindow):
         self.tree.blockSignals(False)
         self.tree.resizeColumnToContents(0)
 
-    def _b_statuses(self) -> dict[tuple[str, str], tuple[str, str]]:
-        """``(library key in A, device) -> (status in B, one-line summary)``."""
-        if self.version_diff is None:
+    def _version_badges(self) -> dict[tuple[str, str, str], tuple[str, str]]:
+        """``(folder, library key, device) -> (status, one-line summary)`` for both folders of
+        the version pair (devices of the candidate that are new are marked "new")."""
+        pair = self.workspace.version_pair()
+        if self.version_diff is None or pair is None:
             return {}
-        return {
-            (d.library, d.name): (d.status, d.summary())
-            for d in self.version_diff.devices
-            if d.status != ADDED
-        }
+        a, b = pair
+        fa, fb = self.workspace.folders[a], self.workspace.folders[b]
+        out: dict[tuple[str, str, str], tuple[str, str]] = {}
+        for d in self.version_diff.devices:
+            if d.status == ADDED:
+                out[(b, d.library, d.name)] = (d.status, f"{d.name} is new in {b}")
+                continue
+            out[(a, d.library, d.name)] = (d.status, d.summary())
+            kb = counterpart(fa, fb, d.library)
+            if kb is not None and d.status != REMOVED:
+                out[(b, kb, d.name)] = (d.status, d.summary())
+        return out
 
-    # --- PDK version B (FR-PDKV) ---------------------------------------------------------------
-    def version_a(self) -> PdkVersion | None:
-        """The opened folder as version A of a version comparison."""
-        if self.folder is None:
+    def _restore_matches(self) -> None:
+        """The user's earlier counterpart choices for the open folders (QSettings)."""
+        try:
+            stored = json.loads(str(self.qsettings.value("matches", "{}")))
+        except ValueError:
+            stored = {}
+        roots = {str(Path(f.root).resolve()): n for n, f in self.workspace.folders.items()}
+        for k, v in stored.items():
+            ra, dev, rb = k.split("|")
+            if ra in roots and rb in roots:
+                key, name = v.split("|")
+                self.workspace.matches[(roots[ra], dev, roots[rb])] = (key, name)
+
+    def remember_match(self, folder: str, device: str, other: str, choice: tuple[str, str]) -> None:
+        """The user's counterpart of ``device`` in folder ``other`` (kept across sessions)."""
+        ws = self.workspace
+        ws.matches[(folder, device, other)] = tuple(choice)  # type: ignore[assignment]
+        try:
+            stored = json.loads(str(self.qsettings.value("matches", "{}")))
+        except ValueError:
+            stored = {}
+        ra = str(Path(ws.folders[folder].root).resolve())
+        rb = str(Path(ws.folders[other].root).resolve())
+        stored[f"{ra}|{device}|{rb}"] = f"{choice[0]}|{choice[1]}"
+        self.qsettings.setValue("matches", json.dumps(stored))
+
+    # --- versions of a PDK (FR-PDKV) ------------------------------------------------------------
+    def version_pair(self) -> tuple[PdkFolder, PdkFolder] | None:
+        """(baseline, candidate) folders of the version pair of the workspace."""
+        pair = self.workspace.version_pair()
+        if pair is None:
             return None
-        if self._version_a is None:
-            self._version_a = PdkVersion.from_sessions(self.folder, self.sessions.values(), "A")
-        return self._version_a
+        return self.workspace.folders[pair[0]], self.workspace.folders[pair[1]]
 
     def choose_version_b(self) -> None:
-        path = QFileDialog.getExistingDirectory(self, "Select the folder of PDK version B")
+        path = QFileDialog.getExistingDirectory(self, "Select the folder of the new version")
         if path:
             self.open_version_b(path)
 
     def open_version_b(self, path: str) -> None:
-        """Load ``path`` as version B and compare it quickly with A (no simulation)."""
-        osdi = self.osdi_dir
-
-        def task(progress, token):  # type: ignore[no-untyped-def]
-            b = load_version(
-                path,
-                osdi,
-                label="B",
-                progress=lambda f, t: progress(0.5 * f, t),
-                cancel=token,
-                scan_cache=ScanCache(default_cache_path()),
-            )
-            return b, self._quick_diff_task(b)(progress, token)
-
-        def done(payload: Any) -> None:
-            self.version_b, diff = payload
-            self.b_label.setText(f"{path}\n{len(self.version_b.sessions)} libraries")
-            self.show_b.setEnabled(True)
-            self.close_b_act.setEnabled(True)
-            self.set_version_diff(diff)
-            self.show_b.setChecked(True)
-
-        self.start(task, done, busy=f"loading version B from {path} ...")
-
-    def _quick_diff_task(self, b: PdkVersion) -> Any:
-        a = self.version_a()
-
-        def task(progress, token):  # type: ignore[no-untyped-def]
-            if a is None:
-                return None
-            return compare_versions(
-                a,
-                b,
-                level="model",
-                effects=False,
-                progress=lambda f, t: progress(0.5 + 0.5 * f, f"comparing {t}"),
-                cancel=token,
-            )
-
-        return task
+        """Open ``path`` as a new version of the selected device's folder (or the first one)."""
+        baseline = self.sel_folder or next(iter(self.workspace.folders), None)
+        if baseline is None:
+            self.statusBar().showMessage("open the baseline folder first", 5000)
+            return
+        self.open_folder(path, version_of=baseline)
 
     def _quick_version_diff(self) -> None:
-        if self.version_b is not None:
-            self.start(
-                self._quick_diff_task(self.version_b),
-                self.set_version_diff,
-                busy="comparing with version B ...",
+        pair = self.version_pair()
+        if pair is None:
+            return
+        a, b = pair
+
+        def task(progress, token):  # type: ignore[no-untyped-def]
+            return compare_versions(
+                a, b, level="model", effects=False, progress=progress, cancel=token
             )
 
-    def close_version_b(self) -> None:
-        self.version_b = None
-        self.show_b.setChecked(False)
-        self.show_b.setEnabled(False)
-        self.close_b_act.setEnabled(False)
-        self.b_label.setText("not loaded")
-        self.set_version_diff(None)
+        self.start(task, self.set_version_diff, busy="comparing the two versions ...")
 
     def set_version_diff(self, diff: VersionDiff | None) -> None:
         self.version_diff = diff
@@ -609,40 +637,70 @@ class MainWindow(QMainWindow):
         self._fill_tree()
 
     def show_device_with_b(self, library: str, name: str) -> None:
-        """Select device ``name`` of library ``library`` (key in A) and show it with version B."""
-        a = self.version_a()
-        for i in range(self.tree.topLevelItemCount()):
-            top = self.tree.topLevelItem(i)
-            for j in range(top.childCount() if top is not None else 0):
-                child = top.child(j)  # type: ignore[union-attr]
-                if child is None:
-                    continue
-                data = child.data(0, Qt.ItemDataRole.UserRole)
-                if not data or data[1] != name or a is None:
-                    continue
-                if a.key_of(self.sessions[data[0]]) == library:
-                    self.show_b.setChecked(True)
-                    self.tree.setCurrentItem(child)
-                    return
-        self.statusBar().showMessage(f"{name} is not in version A", 5000)
+        """Select device ``name`` of library ``library`` of the baseline and compare it with
+        its counterpart in the new version."""
+        pair = self.workspace.version_pair()
+        if pair is None:
+            return
+        a, b = pair
+        item = self._find_item((a, library, name))
+        if item is None:
+            self.statusBar().showMessage(f"{name} is not in {a}", 5000)
+            return
+        panel = self.compare_panel
+        k = next(
+            (k for k, s in enumerate(panel.subjects) if s.folder == b and s.device is None), None
+        )
+        if k is None:
+            panel.subjects.append(Subject(folder=b))
+        else:
+            panel.subjects[k] = Subject(folder=b)
+        self.tree.setCurrentItem(item)
+        panel.refresh()
 
-    def _ab_mode(self) -> tuple[PdkVersion, PdkVersion, str] | None:
-        a = self.version_a()
-        if not self.show_b.isChecked() or self.version_b is None or a is None:
-            return None
-        return a, self.version_b, DELTA_MODES[self.delta_box.currentIndex()]
+    def _find_item(self, data: tuple[str, str, str]) -> QTreeWidgetItem | None:
+        stack = [self.tree.topLevelItem(i) for i in range(self.tree.topLevelItemCount())]
+        while stack:
+            it = stack.pop()
+            if it is None:
+                continue
+            if it.data(0, Qt.ItemDataRole.UserRole) == data:
+                return it
+            stack += [it.child(j) for j in range(it.childCount())]
+        return None
 
     # --- device selection ------------------------------------------------------------------
+    def selection(self) -> Selection | None:
+        """The selected device with the entered geometry, corner and temperature."""
+        if self.session is None or self.device is None or self.sel_folder is None:
+            return None
+        try:
+            params = self.instance_params()
+        except Exception:
+            params = {}
+        assert self.sel_key is not None
+        return Selection(
+            self.sel_folder,
+            self.sel_key,
+            self.device.name,
+            self.session.corner,
+            params,
+            float(self.temp_box.value()),
+        )
+
     def _device_selected(self) -> None:
         items = self.tree.selectedItems()
         data = items[0].data(0, Qt.ItemDataRole.UserRole) if items else None
         if not data:
             return
-        key, name = data
-        base = self.sessions[key]
+        fname, key, name = data
+        base = self.workspace.folders[fname].sessions[key]
+        self.sel_folder, self.sel_key = fname, key
         self.session = base
         self.device = base.catalog.devices[name]
-        self.device_label.setText(f"{name}\n[{CLASS_LABELS.get(self.device.device_class, '')}]")
+        self.device_label.setText(
+            f"{name}\n[{CLASS_LABELS.get(self.device.device_class, '')}, {fname}]"
+        )
         self.corner_box.blockSignals(True)
         self.corner_box.clear()
         corners = base.entry.corners or base.entry.sections
@@ -651,14 +709,17 @@ class MainWindow(QMainWindow):
         self.corner_box.blockSignals(False)
         self._build_param_edits()
         self._build_tabs()
-        if self.compare_panel.mode.currentText() == "Other device":
-            self.compare_panel.refresh_devices()
+        self.compare_panel.refresh()
         self.schedule_run()
 
     def _corner_changed(self, corner: str) -> None:
         if self.session is None or not corner or corner == self.session.corner:
             return
-        self.session = self.session.with_corner(corner)
+        if self.sel_folder is not None and self.sel_key is not None:
+            s = self.workspace.folders[self.sel_folder].session(self.sel_key, corner)
+            self.session = s or self.session.with_corner(corner)
+        else:
+            self.session = self.session.with_corner(corner)
         self.schedule_run()
 
     def _build_param_edits(self) -> None:
@@ -770,15 +831,27 @@ class MainWindow(QMainWindow):
         try:
             settings = self.bench_settings(tab.bench_id)
             params = self.instance_params()
+            cmp = self.compare_panel.comparison()
         except Exception as exc:
             self.settings_error.setText(str(exc))
             return
         self.settings_error.setText("")
         temperature = float(self.temp_box.value())
-        ab = self._ab_mode()
-        run_key: list[Any] = [dev.name, session.corner, temperature, params, settings]
-        if ab is not None:
-            run_key.append(["B", str(ab[1].root), ab[2]])
+        sel = self.selection()
+        assert sel is not None
+        ws = self.workspace
+        compared = cmp.active or cmp.link.normalise
+        where: dict[str, Any] = {"folder": sel.folder, "library": sel.library}
+        if compared:
+            labels = [lab for k, lab in enumerate(subject_labels(ws, sel, cmp)) if k in cmp.shown]
+            where.update(
+                compare=cmp.key(),
+                labels=labels,
+                sweep=[c.label for c in cmp.sweep],
+                roots=[str(f.root) for f in ws.folders.values()],
+                matches=sorted(map(str, ws.matches.items())),
+            )
+        run_key: list[Any] = [dev.name, session.corner, temperature, params, settings, where]
         key = (tab.bench_id, json.dumps(run_key, sort_keys=True, default=str))
         if key in self.results:
             self._apply(tab.bench_id, key, self.results[key], label=self._run_label(key))
@@ -791,16 +864,20 @@ class MainWindow(QMainWindow):
         bench_id = tab.bench_id
         op_id = {"mos": "mos.op", "bjt": "bjt.op"}.get(dev.device_class)
 
+        if len(self.run_cache) > RUN_CACHE_SIZE:
+            self.run_cache.clear()
+        cache = self.run_cache
+
         def task(progress, tok):  # type: ignore[no-untyped-def]
             dut = session.instantiate(dev.name, params, temperature=temperature)
-            result = get_bench(bench_id).run(dut, settings, cancel=tok, progress=progress)
-            if ab is not None:  # FR-PDKV-02: the same bench on version B, overlaid
-                result = run_ab(
-                    ab[0], ab[1], session, dev.name, bench_id, params, temperature, settings,
-                    delta=ab[2], result_a=result, cancel=tok,
-                )  # fmt: skip
+            if compared:  # FR-CMP: every device and sweep value of the comparison, overlaid
+                result = run_comparison(
+                    ws, sel, cmp, bench_id, settings, cache=cache, cancel=tok, progress=progress
+                )
+            else:
+                result = get_bench(bench_id).run(dut, settings, cancel=tok, progress=progress)
             op = None
-            if op_id and op_id != bench_id:
+            if op_id and (op_id != bench_id or compared):  # the selection's own OP
                 try:
                     op = get_bench(op_id).run(dut, None)
                 except Exception:
@@ -826,8 +903,12 @@ class MainWindow(QMainWindow):
         parts += [f"{k}={v:.4g}" for k, v in sorted(params.items())]
         if settings != _plain(get_bench(key[0]).default_settings()):
             parts.append("custom settings")
-        if extra:
-            parts.append("A/B")
+        where = extra[0] if extra and isinstance(extra[0], dict) else {}
+        labels = where.get("labels") or []
+        if len(labels) > 1:
+            parts[0] = "compare " + " / ".join(labels)
+        if where.get("sweep"):
+            parts.append("sweep " + ", ".join(where["sweep"]))
         return ", ".join(parts)
 
     def _apply(
@@ -979,6 +1060,44 @@ class MainWindow(QMainWindow):
             self.statusBar().showMessage(f"report written to {path}", 8000)
 
         self.start(task, done, busy="building the device report ...")
+
+    def export_comparison_report(self, path: str | None = None) -> None:
+        """HTML report of the comparison in the Compare panel (FR-CMP-06), built in a worker:
+        the devices and their effects side by side, the standard benches overlaid."""
+        sel = self.selection()
+        if sel is None:
+            QMessageBox.information(self, "Comparison report", "Select a device first.")
+            return
+        try:
+            cmp = self.compare_panel.comparison()
+        except ValueError as exc:
+            self.statusBar().showMessage(str(exc), 8000)
+            return
+        if not cmp.active:
+            self.compare_panel.show_status(
+                "add a device or a sweep to compare first (Add counterpart / Add device)"
+            )
+            return
+        path = (
+            path
+            or QFileDialog.getSaveFileName(
+                self, "Export comparison report", "comparison.html", "HTML (*.html)"
+            )[0]
+        )
+        if not path:
+            return
+        ws = self.workspace
+
+        def task(progress, token):  # type: ignore[no-untyped-def]
+            from ..core.export.compare_report import compare_report
+
+            return compare_report(ws, sel, cmp, progress=progress, cancel=token)
+
+        def done(text: str) -> None:
+            Path(path).write_text(text, encoding="utf-8", newline="\n")
+            self.statusBar().showMessage(f"comparison report written to {path}", 8000)
+
+        self.start(task, done, busy="building the comparison report ...")
 
     def export_reference(self, path: str | None = None) -> None:
         """Ready-to-run ngspice deck that reproduces the current plot (FR-EXP-05)."""

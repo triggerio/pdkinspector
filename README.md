@@ -25,6 +25,8 @@ pdkinspector.exe effects LIB.lib -s mos_tt -d sg13_lv_nmos --prove   # which eff
 pdkinspector.exe report  LIB.lib -s mos_tt -d sg13_lv_nmos -o device.html
 pdkinspector.exe reference LIB.lib -s mos_tt -d sg13_lv_nmos -b mos.id_vgs -o deck.cir   # ngspice deck
 pdkinspector.exe diff  C:\pdk\ihp-old C:\pdk\ihp-new -o versions.html   # compare two PDK versions
+pdkinspector.exe compare C:\pdk\sky130A:sky130_fd_pr__nfet_01v8 C:\pdk\ihp-sg13g2 -p w=1 -p l=0.15 --normalise -o nmos.html
+                                                     # devices of different PDKs side by side
 ```
 
 | Document | Content |

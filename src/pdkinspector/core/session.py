@@ -256,16 +256,7 @@ class Session:
         scale = self.catalog.scale or 1.0
         out: dict[str, dict[str, float]] = {}
         g = dev.geometry or GeometryLimits()
-
-        def param_for(key: str) -> str | None:
-            if key in dev.params:
-                return key
-            return next(
-                (p for p, d in dev.params.items() if d.text.strip().lower() == key and d.interface),
-                None,
-            )
-
-        l_name, w_name = param_for("l"), param_for("w")
+        l_name, w_name = geometry_names(dev)
         d_l = _positive(_default(dev, l_name)) if l_name else None
         d_w = _positive(_default(dev, w_name)) if w_name else None
 
@@ -296,6 +287,31 @@ class Session:
                 )
             out[label] = p
         return out
+
+
+def geometry_names(dev: Device) -> tuple[str | None, str | None]:
+    """The instance parameters that set the length and the width of ``dev``: ``l``/``w``, or
+    the interface parameters whose default is ``l``/``w`` (gf180 ``c_length=l``)."""
+
+    def param_for(key: str) -> str | None:
+        if key in dev.params:
+            return key
+        return next(
+            (p for p, d in dev.params.items() if d.text.strip().lower() == key and d.interface),
+            None,
+        )
+
+    return param_for("l"), param_for("w")
+
+
+def geometry_value(dut: DeviceUnderTest, name: str | None) -> float | None:
+    """The value of instance parameter ``name`` of ``dut`` (entered or default), if positive."""
+    if name is None:
+        return None
+    v = dut.params.get(name)
+    if v is None:
+        v = _default(dut.device, name)
+    return _positive(v)
 
 
 def _positive(v: float | None) -> float | None:

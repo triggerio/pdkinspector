@@ -53,6 +53,13 @@ def caption(result: BenchResult) -> str:
                 f"{k}={v:.4g}" if isinstance(v, float) else f"{k}={v}" for k, v in shown.items()
             )
         )
+    cmp = p.get("comparison")
+    if isinstance(cmp, dict) and cmp.get("devices"):
+        devices = list(dict.fromkeys(cmp["devices"]))
+        if len(devices) > 1:
+            parts.append("compared with " + ", ".join(devices[1:]))
+    if p.get("normalised"):
+        parts.append(f"normalised {p['normalised']}")
     return f"{result.title} | " + " | ".join(parts)
 
 
