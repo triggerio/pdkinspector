@@ -113,6 +113,42 @@ def test_pinboard_keeps_curves_across_devices(session) -> None:  # type: ignore[
     assert len(pins) == 0
 
 
+def test_compared_curves_share_colour_and_differ_in_line_style() -> None:
+    """Corresponding curves of the variants: one colour each; variants: one line style each."""
+    from pdkinspector.core.plotstyle import curve_styles
+
+    def res(scale: float) -> BenchResult:
+        r = BenchResult("x.y", "t")
+        for fam in ("Vds = 0.1 V", "Vds = 1.8 V"):
+            r.curves.append(Curve(f"Id, {fam}", [0, 1], [0, scale], "x", "Id", family=fam))
+        return r
+
+    ov = overlay([res(1.0), res(2.0), res(3.0)], ["tt", "ff", "ss"])
+    assert [c.variant for c in ov.curves] == ["tt", "tt", "ff", "ff", "ss", "ss"]
+    assert ov.curves[2].base_label == "Id, Vds = 0.1 V"
+    styles = curve_styles(ov.curves)
+    assert [ci for ci, _ in styles] == [0, 1, 0, 1, 0, 1]
+    dashes = [d for _, d in styles]
+    assert dashes[0] == dashes[1] == () and dashes[2] == dashes[3] != () and dashes[4] != dashes[2]
+    # without variants: a colour per curve, all solid (as before)
+    assert curve_styles(res(1.0).curves) == [(0, ()), (1, ())]
+    # a pin of the overlay keeps the base label, so it takes the colour of its match
+    pins = Pinboard()
+    pins.pin(ov, "old")
+    pinned = pins.for_bench("x.y")
+    assert pinned[0].variant == "old: tt" and pinned[0].base_label == "Id, Vds = 0.1 V"
+    assert [ci for ci, _ in curve_styles([*res(1.0).curves, *pinned[:2]])] == [0, 1, 0, 1]
+
+
+def test_curve_variant_survives_json(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    from pdkinspector.core.export.data import read_json, write_json
+
+    r = BenchResult("x.y", "t")
+    r.curves.append(Curve("tt: c", [0, 1], [0, 1], variant="tt"))
+    write_json(r, tmp_path / "r.json")
+    assert read_json(tmp_path / "r.json").curves[0].variant == "tt"
+
+
 def test_no_alternative_model_for_bsim4(session) -> None:  # type: ignore[no-untyped-def]
     assert alternative_models(session.instantiate(NFET, PARAMS)) == []
     assert Variant("x").osdi_map == {}
@@ -179,10 +215,25 @@ def test_strip_svg_removes_namespaces_and_metadata() -> None:
     raw = (
         '<?xml version="1.0"?><!DOCTYPE svg PUBLIC "-//W3C//DTD" "http://www.w3.org/x.dtd">'
         '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">'
-        '<metadata><rdf>http://purl.org</rdf></metadata><use xlink:href="#a"/></svg>'
+        '<metadata><rdf>http://purl.org</rdf></metadata><use xlink:href="#a"/>'
+        '<use xlink:href="http://x.org/b.svg#c"/></svg>'
     )
     out = strip_svg(raw)
     assert "http" not in out and "xlink" not in out and out.startswith("<svg")
+    # page-local references stay: matplotlib draws every glyph and tick mark through them
+    assert '<use href="#a"/>' in out
+
+
+def test_report_plots_keep_their_text(session) -> None:  # type: ignore[no-untyped-def]
+    """Every <use> in a report plot points at a glyph/marker defined in the same page."""
+    import re
+
+    dut = session.instantiate(NFET, PARAMS)
+    html = device_report(dut, ["mos.id_vgs"], {"mos.id_vgs": QUICK})
+    refs = re.findall(r"<use\b[^>]*>", html)
+    assert refs and all('href="#' in u for u in refs)
+    ids = set(re.findall(r'\sid="([^"]+)"', html))
+    assert {r for r in re.findall(r'href="#([^"]+)"', html)} <= ids
 
 
 def test_standard_benches_exist_for_every_class() -> None:

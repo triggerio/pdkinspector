@@ -72,6 +72,7 @@ class ReferenceStore:
                             base.y_unit,
                             group=base.group,
                             family=f"{base.family} (reference)",
+                            variant=simulator_name(self),
                         )
                     )
         return out

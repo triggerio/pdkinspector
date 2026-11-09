@@ -28,12 +28,23 @@ class Curve:
     log_y: bool = False
     group: str = ""  # curves with the same group belong to one plot
     family: str = ""  # value of the family parameter, e.g. "Vds = 0.5 V"
+    #: member of a comparison (variant, pin, reference simulator); the label is then
+    #: "<variant>: <label of the plain curve>" and plots tell variants apart by line style
+    variant: str = ""
 
     def __post_init__(self) -> None:
         self.x = np.asarray(self.x, dtype=float)
         self.y = np.asarray(self.y, dtype=float)
         if self.x.shape != self.y.shape:
             raise ValueError(f"curve {self.label!r}: x and y differ in length")
+
+    @property
+    def base_label(self) -> str:
+        """The label without the variant prefix: equal for corresponding curves of variants."""
+        prefix = f"{self.variant}: "
+        if self.variant and self.label.startswith(prefix):
+            return self.label[len(prefix) :]
+        return self.label
 
 
 @dataclass

@@ -176,8 +176,12 @@ def geometry_variants(session: Session, device: str) -> list[Variant]:
 
 # --- merging and differences ----------------------------------------------------------------------
 def _tag(curve: Curve, variant: str) -> Curve:
+    """``curve`` as a member of ``variant`` (a nested tag keeps the inner one in the variant)."""
     family = f"{variant}, {curve.family}" if curve.family else variant
-    return dataclasses.replace(curve, label=f"{variant}: {curve.label}", family=family)
+    inner = f"{variant}: {curve.variant}" if curve.variant else variant
+    return dataclasses.replace(
+        curve, label=f"{variant}: {curve.label}", family=family, variant=inner
+    )
 
 
 def overlay(results: Sequence[BenchResult], labels: Sequence[str]) -> BenchResult:
@@ -270,7 +274,7 @@ class Pinboard:
     def pin(self, result: BenchResult, tag: str) -> int:
         """Pin every curve of ``result`` under the label prefix ``tag``; returns their number."""
         for c in result.curves:
-            self.pinned.append((result.bench_id, dataclasses.replace(c, label=f"{tag}: {c.label}")))
+            self.pinned.append((result.bench_id, _tag(c, tag)))
         return len(result.curves)
 
     def clear(self) -> None:

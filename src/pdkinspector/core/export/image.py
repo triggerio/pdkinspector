@@ -9,6 +9,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from ..plotstyle import colour, curve_styles
 from ..results import BenchResult, Curve
 
 _PREFIXES = ((1e12, "T"), (1e9, "G"), (1e6, "M"), (1e3, "k"), (1.0, ""), (1e-3, "m"), (1e-6, "u"),
@@ -71,8 +72,11 @@ def plot_group(result: BenchResult, group: str, ax: Any = None) -> Any:
         xs, xp = 1.0, ""
     if first.log_y:
         ys, yp = 1.0, ""
-    for c in curves:
-        ax.plot(c.x / xs, c.y / ys, label=c.family or c.label)
+    lw = float(plt.rcParams["lines.linewidth"])
+    for c, (ci, dash) in zip(curves, curve_styles(curves), strict=True):
+        (line,) = ax.plot(c.x / xs, c.y / ys, label=c.family or c.label, color=colour(ci))
+        if dash:  # patterns are in line widths, matplotlib dashes in points
+            line.set_dashes([v * lw for v in dash])
     ax.set_xscale("log" if first.log_x else "linear")
     ax.set_yscale("log" if first.log_y else "linear")
     ax.set_xlabel(f"{first.x_label} [{xp}{first.x_unit}]" if first.x_unit else first.x_label)

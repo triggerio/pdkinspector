@@ -35,6 +35,7 @@ from ..core.markers import (
     snap_x,
     value_at,
 )
+from ..core.plotstyle import colour, curve_styles
 from ..core.results import BenchResult, Curve
 
 pg.setConfigOptions(antialias=True, background="w", foreground="k")
@@ -139,17 +140,14 @@ class PlotGroup(pg.PlotWidget):
             self.plot_items.append(item)
             if i == 0 or c.label.split(":")[0] != self.history[i - 1].label.split(":")[0]:
                 self.legend.addItem(item, c.label.split(":")[0])  # one entry per history run
-        for i, c in enumerate(self.curves):
+        # corresponding curves share a colour; variants, pins and references differ in line style
+        shown = [*self.curves, *self.reference]
+        for k, (c, (ci, dash)) in enumerate(zip(shown, curve_styles(shown), strict=True)):
             x, y = self._data(c)
-            pen = pg.mkPen(pg.intColor(i, hues=max(len(self.curves), 6), values=1), width=2)
-            self.plot_items.append(self.plot(x, y, pen=pen, name=c.family or c.label))
-        for i, c in enumerate(self.reference):
-            x, y = self._data(c)
-            pen = pg.mkPen(
-                pg.intColor(i, hues=max(len(self.reference), 6), values=1),
-                width=1,
-                style=Qt.PenStyle.DashLine,
-            )
+            width = 2 if k < len(self.curves) else 1  # pinned / reference curves are thinner
+            pen = pg.mkPen(colour(ci), width=width)
+            if dash:
+                pen.setDashPattern(list(dash))
             self.plot_items.append(self.plot(x, y, pen=pen, name=c.family or c.label))
         self.sync_markers()
 

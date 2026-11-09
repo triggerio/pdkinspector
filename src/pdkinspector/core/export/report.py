@@ -67,11 +67,17 @@ def svg_of(result: BenchResult, group: str) -> str:
 
 
 def strip_svg(text: str) -> str:
-    """Remove everything from matplotlib's SVG that refers to the outside world."""
+    """Remove everything from matplotlib's SVG that refers to the outside world.
+
+    matplotlib draws text (and tick marks) as shapes in ``<defs>`` reused by
+    ``<use xlink:href="#id">``; those page-local references are kept as SVG 2 ``href``,
+    or the plot loses all of its text.
+    """
     text = re.sub(r"<\?xml.*?\?>", "", text, flags=re.S)
     text = re.sub(r"<!DOCTYPE.*?>", "", text, flags=re.S)
     text = re.sub(r"<metadata>.*?</metadata>", "", text, flags=re.S)
     text = re.sub(r'\s+xmlns(:\w+)?="[^"]*"', "", text)
+    text = re.sub(r'\sxlink:href="(#[^"]*)"', r' href="\1"', text)
     text = re.sub(r'\s+xlink:href="[^"]*"', "", text)
     return text.strip()
 

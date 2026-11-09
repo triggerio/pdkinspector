@@ -1,7 +1,7 @@
 # pdkInspector 0.0.1: validation summary
 
 pdkInspector: 0.0.1  
-date: 2026-11-08 18:54 UTC  
+date: 2026-11-09 19:37 UTC  
 Python: 3.12.15  
 platform: Windows 11  
 ngspice (benches, noise): ngspice-47  
@@ -10,7 +10,7 @@ ngspice (HB, circuits): ngspice-47
 xyce (HB, circuits): Xyce Release 7.10-opensource  
 openvaf (HB, circuits): OpenVAF-Reloaded osdi_0.5_20260820-26-gdd05b5e-dirty  
 
-**736 of 739 tests passed, 0 failed, 3 skipped.**
+**739 of 742 tests passed, 0 failed, 3 skipped.**
 
 | Area | Requirements | Passed | Failed | Skipped |
 |---|---|---|---|---|
@@ -32,7 +32,7 @@ openvaf (HB, circuits): OpenVAF-Reloaded osdi_0.5_20260820-26-gdd05b5e-dirty
 | Device catalogue | VER-CAT | 19 | 0 | 0 |
 | Linear circuits, analytic | VER-UNIT-LIN | 12 | 0 | 0 |
 | Nonlinear DC/AC, analytic | VER-UNIT-LIN | 8 | 0 | 0 |
-| Comparison, reports, reference netlists | VER-EXP-02/03 | 14 | 0 | 0 |
+| Comparison, reports, reference netlists | VER-EXP-02/03 | 17 | 0 | 0 |
 | Effects rules | VER-EFF-01…03 | 21 | 0 | 0 |
 | Export and self-checks | VER-EXP-01, VER-SELF | 10 | 0 | 0 |
 | Harmonic balance, closed forms | VER-UNIT-NL | 8 | 0 | 0 |
