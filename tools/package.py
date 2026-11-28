@@ -42,7 +42,8 @@ Contents
   models/va/             Verilog-A sources of every compiled model (and their licences)
   examples/hicum_demo/   HICUM demonstration library (open this folder to try HICUM/L2 and L0)
   LICENSE                GPL-3.0-or-later (pdkInspector)
-  THIRD_PARTY_LICENSES.md  every third-party component, with its licence
+  THIRD_PARTY_LICENSES.md  every third-party component, with its licence and acknowledgements
+  licenses/              licence texts not kept next to their component (Apache-2.0)
   docs/validation/{version}/report.html   accuracy against the reference simulators
 """
 
@@ -75,6 +76,7 @@ def build() -> None:
 def add_release_files() -> None:
     for name in ("LICENSE", "THIRD_PARTY_LICENSES.md"):
         shutil.copy2(REPO / name, APP / name)
+    shutil.copytree(REPO / "licenses", APP / "licenses", dirs_exist_ok=True)
     (APP / "README.txt").write_text(
         README.format(version=__version__), encoding="utf-8", newline="\r\n"
     )

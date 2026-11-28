@@ -27,7 +27,9 @@ VER-PKG-02: `tools/benchmarks.py` → `docs/validation/benchmarks.json`, `tests/
 ## Open before a public release
 
 * Windows Sandbox run (P10-3); signing of the executables (not done, SmartScreen will warn).
-* SPEC OQ-6: terms of the PSP103/JUNCAP sources in the IHP copy (`THIRD_PARTY_LICENSES.md`).
+* ~~SPEC OQ-6: terms of the PSP103/JUNCAP sources in the IHP copy~~ — resolved 2026-11-28 (Si2
+  CMC in-code statement; notice, acknowledgements and the sky130/Apache-2.0 entries added to
+  `THIRD_PARTY_LICENSES.md`, Apache-2.0 text in `licenses/`, shipped by `tools/package.py`).
 * VER-EFF-03: manual review of the effect rules against the printed manuals.
 * Xyce `.HB` reference (VER-REF-HB was closed with VACASK, same OSDI models).
 * GUI behaviour was exercised offscreen only; a manual walk-through on a real display is due.

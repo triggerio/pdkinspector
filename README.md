@@ -4,13 +4,18 @@ Standalone Windows tool for inspecting the device compact models of semiconducto
 which effects a model covers, and its DC, RF, noise and linearity behaviour — without an external
 circuit simulator, yet verified against one.
 
-Status: all functional phases (0-9) and HICUM support (phase 11) are implemented and verified;
-voltage-dependent (behavioural) resistors and capacitors of the PDKs are simulated like ngspice
-does (DISC-016). The release build (phase 10) works and passes its own self-test; a clean-machine
-test and the manual review of the effect rules are still open (see
-[docs/validation/phase10.md](docs/validation/phase10.md)). Accuracy against the
-reference simulators: [docs/validation/0.0.1/summary.md](docs/validation/0.0.1/summary.md).
-Licence: GPL-3.0-or-later.
+Status: **0.0.1 pre-release.** All functional phases (0-9), HICUM support (phase 11), PDK
+version comparison (phase 12) and comparisons of devices across PDKs (phase 13) are implemented
+and verified; voltage-dependent (behavioural) resistors and capacitors of the PDKs are simulated
+like ngspice does (DISC-016). The release build (phase 10) works and passes its own self-test; a
+clean-machine test, a manual GUI walk-through and the manual review of the effect rules are still
+open (see [docs/validation/phase10.md](docs/validation/phase10.md)). The executables are not
+signed, so Windows SmartScreen warns on first start. Accuracy against the reference simulators:
+[docs/validation/0.0.1/summary.md](docs/validation/0.0.1/summary.md).
+
+Licence: GPL-3.0-or-later. The bundled compact models (PSP 103, JUNCAP 200, VBIC, R3_CMC, HICUM,
+BSIM4 and others) keep their own licences and require acknowledgement of their developers; see
+[THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 
 ## Using it
 

@@ -304,7 +304,7 @@ Two releases of the same PDK are two open folders (FR-CMP-04): **A** (baseline) 
 | ID | Question | Default until answered |
 |----|----------|------------------------|
 | OQ-5 | Should pdkInspector compile PDK-supplied Verilog-A at runtime (needs a bundled OpenVAF-Reloaded, GPL-3.0), or only use pre-compiled models? | Pre-compiled in v1; runtime compilation in v2. |
-| OQ-6 | Licence terms of PSP 103 (no licence text in the IHP copy; CMC/CEA-Leti release terms to be checked). | Assumed redistributable (IHP redistributes it); confirm before the first release. |
+| OQ-6 | Licence terms of PSP 103 (no licence text in the IHP copy; CMC/CEA-Leti release terms to be checked). | **Resolved 2026-11-28**: the IHP copy carries the Si2 CMC in-code statement in `releasenotesPSP103.8.2.txt` (free modification and redistribution, no charge for the code itself, acknowledgement in the documentation, notice reproduced with binaries). Met in `THIRD_PARTY_LICENSES.md`. |
 | OQ-7 | Reference results for the Spectre front-end need access to Spectre (not in IIC-OSIC-TOOLS). Is a Spectre licence available, e.g. at work? | Without Spectre: verification via PDKs that ship both Spectre and ngspice decks (see VERIFICATION §3.11). |
 
 ## 9. Glossary

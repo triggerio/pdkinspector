@@ -482,7 +482,7 @@ VER-GUI-05/06 (VERIFICATION §3.12); full suite, ruff, mypy clean.
 | R-4 | ngspice dialect corner cases in PDKs (expression semantics, binning edges) | High | Medium | Run the full PDKs through the parser early; compare elaborated parameters and round-trip results (VER-PARSE-*). |
 | R-5 | HB convergence at high drive / strong compression | Medium | Medium | Power continuation, damping, fall back to transient-based initial guess; report non-convergence instead of showing wrong numbers. |
 | R-6 | Python call overhead for HB (many OSDI evaluations) | Medium | Low | Measure in Phase 1; batch evaluations; C/Rust inner loop if NFR-03 is missed. |
-| R-7 | Licensing: `bsim4v8.va`, `diode.va`, `bjt.va` (VACASK) are AGPL-3.0-or-later; PSP licence terms unconfirmed; OpenVAF-Reloaded is GPL-3.0 | Certain (AGPL found) | Medium | Resolved for AGPL by choosing GPL-3.0-or-later (SPEC D-5); ship model sources with releases; licence inventory per release (NFR-09); confirm PSP terms (OQ-6). |
+| R-7 | Licensing: `bsim4v8.va`, `diode.va`, `bjt.va` (VACASK) are AGPL-3.0-or-later; PSP licence terms unconfirmed; OpenVAF-Reloaded is GPL-3.0 | Certain (AGPL found) | Medium | Resolved for AGPL by choosing GPL-3.0-or-later (SPEC D-5); ship model sources with releases; licence inventory per release (NFR-09); PSP terms confirmed (OQ-6, Si2 CMC in-code statement). |
 | R-10 | No Spectre in the reference environment | High | Medium | Dual-dialect comparison (VERIFICATION §3.11); Spectre runs where a licence is available (OQ-7). |
 | R-8 | Effects rules drift from model behaviour | Medium | Medium | Rules are verified by perturbation (VER-EFF). |
 | R-9 | Reference simulators disagree with each other | Medium | Low | Documented in the known-discrepancies log; VACASK (same OSDI) is the primary reference. |
@@ -867,3 +867,13 @@ fixed and tested.
     [-c CORNER] [--temp T] [--geometry physical|preset:…|own] [--bias scaled|absolute]
     [--normalise] [--delta …] [--temps …|--corners …] [--versions] [-b BENCH]`; the last colon
     separates the device, so Windows paths work.
+
+### Release preparation (2026-11-28)
+
+81. **Licence inventory before the public release.** OQ-6 is closed: the PSP 103/JUNCAP 200 terms
+    are the Si2 CMC in-code statement in `releasenotesPSP103.8.2.txt`. `THIRD_PARTY_LICENSES.md`
+    now reproduces that notice (required for the compiled `.osdi`), acknowledges the PSP, mosvar
+    and HICUM developers, states that the run-time-loaded models keep their own terms (the "no
+    charge for the code" clause of PSP, mosvar and HICUM/L2), and lists the sky130 excerpts
+    (`tests/fixtures/sky130`, `selftest_data/sky130`, Apache-2.0) and the PDK-derived golden data.
+    The Apache-2.0 text is in `licenses/` and `tools/package.py` ships it with the release.
